@@ -132,3 +132,33 @@ Team feedback on round 1: everything kept except the title theme, which should b
 **Triggered automatically** (audio.js watches the UI): title → investigation music, room ambience, footsteps on room change, thinking hum, accusation sting and music, journal page turn, ending music. **Not triggered yet**, because the UI does not show these moments clearly: evidence found, locked hint, thunder, radio, hull groan. Call `window.gameAudio.play("evidence_found")` etc. where the frontend knows the event happened.
 
 Sixteen new generations (title 2, hum 6, effects 8 + 1 retry), five rejected; thinking hum v2 added 32 takes, 20 rejected. Round 1 + 2: 69 generations, 30 rejected.
+
+## Music and sound, round 3 (28 Nov): every remaining silent moment
+
+Request: add everything still missing apart from character voices (the TTS voices are another workstream). Same tools and measurements ([spectrograms](../../docs/prompt-log/audio/img/06-spectrograms-round3.webp), [drawer v2](../../docs/prompt-log/audio/img/07-drawer-v2.webp)).
+
+| Asset | Version | What the measurement showed | Cause / reason | Change | Selection |
+| --- | --- | --- | --- | --- | --- |
+| Present-evidence sting | [v1](music/present_evidence/v1.md) | 2.9 s drone, then the hit | — | Keep 1 s build + hit | Selected |
+| Opening swell | [v1](music/opening_swell/v1.md) | Low swell into a deep note | Non-diegetic: a knock or alarm would invent a story event (Maik's opening cuts from Sarah's briefing to Room B) | — | Selected |
+| Wrong ending | [v1](music/ending_wrong/v1.md) | Dissonant, then a sparse drone | Solved and failed endings had the same calm music | — | Selected |
+| Pen scratch | [v1](sfx/pen_scratch/v1.md) | Scratch strokes with gaps | — | 1.2 s | Selected |
+| Chair scrape | [v1](sfx/chair_scrape/v1.md) | Mid-range scrape | — | 1.0 s | Selected |
+| Inspect: paper | [v1](sfx/inspect_paper/v1.md) | Rustle bursts | — | 1.0 s | Selected |
+| Inspect: drawer | [v1](sfx/inspect_drawer/v1.md) | Perfectly steady hiss | "Sliding open" gave AudioLDM no shape | Motion and end named, negative "white noise" | Rejected |
+| Inspect: drawer | [v2](sfx/inspect_drawer/v2.md) | Low roll with clunks | — | 0.9 s | Selected |
+| Inspect: device | [v1](sfx/inspect_device/v1.md) | Hum with many button clicks | — | 1.2 s | Selected |
+| UI click | [v1](sfx/ui_click/v1.md) | Held tone after a short onset | AudioLDM fills the whole duration | One 70 ms click cut from inspect_device | Rejected; replaced |
+
+**Already-made sounds now used:** thunder, hull groan and radio crackle play as **random events** (every 25–60 s, weighted by room: thunder louder on the bridge and aft deck and muffled below, hull groans mostly on deck 1, radio only near the bridge). Silent while someone is thinking and after the ending. The evidence chime and locked thump from round 2 are now triggered too.
+
+**Code changes outside audio** (needed to know what happened in the game):
+- `frontend/server.py`: responses carry `outcome` (`"substantiated"`, `"inconclusive"` or `null`). It names only an ending whose text the player already sees, and stays `null` for every failed accusation that lets play continue, so failed accusations stay indistinguishable. `tests/test_frontend_accusation.py` now expects the field, and a new test checks exactly that.
+- `frontend/static/case.js`: one line, `ending.dataset.outcome`, to pick the ending music.
+- `frontend/static/player.js`: one line, dispatching a `game:result` event after each render, so audio.js hears new evidence, statements and leads.
+- `frontend/static/dialogue.js`: one line playing the sting when evidence is shown.
+Everything else (inspect sounds by object name, locked exits, menu clicks, chair, opening) is handled in audio.js by watching clicks and dialogs.
+
+**Checked** in headless Chrome ([`ui_test2.py`](../../docs/prompt-log/audio/ui_test2.py), fake LLM, random-event interval shortened to 2–4 s for the test): title and three ambience layers at start; paper sound on the desk; thunder and hull groans while idle; chair on opening a conversation; click and sting when presenting evidence; `ending` vs `ending_wrong` by outcome; evidence chime + pen, pen for statements and leads, page turn for reviews; no console errors.
+
+Ten new generations, two rejected. Rounds 1–3: 79 generations, 32 rejected.

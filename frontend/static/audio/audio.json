@@ -19,6 +19,12 @@
     "ending": {
       "file": "music/ending.ogg",
       "loop": false,
+      "volume": 0.7,
+      "_comment": "Played when the accusation is substantiated; ending_wrong for an inconclusive ending."
+    },
+    "ending_wrong": {
+      "file": "music/ending_wrong.ogg",
+      "loop": false,
       "volume": 0.7
     }
   },
@@ -86,6 +92,38 @@
     "hull_groan": {
       "file": "sfx/hull_groan.ogg",
       "volume": 0.5
+    },
+    "present_evidence": {
+      "file": "sfx/present_evidence.ogg",
+      "volume": 0.6
+    },
+    "pen_scratch": {
+      "file": "sfx/pen_scratch.ogg",
+      "volume": 0.5
+    },
+    "chair_scrape": {
+      "file": "sfx/chair_scrape.ogg",
+      "volume": 0.4
+    },
+    "inspect_paper": {
+      "file": "sfx/inspect_paper.ogg",
+      "volume": 0.5
+    },
+    "inspect_drawer": {
+      "file": "sfx/inspect_drawer.ogg",
+      "volume": 0.5
+    },
+    "inspect_device": {
+      "file": "sfx/inspect_device.ogg",
+      "volume": 0.5
+    },
+    "ui_click": {
+      "file": "sfx/ui_click.ogg",
+      "volume": 0.35
+    },
+    "opening": {
+      "file": "sfx/opening_swell.ogg",
+      "volume": 0.6
     }
   },
   "thinking": {
@@ -127,5 +165,94 @@
       "thomas_blake": "thomas",
       "lucas_weber": "lucas"
     }
+  },
+  "inspect": [
+    {
+      "match": [
+        "door"
+      ],
+      "sfx": "door"
+    },
+    {
+      "match": [
+        "terminal",
+        "console",
+        "workstation",
+        "display",
+        "panel",
+        "unit",
+        "apparatus",
+        "log station",
+        "calibration station",
+        "examination station"
+      ],
+      "sfx": "inspect_device"
+    },
+    {
+      "match": [
+        "cabinet",
+        "case",
+        "storage",
+        "shelf",
+        "drawer"
+      ],
+      "sfx": "inspect_drawer"
+    }
+  ],
+  "inspect_default": "inspect_paper",
+  "random_events": {
+    "_comment": "Every interval_s (random within the range) one event plays, picked by weight; rooms overrides the weight for a room (0 = never there), volume_by_room scales the volume. Silent while someone is thinking and after the ending.",
+    "interval_s": [
+      25,
+      60
+    ],
+    "events": [
+      {
+        "sfx": "thunder",
+        "weight": 3,
+        "rooms": {
+          "engine_room": 1,
+          "engineering_workshop": 1,
+          "equipment_storage": 1,
+          "lower_corridor": 1
+        },
+        "volume_by_room": {
+          "bridge": 1.4,
+          "aft_work_deck": 1.6,
+          "mess_hall": 1.1,
+          "engine_room": 0.5,
+          "engineering_workshop": 0.5,
+          "equipment_storage": 0.5,
+          "lower_corridor": 0.5,
+          "lower_stairs": 0.6
+        }
+      },
+      {
+        "sfx": "hull_groan",
+        "weight": 2,
+        "rooms": {
+          "lower_stairs": 4,
+          "lower_corridor": 4,
+          "engineering_workshop": 4,
+          "engine_room": 4,
+          "equipment_storage": 4,
+          "bridge": 1
+        },
+        "volume_by_room": {
+          "bridge": 0.6
+        }
+      },
+      {
+        "sfx": "radio",
+        "weight": 0,
+        "rooms": {
+          "bridge": 4,
+          "upper_stairs": 1
+        },
+        "volume_by_room": {
+          "upper_stairs": 0.4
+        }
+      }
+    ]
   }
 }

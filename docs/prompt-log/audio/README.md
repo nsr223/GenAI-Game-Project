@@ -4,9 +4,10 @@ Everything needed to reproduce the game's music and sound. Results and reasons p
 
 | File | Purpose |
 |---|---|
-| `spec_v1.json` … `spec_v4.json` | Exact prompts, negative prompts, durations and seeds of every MusicGen/AudioLDM generation (v3, v4 = round 2) |
+| `spec_v1.json` … `spec_v6.json` | Exact prompts, negative prompts, durations and seeds of every MusicGen/AudioLDM generation (v3–v4 = round 2, v5–v6 = round 3) |
 | `hum.py`, `humloop.py` | Thinking hum v1: six Bark takes, steady-hum measurement, loop cutter (replaced) |
 | `hum2.py`, `hum2_male.py`, `trim_hum.py` | Thinking hum v2: thinking phrases across voice presets, first-sound trimming and pitch-glide shortlist |
+| `ui_test2.py` | Round 3 check: identifies every played file, inspect sounds, random events, chair, evidence sting, both endings |
 | `ui_test.py` | Headless-Chrome check of `frontend/static/audio.js` against the running player app (fake LLM, reply delayed 3 s) |
 | `gen.py` | Runs MusicGen (`facebook/musicgen-small`) for music and AudioLDM (`cvssp/audioldm-s-full-v2`) for sound; writes WAV + settings JSON |
 | `check.py` | Measures each clip (RMS, peak, loudness spread, band energy, spectral flatness) and draws spectrograms |
