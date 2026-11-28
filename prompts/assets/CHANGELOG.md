@@ -113,7 +113,8 @@ Team feedback on round 1: everything kept except the title theme, which should b
 | --- | --- | --- | --- | --- | --- |
 | Title theme | [v2](music/title_theme/v2.md) | Regular drum hits at ~120 bpm, denser after 17 s | v1 asked for "slow, sparse, no drums" | Driving strings, drums, brass, 120 bpm | **Selected**, replaces v1 |
 | Title theme | [v3](music/title_theme/v3.md) | Wall of fast ticks, 9 dB louder | Same prompt, seed 2: checks whether v2 was luck | — | Rejected |
-| Thinking hum | [v1](voice/thinking_hum/v1.md) | Six takes; two have a steady 1.5–2.9 s hum | Bark often breathes or trails off | Loop cut from the steady part | **Selected**: female_c, male_a |
+| Thinking hum | [v1](voice/thinking_hum/v1.md) | Six takes; two have a steady 1.5–2.9 s hum | Bark often breathes or trails off | Loop cut from the steady part | Selected, then replaced |
+| Thinking hum | [v2](voice/thinking_hum/v2.md) | Listening feedback: "doesn't sound like thinking". v1 picked the *steadiest* pitch, i.e. a held note | Wrong selection rule | Five thinking phrases, pick by pitch **glide**, short whole clips in random order with pauses, own voice per male suspect | **Selected**: 6 female, 2 each for Daniel, Thomas, Lucas |
 | Accusation sting | [v1](music/accusation_sting/v1.md) | One hit and decay, unrelated burst at 5.85 s | — | Cut at 4.5 s | Selected |
 | Evidence found | [v1](music/evidence_found/v1.md) | Three bell-like notes | — | First 1.9 s | Selected (not triggered yet, see below) |
 | Locked hint | [v1](sfx/locked_hint/v1.md) | Silent | Too abstract for AudioLDM | Concrete source, negative "silence" | Rejected |
@@ -130,4 +131,4 @@ Team feedback on round 1: everything kept except the title theme, which should b
 
 **Triggered automatically** (audio.js watches the UI): title → investigation music, room ambience, footsteps on room change, thinking hum, accusation sting and music, journal page turn, ending music. **Not triggered yet**, because the UI does not show these moments clearly: evidence found, locked hint, thunder, radio, hull groan. Call `window.gameAudio.play("evidence_found")` etc. where the frontend knows the event happened.
 
-Sixteen new generations (title 2, hum 6, effects 8 + 1 retry), five rejected. Round 1 + 2: 37 generations, 10 rejected.
+Sixteen new generations (title 2, hum 6, effects 8 + 1 retry), five rejected; thinking hum v2 added 32 takes, 20 rejected. Round 1 + 2: 69 generations, 30 rejected.

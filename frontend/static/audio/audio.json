@@ -1,13 +1,32 @@
 {
   "_comment": "Audio manifest (PROPOSED). Read by /static/audio.js. Paths are relative to /static/audio/. Every room plays the base layers plus its own layer, all looping. Volumes are starting points in 0-1; files are already level-matched (music -20/-24 dBFS RMS, ambience -26 to -36, one-shots peak -4.5). Prompts and logs: prompts/assets/music, prompts/assets/sfx, prompts/assets/voice, CHANGELOG.md.",
   "music": {
-    "title": {"file": "music/title_theme.ogg", "loop": false, "volume": 0.7},
-    "investigation": {"file": "music/investigation_loop.ogg", "loop": true, "volume": 0.35},
-    "accusation": {"file": "music/accusation.ogg", "loop": true, "volume": 0.6},
-    "ending": {"file": "music/ending.ogg", "loop": false, "volume": 0.7}
+    "title": {
+      "file": "music/title_theme.ogg",
+      "loop": false,
+      "volume": 0.7
+    },
+    "investigation": {
+      "file": "music/investigation_loop.ogg",
+      "loop": true,
+      "volume": 0.35
+    },
+    "accusation": {
+      "file": "music/accusation.ogg",
+      "loop": true,
+      "volume": 0.6
+    },
+    "ending": {
+      "file": "music/ending.ogg",
+      "loop": false,
+      "volume": 0.7
+    }
   },
   "ambience": {
-    "base": ["ambience/ship_hum.ogg", "ambience/storm_window.ogg"],
+    "base": [
+      "ambience/ship_hum.ogg",
+      "ambience/storm_window.ogg"
+    ],
     "rooms": {
       "bridge": "ambience/bridge.ogg",
       "wet_lab": "ambience/wet_lab.ogg",
@@ -32,25 +51,81 @@
     "volume": 0.6
   },
   "sfx": {
-    "move_room": {"file": "sfx/footsteps_metal.ogg", "volume": 0.5},
-    "door": {"file": "sfx/door_steel.ogg", "volume": 0.5},
-    "journal_open": {"file": "sfx/page_turn.ogg", "volume": 0.6},
-    "accusation_open": {"file": "sfx/accusation_open.ogg", "volume": 0.7},
-    "evidence_found": {"file": "sfx/evidence_found.ogg", "volume": 0.5},
-    "locked_hint": {"file": "sfx/locked_hint.ogg", "volume": 0.6},
-    "thunder": {"file": "sfx/thunder.ogg", "volume": 0.5},
-    "radio": {"file": "sfx/radio_crackle.ogg", "volume": 0.5},
-    "hull_groan": {"file": "sfx/hull_groan.ogg", "volume": 0.5}
+    "move_room": {
+      "file": "sfx/footsteps_metal.ogg",
+      "volume": 0.5
+    },
+    "door": {
+      "file": "sfx/door_steel.ogg",
+      "volume": 0.5
+    },
+    "journal_open": {
+      "file": "sfx/page_turn.ogg",
+      "volume": 0.6
+    },
+    "accusation_open": {
+      "file": "sfx/accusation_open.ogg",
+      "volume": 0.7
+    },
+    "evidence_found": {
+      "file": "sfx/evidence_found.ogg",
+      "volume": 0.5
+    },
+    "locked_hint": {
+      "file": "sfx/locked_hint.ogg",
+      "volume": 0.6
+    },
+    "thunder": {
+      "file": "sfx/thunder.ogg",
+      "volume": 0.5
+    },
+    "radio": {
+      "file": "sfx/radio_crackle.ogg",
+      "volume": 0.5
+    },
+    "hull_groan": {
+      "file": "sfx/hull_groan.ogg",
+      "volume": 0.5
+    }
   },
   "thinking": {
-    "_comment": "Hum loop played while '<name> is thinking…' is visible, so it lasts as long as the model takes. Starts only after delay_ms so quick replies stay silent.",
+    "_comment": "While '<name> is thinking…' is visible, short hmm/uhh clips of that person's voice play in random order with gaps, so the sound lasts as long as the model takes. Starts only after delay_ms so quick replies stay silent.",
     "delay_ms": 600,
-    "volume": 0.35,
-    "default": "male",
-    "voices": {"male": "voice/thinking_male.ogg", "female": "voice/thinking_female.ogg"},
+    "gap_ms": [
+      350,
+      1100
+    ],
+    "volume": 0.4,
+    "default": "female",
+    "voices": {
+      "female": [
+        "voice/thinking/female_1.ogg",
+        "voice/thinking/female_2.ogg",
+        "voice/thinking/female_3.ogg",
+        "voice/thinking/female_4.ogg",
+        "voice/thinking/female_5.ogg",
+        "voice/thinking/female_6.ogg"
+      ],
+      "daniel": [
+        "voice/thinking/daniel_1.ogg",
+        "voice/thinking/daniel_2.ogg"
+      ],
+      "thomas": [
+        "voice/thinking/thomas_1.ogg",
+        "voice/thinking/thomas_2.ogg"
+      ],
+      "lucas": [
+        "voice/thinking/lucas_1.ogg",
+        "voice/thinking/lucas_2.ogg"
+      ]
+    },
     "speakers": {
-      "sarah_morgan": "female", "maya_chen": "female", "olivia_hart": "female",
-      "daniel_reyes": "male", "thomas_blake": "male", "lucas_weber": "male"
+      "sarah_morgan": "female",
+      "maya_chen": "female",
+      "olivia_hart": "female",
+      "daniel_reyes": "daniel",
+      "thomas_blake": "thomas",
+      "lucas_weber": "lucas"
     }
   }
 }

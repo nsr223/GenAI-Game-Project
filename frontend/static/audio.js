@@ -87,30 +87,44 @@ function play(name) {
   if (ctx && fx) voice(fx.file, sfxBus, {volume: fx.volume});
 }
 
-// ---- thinking hum -------------------------------------------------------
-// Plays while "<name> is thinking…" is visible, so it lasts exactly as long as the model needs.
-let hum = null, humTimer = null;
-function speakerVoice() {
+// ---- thinking sounds ----------------------------------------------------
+// While "<name> is thinking…" is visible, short "hmm"/"uhh" clips play in random order with
+// pauses between them, so the sound lasts exactly as long as the model needs without one held note.
+let hum = null, humTimer = null, humActive = false, lastClip = null;
+function speakerClips() {
   const src = el("portrait")?.querySelector("img")?.getAttribute("src") || "";
   const id = src.split("/").pop().replace(".webp", "");
   const t = manifest?.thinking;
-  return t?.voices[t.speakers[id]] || t?.voices[t.default];
+  return t?.voices[t.speakers[id]] || t?.voices[t.default] || [];
+}
+async function nextHum() {
+  const t = manifest.thinking;
+  const clips = speakerClips();
+  if (!humActive || !clips.length) return;
+  const pool = clips.length > 1 ? clips.filter(c => c !== lastClip) : clips;
+  lastClip = pool[Math.floor(Math.random() * pool.length)];
+  const current = await voice(lastClip, sfxBus, {volume: t.volume, fadeIn: 0.03});
+  if (!humActive) { current?.stop(0.1); return; }
+  hum = current;
+  if (!current) return;
+  current.source.onended = () => {
+    if (hum !== current || !humActive) return;
+    hum = null;
+    const [lo, hi] = t.gap_ms;
+    humTimer = setTimeout(nextHum, lo + Math.random() * (hi - lo));
+  };
 }
 function startHum() {
   const t = manifest?.thinking;
-  if (!ctx || !t || hum || humTimer) return;
-  // Short replies stay silent; the hum only starts once the wait is noticeable.
-  humTimer = setTimeout(async () => {
-    humTimer = null;
-    const v = speakerVoice();
-    if (!v || el("thinking").hidden) return;
-    hum = await voice(v, sfxBus, {loop: true, volume: t.volume, fadeIn: 0.25});
-    if (el("thinking").hidden) stopHum();
-  }, t.delay_ms);
+  if (!ctx || !t || humActive) return;
+  humActive = true;
+  // Quick replies stay silent; the sounds only start once the wait is noticeable.
+  humTimer = setTimeout(nextHum, t.delay_ms);
 }
 function stopHum() {
+  humActive = false;
   clearTimeout(humTimer); humTimer = null;
-  hum?.stop(0.3); hum = null;
+  hum?.stop(0.2); hum = null;
 }
 
 // ---- wiring to the UI ---------------------------------------------------
