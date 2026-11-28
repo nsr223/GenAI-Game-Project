@@ -187,6 +187,7 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     } else {
       data.message = message;
       data.present = option ? [option.id] : [];
+      if (option) window.gameAudio?.play("present_evidence");
       outgoing = ((option ? "[I show you: " + option.name + "] " : "") + message.trim()).trim();
     }
     retry = null;

@@ -124,6 +124,7 @@ export function setupCase({journal, perform, canAct, sessionOnly}) {
       if (result.ending) {
         el("ending-recovery").append(el("recovery"), el("without-saving"));
         el("ending-text").textContent = result.ending;
+        ending.dataset.outcome = result.outcome || ""; // audio.js picks the ending music
         const counts = [[result.view.turn, "turn"], [result.journal.evidence.length, "entry"], [result.journal.statements.length, "statement"]];
         el("ending-counts").textContent = counts.map(([n, noun]) => n + " " +
           (n === 1 ? noun : noun === "entry" ? "entries" : noun + "s")).join(" · ");

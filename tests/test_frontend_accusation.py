@@ -37,7 +37,7 @@ def test_failed_projection_is_identical_for_each_person_with_or_without_findings
             result = accuse(content, save, person["id"])
             saved = unpack(result.pop("save"), KEY)
             assert saved["state"]["accusations_made"] == [{"suspect": person["id"], "turn": 5}]
-            assert set(result) == {"message", "ending", "turn"}
+            assert set(result) == {"message", "ending", "turn", "outcome"}
             assert bool(result["ending"]) == (full and person["id"] == content.rules["accusation"]["culprit"])
             if not result["ending"]:
                 responses.add(json.dumps(result))
@@ -136,3 +136,20 @@ def test_failed_reactions_match_with_a_populated_notebook(browser, local_game, p
                 playwright.expect(page.locator("#reaction")).to_be_focused()
                 screens.add(page.locator("#dialogue").aria_snapshot())
     assert len(screens) == 1
+
+
+def test_outcome_only_names_an_ending_the_text_already_shows(content):
+    """audio.js picks the ending music from "outcome". It must add nothing to what the ending text reveals."""
+    culprit = content.rules["accusation"]["culprit"]
+    solved = accuse(content, pack_game(bridge(content, True), KEY), culprit)
+    assert solved["outcome"] == "substantiated" and solved["ending"]
+    for person in bridge(content).view()["suspects"]:
+        failed = accuse(content, pack_game(bridge(content), KEY), person["id"])
+        assert failed["outcome"] is None and not failed["ending"]
+    closing = deepcopy(content)
+    closing.rules["accusation"]["allow_continue_after_failure"] = False
+    for person in bridge(closing).view()["suspects"]:
+        result = accuse(closing, pack_game(bridge(closing), KEY), person["id"])
+        assert result["outcome"] == "inconclusive"
+        resumed = act({"action": "resume", "save": result["save"]}, KEY, closing)
+        assert resumed["outcome"] == "inconclusive"

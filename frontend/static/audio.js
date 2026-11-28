@@ -82,10 +82,75 @@ async function ambience(roomId) {
 }
 
 // ---- one-shot effects ---------------------------------------------------
-function play(name) {
+function play(name, volumeScale = 1) {
   const fx = manifest?.sfx[name];
-  if (ctx && fx) voice(fx.file, sfxBus, {volume: fx.volume});
+  if (ctx && fx) voice(fx.file, sfxBus, {volume: fx.volume * volumeScale});
 }
+
+// Inspecting an object: a sound that fits what it is, chosen from its name.
+function inspectSound(label) {
+  const rules = manifest?.inspect || [];
+  const name = (label || "").toLowerCase();
+  const hit = rules.find(r => r.match.some(word => name.includes(word)));
+  return hit ? hit.sfx : manifest?.inspect_default;
+}
+
+// ---- random storm and ship events ----------------------------------------
+// Thunder, hull groans and radio bursts at irregular intervals, weighted by room,
+// so the ship keeps moving around the player without any game code calling them.
+let eventTimer = null;
+function scheduleEvent() {
+  clearTimeout(eventTimer);
+  const cfg = manifest?.random_events;
+  if (!cfg) return;
+  const [lo, hi] = cfg.interval_s;
+  eventTimer = setTimeout(() => {
+    const room = document.body.dataset.room;
+    const quiet = humActive || !el("ending")?.hidden || !room;
+    if (!quiet) {
+      const options = cfg.events.map(e => ({...e, weight: (e.rooms?.[room] ?? e.weight)})).filter(e => e.weight > 0);
+      let pick = Math.random() * options.reduce((sum, e) => sum + e.weight, 0);
+      const chosen = options.find(e => (pick -= e.weight) < 0);
+      if (chosen) play(chosen.sfx, chosen.volume_by_room?.[room] ?? 1);
+    }
+    scheduleEvent();
+  }, (lo + Math.random() * (hi - lo)) * 1000);
+}
+
+// ---- journal and conversation results ----------------------------------
+// player.js announces every new result; new entries get a pen scratch, new evidence a chime.
+document.addEventListener("game:result", ({detail: result}) => {
+  const kinds = new Set((result?.events || []).map(e => e.type));
+  if (kinds.has("evidence_collected")) play("evidence_found");
+  if (kinds.has("evidence_collected") || kinds.has("claim_recorded") || kinds.has("lead_added")) {
+    setTimeout(() => play("pen_scratch"), kinds.has("evidence_collected") ? 700 : 0);
+  }
+  if (kinds.has("evidence_reviewed")) play("journal_open");
+});
+
+// ---- clicks the UI already handles --------------------------------------
+const clickSounds = [
+  ["#new-game, #ending-new", "new_game"],
+  [".pin-control, #compare-open, #topics-toggle, #evidence-toggle, #case-back, #case-next, #decision-cancel, #close-journal", "ui_click"],
+];
+document.addEventListener("click", event => {
+  if (!ctx) return;
+  const hotspot = event.target.closest(".hotspot");
+  if (hotspot) {
+    if (hotspot.classList.contains("locked")) play("locked_hint");
+    else if (hotspot.dataset.action === "inspect") play(inspectSound(hotspot.querySelector(".hotspot-label")?.textContent));
+    return;
+  }
+  for (const [selector, name] of clickSounds) {
+    if (!event.target.closest(selector)) continue;
+    if (name === "new_game") {
+      play("ui_click");
+      play("opening");
+      music("investigation", 2.5);
+    } else play(name);
+    return;
+  }
+});
 
 // ---- thinking sounds ----------------------------------------------------
 // While "<name> is thinking…" is visible, short "hmm"/"uhh" clips play in random order with
@@ -133,7 +198,7 @@ function watch(node, attributes, callback) {
 }
 
 function currentScreen() {
-  if (el("ending") && !el("ending").hidden) return "ending";
+  if (el("ending") && !el("ending").hidden) return el("ending").dataset.outcome === "substantiated" ? "ending" : "ending_wrong";
   if (el("case-file")?.open || el("decision")?.open) return "accusation";
   // The title theme opens every session and hands over to the investigation loop when it ends.
   return currentTrack === null || currentTrack === "title" ? "title" : "investigation";
@@ -152,6 +217,7 @@ async function start() {
   if (!manifest) return;
   syncMusic();
   if (document.body.dataset.room) ambience(document.body.dataset.room);
+  scheduleEvent();
 }
 
 function toggle() {
@@ -188,10 +254,10 @@ new MutationObserver(() => {
 }).observe(document.body, {attributes: true, attributeFilter: ["data-room"]});
 
 watch(el("thinking"), ["hidden"], () => (el("thinking").hidden ? stopHum() : startHum()));
-watch(el("dialogue"), ["open"], () => { if (!el("dialogue").open) stopHum(); });
+watch(el("dialogue"), ["open"], () => { if (el("dialogue").open) play("chair_scrape"); else stopHum(); });
 watch(el("case-file"), ["open"], () => { if (el("case-file").open && currentTrack !== "accusation") play("accusation_open"); syncMusic(); });
 watch(el("decision"), ["open"], syncMusic);
-watch(el("ending"), ["hidden"], syncMusic);
+watch(el("ending"), ["hidden", "data-outcome"], syncMusic);
 watch(el("journal"), ["open"], () => { if (el("journal").open) play("journal_open"); });
 
 window.gameAudio = {play, music, toggle};

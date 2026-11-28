@@ -135,6 +135,8 @@ function render(result, save, writable, ownDialogue = false, keepObservation = f
   dialogue.update(result, writable && !closed, ownDialogue);
   caseFile.update(result, writable, reaction);
   journal.update(result);
+  // audio.js reacts to new evidence, statements and leads in result.events.
+  document.dispatchEvent(new CustomEvent("game:result", {detail: result}));
   if (writable && !closed && recoveryFocused) room.focus({preventScroll: true});
 }
 
