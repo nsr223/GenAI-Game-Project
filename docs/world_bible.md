@@ -52,7 +52,7 @@ The ship has **three confirmed playable levels**. The room connections in §2.3 
 | Deck | Function | Main playable spaces |
 |---|---|---|
 | **Deck 03 — Command** | Navigation and contact with shore | Bridge / communications station |
-| **Deck 02 — Research & Living** | Scientific work, social spaces, sleeping, medical care | Wet lab, dry lab, mess hall & galley, medical bay, accommodation corridor/cabins, documentary editing room |
+| **Deck 02 — Research & Living** | Scientific work, social spaces, sleeping, medical care | Wet lab, dry lab, mess hall & galley, medical bay, accommodation passage/shared sleeping rooms, documentary editing room |
 | **Deck 01 — Engineering & Working Deck** | Maintenance, propulsion support, research equipment handling | Engineering workshop; auxiliary engine room, equipment storage, exterior aft work deck |
 
 ### 2.2 Schematic map
@@ -72,10 +72,10 @@ The ship has **three confirmed playable levels**. The room connections in §2.3 
    |                 Main Corridor                  |
    +--+---------+---------+---------+---------+-----+
       |         |         |         |         |
-   Wet Lab   Mess Hall  Medical   Cabins    Editing
+   Wet Lab   Mess Hall  Medical   Quarters  Editing
       |      & Galley     Bay     Corridor    Room
    Dry Lab*                         |
-      |                        Private cabins
+      |                        Shared sleeping rooms
       +---- Main Corridor      (controlled access)
                        |
                   Lower Stairs
@@ -106,7 +106,9 @@ The existing connections below are **confirmed and bidirectional**. Permissions 
 | `dry_lab` | `main_corridor`, `wet_lab` |
 | `mess_hall` | `main_corridor` |
 | `medical_bay` | `main_corridor` |
-| `crew_quarters` | `main_corridor`, individual cabin doors |
+| `crew_quarters` | `main_corridor`, `sleeping_room_a`, `sleeping_room_b` |
+| `sleeping_room_a` | `crew_quarters` |
+| `sleeping_room_b` | `crew_quarters` |
 | `editing_room` | `main_corridor` |
 | `lower_stairs` | `main_corridor`, `lower_corridor` |
 | `lower_corridor` | `lower_stairs`, `engineering_workshop`, `engine_room`, `equipment_storage` |
@@ -115,7 +117,9 @@ The existing connections below are **confirmed and bidirectional**. Permissions 
 | `equipment_storage` | `lower_corridor`, `aft_work_deck` |
 | `aft_work_deck` | `equipment_storage` |
 
-**Door viewing panels:** Most communal and working rooms have a small glazed panel in the corridor door, including the wet and dry labs. The wet-lab panel is `wet_lab_viewing_panel`; the dry-lab panel is `dry_lab_viewing_panel`. The wet-lab panel allows Lucas to notice Elena on the floor beside the apparatus from the corridor; it does not reveal the full room, precise injury, or every object. Other panel sightlines must be checked before being used as evidence. Private cabins and confidential medical spaces are exceptions; do not grant public views of private records or examinations. Panels do not grant entry or make closed doors acoustically transparent.
+**Fixed window observations:** Elena and Daniel see each other through the window in the internal wet/dry lab door during 22:05–22:15, without speaking. Around 22:35 Lucas’s moving camera captures Maya inside the wet lab through the corridor-door window for a few seconds, talking to someone outside the window’s limited view. Elena is not visible; only Lucas’s footsteps/movement are audible, with no intelligible speech. Nobody registers the argument or strike. Exact framing must preserve these fixed limits.
+
+**Door viewing panels:** Most communal and working rooms have a small glazed panel in the corridor door, including the wet and dry labs. The wet-lab panel is `wet_lab_viewing_panel`; the dry-lab panel is `dry_lab_viewing_panel`. The wet-lab panel allows Lucas to notice Elena on the floor beside the apparatus from the corridor; it does not reveal the full room, precise injury, or every object. Other panel sightlines must be checked before being used as evidence. Shared sleeping rooms and confidential medical spaces are exceptions; do not grant public views of private records or examinations. Panels do not grant entry or make closed doors acoustically transparent.
 
 **Movement rule:** Nobody moves instantly between disconnected locations. Any route discussed by a character or represented in logs must be physically possible on this graph. A character can still lie about their route.
 
@@ -141,7 +145,7 @@ For every room below, **initial access** means the baseline permission at the be
 | **Deck** | 03 — Command |
 | **Connected to** | `upper_stairs` |
 | **Main NPC association** | Captain Sarah Morgan |
-| **Initial access** | Knock/request entry; ordinary conversation possible, consoles controlled |
+| **Initial access** | Conversation with Sarah available; consoles and records require authorization |
 
 **Purpose and appearance.** Compact ship's bridge with navigation screens, chart display, radar/AIS, weather readouts, radio and satellite communication equipment, and a captain's desk. Windows overlook the sea and make worsening weather visible.
 
@@ -152,7 +156,9 @@ For every room below, **initial access** means the baseline permission at the be
 - `bridge_comms_console` — communications equipment; player cannot independently contact arbitrary parties.
 - `bridge_noticeboard` — shift notices and posted safety instructions (ambient details only unless defined as clues).
 
-**World constraints.** The player cannot alter navigation, disable communications, or issue shipwide instructions. Any access to official records requires an authorized workflow. On the murder night and during the initial investigation, the ship remains under power at reduced speed in open water, maintaining steerage and adjusting its heading to the sea conditions. It is neither anchored nor precisely holding a fixed coordinate. Exterior research deployment is suspended; indoor records and the sampling station remain powered, allowing the pending 23:10 cycle. Exact headings and speeds are not clue-bearing facts and need not be simulated.
+**World constraints.** The player cannot alter navigation, disable communications, or issue shipwide instructions. Any access to official records requires an authorized workflow. Except for the dinner hold and brief discovery-response stop below, on the murder night and during the initial investigation the ship remains under power at reduced speed in open water, maintaining steerage and adjusting its heading to the sea conditions. It is neither anchored nor precisely holding a fixed coordinate. Exterior research deployment is suspended; indoor records and the sampling station remain powered, allowing the pending 23:10 cycle. Exact headings and speeds are not clue-bearing facts and need not be simulated. Sarah remains on the bridge overnight, with Lucas documenting her preparations for roughly 45 minutes around 21:30–22:15. At Lucas’s scream Sarah stops propulsion and enables existing automatic supervision, leaving the bridge unattended for a few minutes while securing the scene and briefing the player. Electrical/monitoring systems remain powered. She then returns, restarts propulsion and resumes control. This is an intentional story simplification. She was awake all night and is slightly tired, without impact on investigation conversations; further watch/rest detail is omitted.
+
+**Dinner hold (20:00–20:40):** Everyone is in the mess hall and nobody is on the bridge. The propulsion engine is on hold; electrical power, indoor systems, and bridge monitoring remain available. Sarah has a direct connection to the bridge and is notified if an unexpected monitored event occurs. This is an intentional story simplification, not an unresolved staffing question. Normal reduced-speed operation resumes after dinner. These notifications do not detect the later service-cover drop: the apparatus has no cover-position sensor and produces no alert for that event.
 
 ### 3.2 Wet Laboratory — Crime Scene
 
@@ -176,9 +182,11 @@ For every room below, **initial access** means the baseline permission at the be
 - `wet_lab_door_main` and `lab_internal_door` — two possible access routes.
 - `wet_lab_viewing_panel` — small glazed panel in the main corridor door; permits the established discovery view. Lucas lacks entry authorization and cannot open this door; Sarah opens it after responding to his call.
 
-**Discovery access:** At 06:50 Lucas sees Elena through the main-door panel but cannot open the door. Thomas arrives a few seconds after Lucas calls; Olivia and Sarah arrive together next; Daniel arrives about half a minute after them; Maya arrives shortly after Daniel. Sarah opens the door when she arrives with Olivia, who approaches Elena; the others remain near the doorway. The shared cover exchange occurs after Maya arrives. The player is not a discovery witness. Sarah stops Daniel before he touches the apparatus. This is an **unexplained-death scene**, not a confirmed murder finding (Story §7.2).
+**Scene boundary:** Barrier tape marks off Elena’s body, which remains in the wet lab during playable investigation. Authorized access permits closer inspection; an additional reference-mass inspection gate is an Evidence Bible TBD.
 
-**World constraints.** After the initial assessment, Sarah secures **both entrances**: the main corridor door and the shared internal door from the dry lab (`lab_internal_door`). Both routes require the same wet-lab inspection authorization; ordinary dry-lab access cannot bypass the restriction. Scene security begins after discovery, not automatically at the hidden time of the murder. The player may later perform **supervised inspection**, but may not freely move the body, operate machinery, remove physical evidence, or contaminate the scene. Descriptions must reflect the current stage of scene preservation.
+**Discovery access:** At 06:50 Lucas sees Elena through the main-door panel but cannot open the door. Thomas arrives a few seconds after Lucas calls; Olivia and Sarah arrive together next; Daniel arrives about half a minute after them; Maya arrives shortly after Daniel. Sarah opens the door when she arrives with Olivia, who approaches Elena; the others remain near the doorway. The shared cover exchange occurs after Maya arrives. The player arrives after the initial response/cover exchange and hears only Sarah’s limited opening briefing (Story §7.3). Sarah stops Daniel before he touches the apparatus. This is an **unexplained-death scene**, not a confirmed murder finding (Story §7.2).
+
+**World constraints.** After the initial assessment, Sarah secures **both entrances**: the main corridor door and the shared internal door from the dry lab (`lab_internal_door`). Both routes require the same wet-lab inspection authorization; ordinary dry-lab access cannot bypass the restriction. During Sarah’s opening speech the corridor door is open but entry remains prohibited; an open door is not access permission. Scene security begins after discovery, not automatically at the hidden time of the murder. The player may later perform **authorized close inspection**, but may not freely move the body, operate machinery, remove physical evidence, or contaminate the scene. Descriptions must reflect the current stage of scene preservation.
 
 **Important separation:** This document establishes that a calibration station and sampling apparatus physically exist. The **Evidence Bible** must specify which specific item is evidentiary, what can be examined, and what it proves. Do not automatically tell the player that a calibration object was the murder weapon.
 
@@ -190,7 +198,7 @@ For every room below, **initial access** means the baseline permission at the be
 | **Deck** | 02 — Research & Living |
 | **Connected to** | `main_corridor`, `wet_lab` |
 | **Main NPC association** | Elena Fischer; Maya Chen; player during audit |
-| **Initial access** | Generally accessible to the player for audit-related work |
+| **Initial access** | Conversation with Maya available; investigation/inspection requires Sarah’s grant after Elena’s warning |
 
 **Purpose and appearance.** A quieter, climate-controlled data workspace with computers, instrument dashboards, monitor walls, scientific notes, and storage for electronic records. This is where Elena privately warns the player about **experiment M-17 at 18:10**.
 
@@ -222,7 +230,7 @@ For every room below, **initial access** means the baseline permission at the be
 - `mess_noticeboard` — shared notices and meal schedule.
 - `mess_coffee_station` — ambient interaction hotspot.
 
-**World constraints.** Ideal location for organic NPC encounters, group conversations, and reconstructing the dinner discussion. The room is public, so characters should not treat conversations here as automatically private. New decisive clues must not appear just because an LLM describes an interesting object.
+**World constraints.** Ideal location for organic NPC encounters, group conversations, and reconstructing the dinner discussion. Olivia reads the fictional medical magazine *Clinical Care Review* here around 22:10–22:15 on the murder night; it is atmosphere, not evidence or a searchable clue document. The room is public, so characters should not treat conversations here as automatically private. New decisive clues must not appear just because an LLM describes an interesting object.
 
 ### 3.5 Medical Bay
 
@@ -250,31 +258,30 @@ For every room below, **initial access** means the baseline permission at the be
 |---|---|
 | **ID** | `crew_quarters` |
 | **Deck** | 02 — Research & Living |
-| **Connected to** | `main_corridor`; individual private cabin doors |
+| **Connected to** | `main_corridor`; the doors to Room A and Room B |
 | **Main NPC association** | All onboard individuals |
-| **Initial access** | Corridor accessible; cabins are private and normally locked or access-controlled |
+| **Initial access** | Passage accessible; assigned occupants have room access, while personal storage remains private |
 
-**Purpose and appearance.** A short accommodation passage with eight compact assigned cabins. Each contains a narrow bed, storage, small desk, and a few character-specific possessions. The player has their own cabin, which can serve as a quiet place to review notes.
+**Purpose and appearance.** A short accommodation passage serves **two shared four-person sleeping rooms**, each with **two bunk beds** (eight berths total). There are no individual private cabins. Each occupant has assigned personal storage; the player reviews notes at a shared desk in Room B.
 
-**Proposed cabin IDs:**
-- `cabin_player`
-- `cabin_elena`
-- `cabin_sarah`
-- `cabin_daniel`
-- `cabin_maya`
-- `cabin_thomas`
-- `cabin_olivia`
-- `cabin_lucas`
+| Room ID | Bunk bed | Upper berth | Lower berth |
+|---|---|---|---|
+| `sleeping_room_a` | 1 | Olivia | Maya |
+| `sleeping_room_a` | 2 | Lucas | Elena |
+| `sleeping_room_b` | 1 | Sarah | Thomas |
+| `sleeping_room_b` | 2 | Daniel | Player |
+
+Sarah’s berth is unused during her publicly known overnight bridge watch. Olivia can see Maya in the lower berth when entering around 22:20; Lucas can observe both Maya and Olivia in their berths on returning around 23:00, as well as Elena’s empty lower berth. These are in-room observations, not corridor visibility through a private-room door. Maya quietly leaves and returns without waking Olivia; bunk placement does not provide continuous surveillance.
 
 **Baseline interactable objects:**
-- `player_desk` — player case notes/journal (optional UI shortcut).
-- `cabin_door_<character>` — access gate for each cabin.
-- `cabin_desk_<character>` — character-specific furniture; contents not automatically accessible.
-- `cabin_storage_<character>` — personal belongings; contents decided in Evidence Bible.
+- `player_desk` — shared Room B desk for player notes/journal (optional UI shortcut).
+- `sleeping_room_door_a`, `sleeping_room_door_b` — room entry gates.
+- `berth_<character>` — assigned berth within the room above.
+- `personal_storage_<character>` — individually private belongings; evidence contents and search authorization remain separately defined.
 
-**World constraints.** The player may not search another person's possessions solely because that cabin appears on the map. Permission, consent, or a story-authorized investigation step is required. Elena's cabin can become an important late or mid-game scene, but the precise authorization and preserved files are **TBD**.
+**World constraints.** Occupants may enter their assigned sleeping room. Shared-room access does not authorize searching a roommate’s belongings. Consent or specific investigation authorization is required. Elena’s preserved notes and Maya’s transfer draft are in their respective personal storage in Room A. Exact media/containers remain **TBD**. Sarah authorizes Elena’s belongings based on her previous-evening warning and Maya’s belongings when shown EV-18; no other personal belongings currently contain evidence. The former `cabin_<character>` room IDs are replaced by the two room IDs above; these are design changes, not an automatic runtime schema migration.
 
-**MVP note.** Render the quarters as one corridor and make only cabins with meaningful interactions individually explorable. The others can remain doors with dialogue flavor, reducing art and navigation work.
+**MVP note.** Render the accommodation passage and two shared sleeping rooms; keep personal-storage permissions separate from room-entry permissions.
 
 ### 3.7 Documentary Editing Room
 
@@ -358,19 +365,21 @@ Spaces such as ballast tanks, bilges, fuel systems, inaccessible service ducts, 
 
 ### 5.1 General access model
 
-Access is determined by **room ownership + current game phase + authorization**. Familiarity or high NPC trust alone does not grant authority to search a cabin or operate dangerous equipment.
+Access is determined by **room ownership + current game phase + authorization**. Familiarity or high NPC trust alone does not grant authority to search personal belongings or operate dangerous equipment.
 
 | Area | Before death | After death, early investigation | Later authorized investigation |
 |---|---|---|---|
 | Mess hall, main corridors | Open | Open | Open |
-| Dry laboratory | Audit-related access | Audit-related access; sensitive files still restricted | Specific additional records if granted/unlocked |
-| Wet laboratory | Role-based routine access; Lucas lacks entry authorization | Secured unexplained-death scene after initial response | Supervised inspection only |
+| Dry laboratory | Audit-related access | Conversation with Maya available; inspection requires Sarah’s grant following Elena’s warning | Specific additional records if granted/unlocked |
+| Wet laboratory | Role-based routine access; Lucas lacks entry authorization | Secured unexplained-death scene after initial response | Authorized close inspection; reference-mass gate TBD |
 | Bridge | Request entry | Contact/briefings with Sarah | Authorized review of relevant records |
 | Medical bay | Speak with Olivia | Speak with Olivia; private records restricted | Particular findings discussed when supported and unlocked |
-| Engineering workshop | Limited/escorted | Limited/escorted | Relevant maintenance records as investigation permits |
+| Engineering workshop | Limited/escorted | Conversation with Daniel available; searches restricted | Relevant maintenance records as investigation permits |
 | Editing room | Speak with Lucas | Speak with Lucas | Specific footage may be shared through Lucas/authorized preservation |
-| Private cabins | Own cabin only by default | Others restricted | Only specified cabins with consent or appropriate authorization |
+| Shared sleeping rooms | Assigned room only by default | Others restricted | Specific room/possession consent or appropriate authorization |
 | Exterior aft deck | Conditions permitting | May be closed by storm | Opens only when safe and authorized |
+
+**Fixed opening access:** After Sarah’s limited briefing outside the open wet lab, a cut places the player in Room B with access to their own belongings. NPC conversations at the fixed locations above remain available; there is no room-entrance dialogue mechanic. Conversation access is not permission to inspect rooms, records or possessions. Asking Sarah about Elena’s previous-evening M-17 warning grants dry-lab inspection and access to Elena’s belongings. Other room searches require relevant leads and Sarah’s authorization. Owners may consent to searches of their own possessions; only Sarah can override refusal on serious evidence. Showing Sarah EV-18 of Maya inside the wet lab around 22:35 authorizes a search of Maya’s belongings. Room A access never grants unrestricted searches of its occupants’ storage. The engine implements these grants.
 
 ### 5.2 Suggested state variables
 
@@ -382,7 +391,7 @@ world_state:
   weather: worsening  # fair | worsening | severe
   wet_lab_secured: false
   wet_lab_inspection_authorized: false
-  private_cabin_search_authorized: []
+  personal_storage_search_authorized: []
   bridge_record_review_authorized: false
   engineering_record_review_authorized: false
   selected_media_access_granted: false
@@ -422,7 +431,7 @@ The motive-investigation flags track progress only; they are not mandatory prere
 | **Ambient** | Adds atmosphere, no factual consequence | Coffee mug, warning poster |
 | **Inspectable** | Provides stable descriptive information | Workbench, navigation display |
 | **Evidence-bearing** | Can reveal a predefined clue | Maintenance terminal, selected media file |
-| **Access gate** | Controls entry or permissions | Secured wet-lab door, cabin door |
+| **Access gate** | Controls entry or permissions | Secured wet-lab door, sleeping-room door |
 | **Conversation anchor** | Gives a natural topic for questioning | M-17 analysis terminal, equipment fault board |
 | **Safety-restricted** | Cannot be freely operated | Bridge controls, sampling apparatus, engines |
 
@@ -506,21 +515,21 @@ The basic research process is fixed in Story §2.2: controlled sodium-hydroxide 
 
 ### 8.1 Natural character locations
 
-These are **defaults for encounter design**, not alibis and not guaranteed positions at specific times.
+These are **fixed positions throughout playable investigation after the opening cut**, not alibis for the previous night. NPCs do not move between rooms during player-controlled investigation.
 
-| Character | Typical location(s) | Notes |
+| Character | Fixed gameplay location | Notes |
 |---|---|---|
-| Sarah Morgan | `bridge` | May meet player in mess hall or secure the wet lab after discovery |
-| Daniel Reyes | `engineering_workshop` | May visit wet lab for maintenance when scripted |
-| Maya Chen | `dry_lab` | May visit mess hall or other areas when supported by game state |
-| Thomas Blake | `mess_hall`, `crew_quarters` | Exact workspace/cabin use TBD |
-| Olivia Hart | `medical_bay` | May attend incident locations when required |
-| Lucas Weber | `editing_room`, `mess_hall` | Can record in permitted spaces at specified times |
-| Elena Fischer | `dry_lab`, `wet_lab` before death | Opening warning occurs in dry lab; murder occurs in wet lab |
+| Sarah Morgan | `bridge` | Resumes control and restarts propulsion after the briefing |
+| Olivia Hart | `medical_bay` | Gives medical findings through conversation |
+| Thomas Blake | `mess_hall` | Available for conversation |
+| Lucas Weber | `editing_room` | Footage access requires cooperation/authorization |
+| Daniel Reyes | `engineering_workshop` | Maintenance records remain permission-controlled |
+| Maya Chen | `dry_lab` | Conversation access is separate from inspection rights |
+| Elena Fischer | `wet_lab` | Body remains behind barrier tape |
 
 ### 8.2 Movement and knowledge boundaries
 
-**Navigation/weather knowledge boundary:** Only Sarah initially knows the detailed route, coordinates, operating/navigation status, received forecast, and outlook through Thursday evening. These author-facing world facts are not shared NPC knowledge. Other characters may describe directly observable rough seas, wind, rain, ship motion, or communications they personally experienced; when asked for detailed position, forecast duration, or expected assistance, they refer the player to the captain. They may repeat a specific detail only after explicitly receiving it in play, attributing it to Sarah or the actual source. Being aboard or viewing generic room scenery does not automatically grant access to bridge information.
+**Navigation/weather knowledge boundary:** Sarah initially knows the detailed route, coordinates, operating/navigation status, received forecast, and outlook through Thursday evening. Lucas is a limited exception: during the Tuesday-night bridge visit she explains the instruments, storm preparations, and forecast of continuing severe weather on Wednesday (the discovery day). He may repeat that briefing when asked, attributing it to Sarah; exact additional forecast details remain TBD. He does not automatically know coordinates, route, the Thursday-evening outlook, or assistance timing. Other characters know only directly observable conditions or information explicitly received through a legitimate channel. Author-facing world facts and generic scenery do not grant NPC knowledge; later updates require an explicit source.
 
 
 - A character does not automatically know what happened in another room.
@@ -545,13 +554,13 @@ The first playable version should support these **eight core rooms**:
 3. `dry_lab`
 4. `mess_hall`
 5. `medical_bay`
-6. `crew_quarters` (with a few accessible sub-cabins)
+6. `crew_quarters` (with two shared sleeping rooms)
 7. `editing_room`
 8. `engineering_workshop`
 
 **Implement first:** A 2D ship map or location selection UI, a visual for each core room, a set of inspection hotspots, NPC conversations, permission-aware navigation, and a journal/evidence inventory.
 
-**Can be simplified or postponed:** Detailed engine room, full exterior deck, individual art for all eight cabins, realistic navigation simulators, free-roaming NPC animation, and complex equipment controls.
+**Can be simplified or postponed:** Detailed engine room, full exterior deck, detailed art for the two shared sleeping rooms, realistic navigation simulators, free-roaming NPC animation, and complex equipment controls.
 
 **Scope rule:** An unimplemented area should not contain mandatory evidence. If the Evidence Bible relies on it, bring that area into the MVP or move the clue through an agreed narrative revision.
 
@@ -641,20 +650,18 @@ For each exploration request, give the model only:
 
 **Settled context:** Pelagos Carbon operates the research project; Nereid Technologies is Maya’s private negotiation counterpart. The mission departed Galway on Sunday, the murder occurs Tuesday evening, and discovery is Wednesday morning in mid-December. Sarah’s received forecast indicates severe weather at least through Thursday evening, not a guaranteed assistance time. Exact calendar dates and detailed historical-incident locations are not outstanding world-design decisions. These author-facing facts do not expand NPC knowledge or grant access to private negotiations.
 
-**Deferred by current scope:** General NPC locations, schedules, alibis, watch assignments, and noise/recording checks remain open. Fixed evening meetings also constrain future movements: Thomas and Elena converse in the mess hall at 21:10 on Tuesday, observed without hearing details by Lucas and Sarah; Elena confronts Daniel in his workshop at 22:00; Elena meets Maya in the wet lab at 22:35. How Olivia and Thomas learn of Daniel’s meeting remains open. The discovery response is another fixed sequence: Lucas at the wet-lab viewing panel at 06:50 and the fixed response order and relative intervals are established in Story §7.2. Preceding NPC locations/routes remain TBD; no further arrival-order decision is needed.
+**Established movements:** Story §7.1 fixes the evening routes, retirements, Sarah’s overnight bridge presence, Lucas’s bridge session and incidental corridor shot, and Elena’s advance statement to Olivia/Thomas about visiting Daniel. Remaining work concerns claims/corroboration, geometry and recording implementation, opening presentation and inspection implementation. The fixed discovery order is unchanged.
 
 | Question | Why it matters | Proposed owner |
 |---|---|---|
 | Final drawing, dimensions, and walking distances | Connections are confirmed in §2.3; geometry can be refined later when alibis are addressed. | World / level design |
-| Internal wet-to-dry lab door: lock and access-log behavior | Could change Maya's route and the value of surveillance footage | Narrative + world + evidence |
+| Internal wet-to-dry lab door: lock and access-log behavior | Must preserve the fixed internal-door mutual sighting and corridor-window recording | Narrative + world + evidence |
 | Exact cameras, recording coverage, and blind spots | Prevents impossible video evidence | Evidence + world |
-| Which cabins are individually explorable | Controls development scope and search permissions | Gameplay + evidence |
+| Shared-room exploration and personal-storage permissions | Controls development scope and search permissions | Gameplay + evidence |
 | Detailed apparatus/weapon visuals and surrounding scene geometry | Hardware, cover failure, and 2 kg reference mass are fixed; drawings must support reach/contact comparison and evaluation of a secondary fall. | Narrative + visual design + evidence |
-| Alibis, door closure, and sound propagation | Preserve the unheard 23:10 clunk and no alert; separately settle earlier argument/strike audibility and microphone coverage. | Story + world + evidence |
-| Discovery routes and examination blocking | Lucas discovers through the wet-lab panel at 06:50; Sarah opens the door after arrival. The response order is fixed in Story §7.2. Preceding locations/routes and clue-relevant examination movements remain TBD; preserve the witnesses and Lucas's confusion. | Story + world |
-| Time-based NPC schedule after the murder | Prevents people appearing in impossible places | Character + gameplay |
-| What authorizes wet-lab and private-cabin searches | Keeps player's auditor role believable | Story + gameplay |
-| Credible operations of a vessel with only eight people | Small-cast premise needs a consistent degree of automation and watchkeeping | Story + world |
+| Alibi verification, sightlines, and sound propagation | Actual movements and door closures are fixed in Story §7.1. Realize Elena/Daniel’s mutual awareness during his check without another conversation. Preserve the unheard 23:10 clunk and no alert; nobody registers the argument/strike and clip audio contains only Lucas’s footsteps/movement. | Story + world + evidence |
+| Opening presentation and examination detail | Morning routes and response are fixed in Story §§7.2–7.3; refine the visible opening and inspection presentation without revealing the cover exchange. | Story + world |
+| What authorizes wet-lab, shared-room and personal-storage searches | Keeps player's auditor role believable | Story + gameplay |
 | Precise room/object artwork and asset style | Keeps generated assets visually consistent | Art + world |
 
 Until these are agreed, avoid hard-coding decisions into NPC prompts or inventing them during playtests.
