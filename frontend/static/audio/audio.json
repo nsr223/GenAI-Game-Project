@@ -1,0 +1,258 @@
+{
+  "_comment": "Audio manifest (PROPOSED). Read by /static/audio.js. Paths are relative to /static/audio/. Every room plays the base layers plus its own layer, all looping. Volumes are starting points in 0-1; files are already level-matched (music -20/-24 dBFS RMS, ambience -26 to -36, one-shots peak -4.5). Prompts and logs: prompts/assets/music, prompts/assets/sfx, prompts/assets/voice, CHANGELOG.md.",
+  "music": {
+    "title": {
+      "file": "music/title_theme.ogg",
+      "loop": false,
+      "volume": 0.7
+    },
+    "investigation": {
+      "file": "music/investigation_loop.ogg",
+      "loop": true,
+      "volume": 0.35
+    },
+    "accusation": {
+      "file": "music/accusation.ogg",
+      "loop": true,
+      "volume": 0.6
+    },
+    "ending": {
+      "file": "music/ending.ogg",
+      "loop": false,
+      "volume": 0.7,
+      "_comment": "Played when the accusation is substantiated; ending_wrong for an inconclusive ending."
+    },
+    "ending_wrong": {
+      "file": "music/ending_wrong.ogg",
+      "loop": false,
+      "volume": 0.7
+    }
+  },
+  "ambience": {
+    "base": [
+      "ambience/ship_hum.ogg",
+      "ambience/storm_window.ogg"
+    ],
+    "rooms": {
+      "bridge": "ambience/bridge.ogg",
+      "wet_lab": "ambience/wet_lab.ogg",
+      "dry_lab": "ambience/dry_lab.ogg",
+      "mess_hall": "ambience/mess_hall.ogg",
+      "medical_bay": "ambience/medical_bay.ogg",
+      "editing_room": "ambience/editing_room.ogg",
+      "crew_quarters": "ambience/crew_quarters.ogg",
+      "cabin_player": "ambience/crew_quarters.ogg",
+      "cabin_elena": "ambience/crew_quarters.ogg",
+      "cabin_sarah": "ambience/crew_quarters.ogg",
+      "cabin_daniel": "ambience/crew_quarters.ogg",
+      "cabin_maya": "ambience/crew_quarters.ogg",
+      "cabin_thomas": "ambience/crew_quarters.ogg",
+      "cabin_olivia": "ambience/crew_quarters.ogg",
+      "cabin_lucas": "ambience/crew_quarters.ogg",
+      "engineering_workshop": "ambience/engineering_workshop.ogg",
+      "engine_room": "ambience/engineering_workshop.ogg",
+      "aft_work_deck": "ambience/aft_work_deck.ogg"
+    },
+    "_rooms_without_own_layer": "corridors, stairs, equipment storage and the lab door play the base layers only",
+    "volume": 0.6
+  },
+  "sfx": {
+    "move_room": {
+      "file": "sfx/footsteps_metal.ogg",
+      "volume": 0.5
+    },
+    "door": {
+      "file": "sfx/door_steel.ogg",
+      "volume": 0.5
+    },
+    "journal_open": {
+      "file": "sfx/page_turn.ogg",
+      "volume": 0.6
+    },
+    "accusation_open": {
+      "file": "sfx/accusation_open.ogg",
+      "volume": 0.7
+    },
+    "evidence_found": {
+      "file": "sfx/evidence_found.ogg",
+      "volume": 0.5
+    },
+    "locked_hint": {
+      "file": "sfx/locked_hint.ogg",
+      "volume": 0.6
+    },
+    "thunder": {
+      "file": "sfx/thunder.ogg",
+      "volume": 0.5
+    },
+    "radio": {
+      "file": "sfx/radio_crackle.ogg",
+      "volume": 0.5
+    },
+    "hull_groan": {
+      "file": "sfx/hull_groan.ogg",
+      "volume": 0.5
+    },
+    "present_evidence": {
+      "file": "sfx/present_evidence.ogg",
+      "volume": 0.6
+    },
+    "pen_scratch": {
+      "file": "sfx/pen_scratch.ogg",
+      "volume": 0.5
+    },
+    "chair_scrape": {
+      "file": "sfx/chair_scrape.ogg",
+      "volume": 0.4
+    },
+    "inspect_paper": {
+      "file": "sfx/inspect_paper.ogg",
+      "volume": 0.5
+    },
+    "inspect_drawer": {
+      "file": "sfx/inspect_drawer.ogg",
+      "volume": 0.5
+    },
+    "inspect_device": {
+      "file": "sfx/inspect_device.ogg",
+      "volume": 0.5
+    },
+    "ui_click": {
+      "file": "sfx/ui_click.ogg",
+      "volume": 0.35
+    },
+    "opening": {
+      "file": "sfx/opening_swell.ogg",
+      "volume": 0.6
+    }
+  },
+  "thinking": {
+    "_comment": "While '<name> is thinking…' is visible, short hmm/uhh clips of that person's voice play in random order with gaps, so the sound lasts as long as the model takes. Starts only after delay_ms so quick replies stay silent.",
+    "delay_ms": 600,
+    "gap_ms": [
+      350,
+      1100
+    ],
+    "volume": 0.4,
+    "default": "female",
+    "voices": {
+      "female": [
+        "voice/thinking/female_1.ogg",
+        "voice/thinking/female_2.ogg",
+        "voice/thinking/female_3.ogg",
+        "voice/thinking/female_4.ogg",
+        "voice/thinking/female_5.ogg",
+        "voice/thinking/female_6.ogg"
+      ],
+      "daniel": [
+        "voice/thinking/daniel_1.ogg",
+        "voice/thinking/daniel_2.ogg"
+      ],
+      "thomas": [
+        "voice/thinking/thomas_1.ogg",
+        "voice/thinking/thomas_2.ogg"
+      ],
+      "lucas": [
+        "voice/thinking/lucas_1.ogg",
+        "voice/thinking/lucas_2.ogg"
+      ]
+    },
+    "speakers": {
+      "sarah_morgan": "female",
+      "maya_chen": "female",
+      "olivia_hart": "female",
+      "daniel_reyes": "daniel",
+      "thomas_blake": "thomas",
+      "lucas_weber": "lucas"
+    }
+  },
+  "inspect": [
+    {
+      "match": [
+        "door"
+      ],
+      "sfx": "door"
+    },
+    {
+      "match": [
+        "terminal",
+        "console",
+        "workstation",
+        "display",
+        "panel",
+        "unit",
+        "apparatus",
+        "log station",
+        "calibration station",
+        "examination station"
+      ],
+      "sfx": "inspect_device"
+    },
+    {
+      "match": [
+        "cabinet",
+        "case",
+        "storage",
+        "shelf",
+        "drawer"
+      ],
+      "sfx": "inspect_drawer"
+    }
+  ],
+  "inspect_default": "inspect_paper",
+  "random_events": {
+    "_comment": "Every interval_s (random within the range) one event plays, picked by weight; rooms overrides the weight for a room (0 = never there), volume_by_room scales the volume. Silent while someone is thinking and after the ending.",
+    "interval_s": [
+      25,
+      60
+    ],
+    "events": [
+      {
+        "sfx": "thunder",
+        "weight": 3,
+        "rooms": {
+          "engine_room": 1,
+          "engineering_workshop": 1,
+          "equipment_storage": 1,
+          "lower_corridor": 1
+        },
+        "volume_by_room": {
+          "bridge": 1.4,
+          "aft_work_deck": 1.6,
+          "mess_hall": 1.1,
+          "engine_room": 0.5,
+          "engineering_workshop": 0.5,
+          "equipment_storage": 0.5,
+          "lower_corridor": 0.5,
+          "lower_stairs": 0.6
+        }
+      },
+      {
+        "sfx": "hull_groan",
+        "weight": 2,
+        "rooms": {
+          "lower_stairs": 4,
+          "lower_corridor": 4,
+          "engineering_workshop": 4,
+          "engine_room": 4,
+          "equipment_storage": 4,
+          "bridge": 1
+        },
+        "volume_by_room": {
+          "bridge": 0.6
+        }
+      },
+      {
+        "sfx": "radio",
+        "weight": 0,
+        "rooms": {
+          "bridge": 4,
+          "upper_stairs": 1
+        },
+        "volume_by_room": {
+          "upper_stairs": 0.4
+        }
+      }
+    ]
+  }
+}
