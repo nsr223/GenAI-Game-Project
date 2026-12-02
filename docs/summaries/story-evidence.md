@@ -27,7 +27,7 @@
 
 ## TBDs blocking a solvable MVP (recommended order, Evidence §12)
 1. Evidence-team implementation of **Lucas's clip** and Maya’s post-contradiction response. Her initial false alibi is fixed (Story §7.1 / EV-19). The shot of Maya inside the wet lab around 22:35 is fixed; few-second corridor-window view of Maya inside, invisible partner and footsteps/movement-only audio are fixed; framing, timestamp validation and authorized review remain open. Remember the internal wet/dry lab door (World §8.3).
-2. **Physical/medical mechanism**: the trace on the reference mass, and what excludes a cover-induced fall.
+2. **Physical/medical mechanism**: the trace on the reference mass. (What excludes a cover-induced fall is decided: Evidence cards EV-11, EV-12; World §3.2.)
 3. **Reconstruction access**: what `medical_mechanical_detail_sufficient` and `medical_comparison_authorized` mean in-story.
 4. **Placement and permissions**: exact containers/media for Elena’s notes and Maya’s draft, both fixed in their personal belongings; Sarah’s grant routes are fixed. No password guessing.
 5. **Numbers and wording**: readable M-17 values and document text.

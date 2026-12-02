@@ -64,21 +64,34 @@ Never decide a TBD silently. Put it under *Open questions* on the card, and add 
 
 EV-25 has been retired (Evidence §4).
 
-## Open questions for Maik / Diego
+## Decided (team, 2026-12-02)
 - [x] Maya's false alibi: fixed in Maik v3/v5.
-- [ ] What makes Sarah authorize the wet lab, cabins, footage preservation and the medical comparison?
-- [ ] EV-04: who made the individual edits to the M-17 summary, and are they connected to Thomas's laptop work in Room B around 22:10–22:15 (Story §7.1)?
-- [ ] World: the wet-lab floor is a studded rubber anti-slip mat; there are blood drops at the calibration bench; Elena's goggles are on her dry-lab desk (EV-12).
-- [ ] Story §6.2: Maya moved Elena about 2 m from the calibration bench to the apparatus (EV-12).
-- [ ] Who grants `medical_comparison_authorized` (EV-11)?
-- [ ] `rules.yaml`: Maya's confession epilogue after a successful accusation (EV-19); new leads for EV-10, EV-11 and EV-13.
-- [ ] Engine data: Room A/B storage instead of private cabins. Is the migration (Maik v3 "follow-up") still to come?
-- [ ] EV-10 Q2: does Olivia share her observations freely, or because Sarah tells the crew to cooperate with the auditor?
-- [ ] EV-10: new lead "Find out exactly what the apparatus did" in `rules.yaml` (Pair B's file). OK to add?
-- [ ] EV-09/EV-08: what makes Sarah (or Daniel) let the auditor read the engineering maintenance records?
-- [ ] EV-08: what on the record proves that Daniel himself knew about the cover fault (e.g. his name on the entry, a deferral note), and is there any earlier-symptoms history?
-- [ ] EV-07: under what conditions does Daniel move from minimizing C-2 to admitting the override and the omitted harm (Daniel §9)?
-- [ ] EV-01: are the M-17 dry-lab records behind Sarah's warning-based grant (Story §7.3, Evidence §8.1) or open under ordinary audit permissions (Evidence §4.1 EV-01/EV-03)? Our cards assume the grant.
-- [ ] EV-02: which readable M-17 values and observation periods do the raw data and the investor summary show (Story §12)?
-- [ ] EV-05: does the player need an explicit moment that clears Thomas for the murder window? Nothing proves he stayed in bed after Daniel saw him at ~22:20.
-- [ ] EV-20: what else was said at dinner (topics, wording, reactions), and what does each person remember (Story §12)?
+- [x] Engineering records (EV-08/09): Sarah grants them once EV-10 is on record; Daniel shows them when simply asked.
+- [x] `medical_comparison_authorized` (EV-11): Sarah grants it once the player has EV-09.
+- [x] Dry-lab records (EV-01–05): behind Sarah's warning-based grant (Story §7.3). Evidence §4.1 to be aligned.
+- [x] Scene details (EV-12): rubber mat, blood drops at the calibration bench, goggles at Elena's place on the dry-lab shared workstation, Maya moved Elena about 2 m. Now in World §3.2/§3.3 and Story §6.2.
+- [x] EV-04: Thomas made all edits weeks ago; his 22:10 laptop work is unrelated.
+- [x] EV-05: Thomas gets no alibi for the murder window; none is needed.
+- [x] EV-07: Daniel admits C-2 only when shown EV-06 after being confronted with EV-08 or EV-09.
+- [x] EV-08: the entry names him (`Reported by: D. Reyes`, `deferred to port (D.R.)`); no earlier symptoms.
+- [x] NPCs learn from evidence only when it is shown to them (shown-flags in `interactions.yaml`). Evidence that only gates access or derived flags works by possession.
+- [x] Diego has left. Pair A now owns `rules.yaml`, `interactions.yaml` and the data migration too.
+
+## Still open
+**To draft (Claude), then the team checks:**
+- [ ] EV-02/03: M-17 values and investor text. A draft is on the cards.
+- [ ] EV-20: the full dinner scene, one memory per person, for Story §7.1 and all six knowledge files.
+- [ ] EV-26 card (discovery and cover exchange).
+- [ ] EV-17: exact wording of Elena's Nereid entry (draft on the card).
+
+**To decide:**
+- [ ] What makes Sarah authorize the wet-lab inspection (`request_wet_lab_inspection` is still a stub)?
+- [ ] EV-10 Q2: does Olivia share her observations freely, or because Sarah tells the crew to cooperate?
+- [ ] Did Maya know that Elena kept a notebook at all (Story §12)? She doesn't know its contents or location.
+
+**To build:**
+- [ ] Data: Room A/B storage instead of private cabins, the start position in Room B, Elena's and Maya's belongings grants, footage preservation requiring EV-22. **Separate PR after this one.**
+- [ ] `evidence.yaml`: transfer all agreed cards (EV-00–24), incl. the stale EV-10/11/13/16/17/18/19 entries Baran listed; replace `medical_mechanical_detail_sufficient` with `evidence_reviewed: EV-12`.
+- [ ] Shown-flag presentations for EV-06, EV-08 and EV-21 once those entries exist; then regate Daniel's and Sarah's facts on them.
+- [ ] `rules.yaml`: leads for EV-10 ("Find out exactly what the apparatus did"), EV-11 and EV-13; `reference_mass_lead`; Maya's confession epilogue (EV-19).
+- [ ] Knowledge files for Olivia, Lucas and Maya (incl. Baran's handoffs: dinner refusal, Noah).
