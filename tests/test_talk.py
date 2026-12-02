@@ -61,12 +61,14 @@ def test_free_text_reconstruction_request_does_not_bypass_the_gate(content):
     """Even with every prerequisite met, only the explicit interaction unlocks EV-11."""
     llm = FakeLLM(default="Yes, I've compared everything: the cover can't have done it.")
     game = Game.new(content=content, llm=llm)
-    do(game, "request_engineering_records")
-    do(game, "request_medical_comparison")
-    inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
+    # Team decision 2026-12-02: Sarah grants the records after EV-10, the comparison after EV-09.
     do(game, "ask_olivia_initial_observations")
+    do(game, "request_engineering_records")
+    inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
+    do(game, "request_medical_comparison")
     game.review("EV-09")
     game.review("EV-10")
+    goto(game, "medical_bay")
     game.talk("olivia_hart", "Let's compare the injury with the apparatus log.")
     assert not game.state.has_collected("EV-11")
     assert game.interact("discuss_reconstruction_with_olivia").ok

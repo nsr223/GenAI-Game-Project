@@ -124,9 +124,7 @@ facts:
 
   # ------------------------------------------------------------ unlocked by evidence
   - id: sarah_weather_decision
-    # INTERIM gate: EV-21 is collected together with EV-17 (Elena's notebook), but EV-21 doesn't exist in
-    # data/evidence.yaml yet. Switch to {evidence_collected: EV-21}, or better a shown-flag such as
-    # sarah_shown_weather_note, once the evidence entry / present interaction exist.
+    # Shown-flag: set when the player shows Sarah Elena's notebook (switch to EV-21 once it exists in data).
     text: >
       Several weeks ago Thomas pressured you to finish one final seawater-sampling operation before leaving a
       station. The weather was getting worse and you would have preferred to stop, but you let the deck team
@@ -135,12 +133,12 @@ facts:
       Thomas's pressure and asked her to keep it out of the audit; she said it belonged in the assessment of
       operational pressure. You are embarrassed and fear it makes your judgment look weak, but it has
       nothing to do with Elena's death, and you don't deny what her note says.
-    unlock: {evidence_collected: EV-17}
+    unlock: sarah_shown_weather_note
 
   - id: sarah_maya_search_policy
     # Story §7.3: EV-18 is sufficient for Sarah to authorize searching Maya's belongings. Gated so the
-    # footage is not named before the player has it. Interim gate on collected; a shown-flag is better.
+    # footage is not named before the player has shown it to her (present EV-18 to Sarah).
     text: >
       Footage showing Maya inside the wet lab around half past ten last night is reason enough for you to
       allow a search of Maya's personal belongings. You don't need an exact time of death for that.
-    unlock: {evidence_collected: EV-18}
+    unlock: sarah_shown_recording

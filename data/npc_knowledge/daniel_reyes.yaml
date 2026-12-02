@@ -14,7 +14,8 @@
 #
 # v1 (2026-12-02, Baran): first version, from Daniel §4-§6, Story §7.1-7.2 and cards EV-06-EV-09.
 # Locked secrets (C-2 override, worn catch, restart error) are NOT in any always-fact.
-# Gates use evidence_collected for now; switch to shown-flags once `present` interactions set them
+# v1.1 (2026-12-02, Lennart): EV-09/EV-11 facts gate on shown-flags (team decision).
+# Remaining gates use evidence_collected for now; switch to shown-flags once `present` interactions set them
 # (handoff, see docs/prompt-log/evidence-baran.md). Facts that need EV-06/EV-07/EV-08 wait there
 # under "Pending facts" until those IDs exist in data/evidence.yaml.
 
@@ -100,20 +101,19 @@ facts:
 
   # ------------------------------------------------------------ unlocked by evidence
   - id: daniel_cycle_ran
-    # EV-09 card: Daniel learns the cycle ran only when shown the log. Interim gate on collected;
-    # switch to a shown-flag (e.g. daniel_shown_cycle_log) once the present interaction sets one.
+    # EV-09 card: Daniel learns the cycle ran only when shown the log (present EV-09 to Daniel).
     text: >
       You now know from the apparatus log that at 23:10 the controller resumed an interrupted weekly
       verification task, on a day that wasn't the normal test day. Before leaving at 22:15 you had restored
       automatic operation without clearing that pending task, and you left the cover raised. The cover has
       no position sensor, so the log can't show what the cover did. You think this may be on you and you
       feel responsible, but you weren't there and don't know whether the cover ever touched Elena.
-    unlock: {evidence_collected: EV-09}
+    unlock: daniel_shown_cycle_log
 
   - id: daniel_machine_excluded
-    # EV-11 card reaction. Interim gate on collected; switch to a shown-flag once EV-11 can be presented.
+    # EV-11 card reaction: only after the player shows him Olivia's findings (present EV-11 to Daniel).
     text: >
       Olivia's comparison shows the cover did not cause Elena's injury. You are relieved and ashamed at the
       same time: it wasn't the machine, but leaving it like that was still your fault. You don't know what
       did happen to her and you don't accuse anyone.
-    unlock: {evidence_collected: EV-11}
+    unlock: daniel_shown_reconstruction
