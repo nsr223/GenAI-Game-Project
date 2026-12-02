@@ -147,9 +147,9 @@ Each new topic emits one `topic_offered` event. The current discovery rules are 
 
 ## How NPC prompts are built
 
-`game/prompts.py → build_npc_prompt()` fills the active template (`rules.yaml → prompts`, currently `npc_template/v2.md` with `npc_rules/v4.md`) on **every** talk turn, in this order:
+`game/prompts.py → build_npc_prompt()` fills the active template (`rules.yaml → prompts`, currently `npc_template/v2.md` with `npc_rules/v5.md`) on **every** talk turn, in this order:
 
-1. **Rules:** `prompts/system/npc_rules/v4.md`. Spoiler-free, because every NPC receives it.
+1. **Rules:** `prompts/system/npc_rules/v5.md`. Spoiler-free, because every NPC receives it.
 2. **People aboard:** the eight people, names and roles only. Added after a live test where an NPC invented a "Captain Vance".
 3. **Persona:** the active `prompts/npc/<npc>/vN.md` from `npcs.yaml` (a one-line stub only if the file is missing).
 4. **What you know:** only facts from `data/npc_knowledge/<npc>.yaml` whose `unlock` condition is true **now**. Locked facts and `tbd: true` facts are left out of the prompt entirely.

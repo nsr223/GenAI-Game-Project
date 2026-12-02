@@ -74,10 +74,10 @@ def test_every_collected_entry_uses_player_projection(content):
 
 def test_review_triggers_engine_lead_and_filters_event(content):
     g = Game.new(content=content)
-    do(g, "request_engineering_records")
-    do(g, "request_medical_comparison")
-    inspect_at(g, "engineering_workshop", "engineering_maintenance_terminal")
     do(g, "ask_olivia_initial_observations")
+    do(g, "request_engineering_records")
+    inspect_at(g, "engineering_workshop", "engineering_maintenance_terminal")
+    do(g, "request_medical_comparison")
     first = send(content, "review", pack_game(g, KEY), "EV-09")
     second = send(content, "review", first["save"], "EV-10")
     lead = next(text for text in second["journal"]["leads"] if text.startswith("Return to Olivia"))

@@ -564,7 +564,7 @@ A **substantiated accusation** of Maya should require demonstrated findings for 
 - A **wrong accusation** should prompt Sarah to ask for corroboration or produce an inconclusive ending, rather than changing the canonical murderer.
 - A **correct guess without evidence** should not count as a full solution.
 - The player should normally be able to continue gathering missing evidence, depending on the team's chosen ending structure (**TBD**).
-- Maya's confession can be an optional dramatic payoff, **not** a required solution step.
+- Maya's confession is **not** a solution step. *Team decision 2026-12-02 (issue #14): she never confesses.*
 
 ### 9.3 Avoiding softlocks
 

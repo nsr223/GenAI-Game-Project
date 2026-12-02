@@ -25,6 +25,11 @@ initial_state:
     maya_motive_established: false
     maya_alibi_contradicted: false
     blunt_force_method_supported: false
+    # Shown-flags: set when the player presents evidence to an NPC (data/interactions.yaml).
+    daniel_shown_cycle_log: false
+    daniel_shown_reconstruction: false
+    sarah_shown_weather_note: false
+    sarah_shown_recording: false
     engine_room_escort_granted: false   # no route designed yet (World §4.1); keeps engine_room closed
   private_cabin_search_authorized: []
 
@@ -91,6 +96,6 @@ accusation:
 
 # Prompt assembly (game/prompts.py). Paths are relative to the repo root.
 prompts:
-  npc_rules: prompts/system/npc_rules/v4.md
+  npc_rules: prompts/system/npc_rules/v5.md
   npc_template: prompts/system/npc_template/v2.md
   history_turns: 12             # last N messages of a conversation sent to the LLM

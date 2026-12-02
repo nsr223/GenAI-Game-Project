@@ -205,3 +205,22 @@ def test_gemini_falls_back_to_low_when_minimal_is_unsupported():
     assert client.thinking_level == "low"
     assert client.chat("S", MESSAGES) == "Fine."
     assert [b["generationConfig"]["thinkingConfig"]["thinkingLevel"] for b in bodies] == ["minimal", "low", "low"]
+
+
+def test_long_provider_wait_fails_fast_unless_the_tool_allows_it():
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) == 1:
+            return httpx.Response(429, json={"error": {"details": [{"retryDelay": "30s"}]}})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "Ok."}]}}]})
+
+    waits = []
+    client = GeminiClient("g", "m", transport=httpx.MockTransport(handler), sleep=waits.append)
+    with pytest.raises(LLMError):
+        client.chat("S", MESSAGES)  # 30 s > default 20 s: fail at once (the game shouldn't hang)
+    calls.clear()
+    client.max_retry_wait = 65.0
+    assert client.chat("S", MESSAGES) == "Ok."
+    assert waits == [30.0]

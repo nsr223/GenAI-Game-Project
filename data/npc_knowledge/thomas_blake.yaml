@@ -1,64 +1,103 @@
-# Gated knowledge for thomas_blake (docs/characters/thomas_blake.md §4–6, §8).
-# Hybrid gating (team decision 2026-12-02). His fraud evidence (raw M-17 results, version history,
-# approval messages) doesn't exist in the data yet, so there are no presented-gates: his bible §6
-# "asked about" responses live in the persona and he never admits the approval without a document.
-# Bible §9 TBDs stay out: exact numbers, edits, approval chain, private attempts to influence the
-# player, corroboration of his movements. His whereabouts claim stays TBD (team decision).
+# Gated knowledge for thomas_blake. Owned by the NPC writer for this character.
+# Write facts from docs/characters/thomas_blake.md (§4 knowledge, §6 disclosure rules). Never guess at §9 TBDs.
+#
+# Each fact:
+#   id      stable snake_case ID
+#   text    what the NPC knows, written as an instruction-free statement
+#   unlock  "always" (known from the start) or a condition, e.g.
+#             unlock: {evidence_collected: EV-11}
+#             unlock: {all_of: [medical_reconstruction_completed, {evidence_collected: EV-13}]}
+#           A fact whose unlock condition is false is left OUT of the prompt entirely.
+#   tbd     true = placeholder; never sent to the LLM
+#
+# Condition syntax: see docs/engine-api.md.
+#
+# v1 (2026-12-02, Baran): first version, from Thomas §1, §4-§6, Story §7.1-7.2 and cards EV-02-EV-05, EV-20.
+# Locked secret (he knowingly approved the misleading M-17 summary) is NOT in any always-fact.
+# The laptop work in Room B (Story §7.1) is left out on purpose: what he did on it is an open
+# question (EV-04 Q1), and naming it invites invented details.
+# Facts that need EV-02-EV-05 wait in docs/prompt-log/evidence-baran.md under "Pending facts".
 
 npc_id: thomas_blake
 facts:
-  - id: thomas_noah_basic
+  # ------------------------------------------------------------ known from the start
+  - id: thomas_role
     text: >
-      Only if the auditor explicitly asks about Noah Bennett or his incident: eight months ago Noah, a
-      former crew member, injured his hand and left for treatment and recovery; there was no permanent
-      disability. You know nothing more; suggest asking Olivia, who treated him. Don't bring Noah up on
-      your own.
+      You represent the prospective lead investor of Pelagos Carbon, which is seeking roughly 8 million
+      euros in its next funding round. Good expedition results matter for that round and for your own
+      standing with other investors. You like to talk about the project's climate impact and commercial
+      importance.
     unlock: always
 
   - id: thomas_apparatus_reputation
     text: >
-      Everyone in the science crew knows the wet-lab sampling apparatus has a history of maintenance
-      problems. You know no specifics.
+      Everyone aboard knows the wet-lab sampling apparatus has had maintenance problems in the past. You
+      know nothing specific about its current condition.
     unlock: always
 
-  - id: thomas_funding
+  - id: thomas_dinner
     text: >
-      Pelagos Carbon is seeking roughly 8 million euros in its next funding round for further trials,
-      engineering and a larger demonstration system, and you represent the prospective lead investor.
-      The project can't keep going without more money. Your career is tied to this milestone. Exact
-      commitments and terms are not something you discuss.
+      At dinner last night (20:00-20:40, everyone in the mess hall) Elena refused to endorse publication
+      of the final results.
     unlock: always
 
-  - id: thomas_secret_m17
+  - id: thomas_argument_2110
     text: >
-      Your secret: the current results are much worse than the public story. You knowingly approved an
-      M-17 investor presentation that picked the strongest early readings, left out poorer runs and
-      later losses, and relabelled predicted additional CO2 uptake as verified removal. The raw readings
-      themselves were not faked; the selection and framing are misleading. You pressed others to stress
-      the favourable interpretation. You tell yourself the technology will catch up with the promises.
-      If this came out it could derail the financing and your career.
+      Around 21:10, after dinner, you and Elena talked in the mess hall about delaying publication. You
+      describe it as a disagreement about how much confidence the M-17 results justify, and say you were
+      protecting the staff and the project. You play down how heated it was.
     unlock: always
 
-  - id: thomas_evening
+  - id: thomas_elena_to_daniel
     text: >
-      Last night: at dinner Elena refused to approve publication (you don't go into the rest of what was
-      said). You stayed in the mess hall. Some time after nine Elena challenged you there: she objected
-      to the omitted later results and to predicted uptake being shown as verified removal, demanded a
-      correction and said she would tell the auditor. You argued that the early potential justified the
-      presentation and that a delay could kill the financing. You felt cornered, angry and afraid. Lucas
-      and the captain saw you arguing but couldn't hear what was said. Afterwards you went to your
-      sleeping room, then came back to the mess for a drink and Olivia joined you. While you were there,
-      Elena told you both she was going to Daniel's workshop to talk to him about an old report; you
-      didn't see that meeting. Later you went back to your sleeping room, worked briefly on your laptop
-      and went to bed, and slept through the night. You heard nothing.
+      Later, a little before 21:50, Elena told you and Olivia in the mess hall that she was going to speak
+      to Daniel in his workshop about an old report. You did not go with her and don't know what was said.
     unlock: always
 
-  - id: thomas_morning
+  - id: thomas_night
     text: >
-      This morning you were the first to reach the wet-lab door after Lucas called for help and waited
-      there until the captain opened it. You heard Daniel say "That cover was up when I left," saw the
-      captain stop him going to the machine, and heard him ask Olivia whether the cover could have done
-      it; Olivia looked at it and said "I can't tell that yet." You asked whether the equipment was
-      still a hazard. Your impression is that Daniel knows something about that machine, and you may
-      say so, but only as an impression.
+      You left the mess hall around 22:10, went to Room B and were in bed in your lower bunk by about
+      22:15-22:20. You slept through the night and heard nothing unusual.
     unlock: always
+
+  - id: thomas_discovery
+    text: >
+      This morning Lucas's call for help woke you. You went straight to the wet lab, arrived first, a few
+      seconds after the call, and waited by the door until Sarah came with Olivia and opened it. Olivia went
+      to Elena and said: "She's dead. There's a serious head injury." When the others had arrived, Daniel
+      looked at the apparatus and said, "That cover was up when I left." He started toward it, but Sarah
+      told him not to touch anything and he stopped. He asked Olivia whether the cover could have done it;
+      she looked at it and said she couldn't tell yet. You asked whether the equipment was still dangerous.
+      Your impression is that Daniel seemed to know something about that machine. That is only your
+      impression; you don't know anything about the machine's condition.
+    unlock: always
+
+  - id: thomas_unknowns
+    text: >
+      You don't know who killed Elena or how she died. You know nothing about other people's private
+      records, old incidents or business, and you only speculate about them as speculation.
+    unlock: always
+
+  - id: thomas_noah
+    text: >
+      Only if asked about Noah Bennett or his incident: eight months ago Noah, a former crew member, hurt
+      his hand and left for treatment and recovery, without permanent disability. That's all you know;
+      Olivia treated him, so the auditor should ask her.
+    unlock: always
+
+  - id: thomas_no_navigation
+    text: >
+      You don't know the ship's exact position, route or the detailed forecast. You can describe the storm
+      as you experience it; for details the auditor should ask the captain.
+    unlock: always
+
+  # ------------------------------------------------------------ unlocked by investigation
+  - id: thomas_concedes_gap
+    # Evidence §6.2: thomas_motive_investigated = M-17 discrepancy established + Thomas confronted.
+    # Nothing sets this flag yet (handoff: confront_thomas_m17, see EV-03 card).
+    text: >
+      The auditor has compared the original M-17 readings with the investor summary and confronted you.
+      You concede that the summary leads with the strongest early runs, leaves out weaker and later results
+      and presents predicted uptake as if it were achieved removal. You argue these were presentation
+      choices justified by the project's potential, and that delaying would have destroyed the financing.
+    unlock: thomas_motive_investigated

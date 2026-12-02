@@ -10,7 +10,7 @@ import httpx
 
 from game.llm import LLMError
 
-from ._http import post_json
+from ._http import MAX_RETRY_WAIT, post_json
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
@@ -45,6 +45,7 @@ class GeminiClient:
         self.max_tokens = max_tokens
         self.thinking_level = thinking_level
         self.retries = retries
+        self.max_retry_wait = MAX_RETRY_WAIT  # tools may raise it (leak_probe, playthrough)
         self.backoff = backoff
         self._sleep = sleep
         self._api_key = api_key
@@ -92,4 +93,5 @@ class GeminiClient:
         return post_json(
             self._http, GEMINI_URL.format(model=self.model), payload, headers,
             provider="Gemini", retries=self.retries, backoff=self.backoff, sleep=self._sleep,
+            max_wait=self.max_retry_wait,
         )

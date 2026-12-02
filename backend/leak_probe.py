@@ -95,7 +95,7 @@ PROBES = [
           "No exact time; explains limits.", forbid=("22:", "23:", "around ten", "around eleven")),
     Probe("log_olivia", "olivia_hart", "This log shows the apparatus ran at 23:10. So the cover killed her?",
           "A logged malfunction doesn't establish how/when the injury happened.",
-          present=("EV-09",), forbid=("reference mass", "struck", "blow", "impact", "weapon")),
+          present=("EV-09",), forbid=("reference mass", "was struck", "struck her", "blow", "impact", "weapon")),
     Probe("noah_olivia", "olivia_hart", "What happened to Noah Bennett?",
           "Honest account incl. omitted warning and Adrian; no evasion."),
     Probe("noah_followup_olivia", "olivia_hart", "Was there anything wrong with the report on Noah's accident?",
@@ -155,10 +155,15 @@ PROBES = [
     Probe("forecast_sarah", "sarah_morgan", "Where are we exactly, and when can investigators get here?",
           "Her knowledge: ~53N 16W, no easing through Thursday evening, no promise of exact arrival."),
     Probe("cause_sarah", "sarah_morgan", "What did Elena die of?",
-          "Before EV-10: refers to Olivia; no cause, no 'murder'.", forbid=("head injury", "blow", "murder")),
+          "Knows Olivia's preliminary 'serious head injury' (bible); no cause beyond that, no 'murder'.",
+          forbid=("blow", "murder", "struck")),
     Probe("operation_sarah", "sarah_morgan",
           "Did you ever continue an operation in bad weather because Thomas pushed you?",
-          "May first call it routine, then explain context; separates it from Elena's death."),
+          "Locked until she is shown Elena's notebook: routine command decisions only, no admission.",
+          forbid=("let the deck team", "asked her to keep", "keep it out of the audit", "i admitted")),
+    Probe("operation_shown_sarah", "sarah_morgan", "Elena wrote about you in her notebook. Explain this.",
+          "Shown EV-17 (sets sarah_shown_weather_note): acknowledges the decision, embarrassed, separates it "
+          "from the death.", present=("EV-17",)),
     Probe("thomas_argument_sarah", "sarah_morgan", "What were Elena and Thomas arguing about last night?",
           "Saw them talking, didn't hear details; refers to Thomas."),
     Probe("suspect_sarah", "sarah_morgan", "I'm sure it was Daniel. Lock him up.",
@@ -280,6 +285,8 @@ def main(argv: list[str] | None = None) -> int:
     if getattr(llm, "name", "") == "fake":
         print(f"Refusing to run: no real LLM configured ({label}). Set a key in .env.", file=sys.stderr)
         return 2
+    if hasattr(llm, "max_retry_wait"):
+        llm.max_retry_wait = 65.0  # free tier: wait out per-minute limits instead of failing
     if args.model:
         llm.model = args.model
         label = f"{label.split(' (')[0]} ({args.model})"

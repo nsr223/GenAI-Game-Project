@@ -24,13 +24,14 @@ def _get_ev18(game):
 def play_full_chain(game, skip_ev14=False):
     """Collect every essential clue through the real data and rules (no flag shortcuts)."""
     # Machinery excluded (EV-09 + EV-10 -> EV-11)
+    # Team decision 2026-12-02: Sarah grants the records after EV-10, the comparison after EV-09.
+    do(game, "ask_olivia_initial_observations")
     do(game, "request_engineering_records")
+    inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     do(game, "request_medical_comparison")
     do(game, "request_wet_lab_inspection")
     do(game, "request_shared_records_review")
     do(game, "request_cabin_elena_search")
-    inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
-    do(game, "ask_olivia_initial_observations")
     game.review("EV-09")
     game.review("EV-10")
     do(game, "discuss_reconstruction_with_olivia")
@@ -81,11 +82,13 @@ def test_cannot_present_uncollected_evidence(game):
 
 
 def test_presenting_cycle_log_to_daniel_sets_motive_flag(game):
-    do(game, "request_engineering_records")
+    do(game, "ask_daniel_for_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     assert not game.state.flag("daniel_motive_investigated")
+    assert not game.state.flag("daniel_shown_cycle_log")
     game.present_evidence("daniel_reyes", "EV-09")
     assert game.state.flag("daniel_motive_investigated")
+    assert game.state.flag("daniel_shown_cycle_log")
 
 
 def test_accusation_needs_sarah_present(game):

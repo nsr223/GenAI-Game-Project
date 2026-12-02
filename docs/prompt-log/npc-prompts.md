@@ -21,3 +21,13 @@ Agent: Claude Code, 2026-12-02, branch `feature/npc-prompts`. One PR for all six
 after ~50 s → flash-lite + minimal (~1 s). Flash-lite ignored bare prohibitions ("never say she was alive when you
 left") but followed instructions phrased as what to do instead. Every NPC recited example lines and wrote
 third-person stage directions → `npc_rules/v4`. The free tier also limits requests per minute → `--pace`.
+
+## Round 2 ("Lass jetzt fertig werden")
+Prompt: close every open point, ask only the last important questions, then commit, push and open a new PR
+against `dev`. Decisions: PR against `dev`; record the TBD decisions in the bibles; take EV-18/EV-19 texts
+from the bible (identical to PR #20's wording, so both merge cleanly); lock Sarah's admission in the engine.
+On checking the latest state, PR #9 turned out to be merged into `feature/finalize-investigation` with
+Baran's strict knowledge files for Daniel, Thomas and Sarah. Decision: keep Baran's files, clean the personas
+of any hint at locked secrets, re-run the probes (Daniel/Thomas v3→v4, Sarah v3). That branch is merged
+into this one, so this PR also carries PR #9's content into `dev`. New: `backend/playthrough.py`, a scripted
+live playthrough of the whole chain in one game, with its route tested offline.
