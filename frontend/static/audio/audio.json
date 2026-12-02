@@ -9,7 +9,38 @@
     "investigation": {
       "file": "music/investigation_loop.ogg",
       "loop": true,
-      "volume": 0.35
+      "volume": 0.35,
+      "zones": {
+        "labs": "music/investigation_labs.ogg",
+        "living": "music/investigation_living.ogg",
+        "bridge": "music/investigation_bridge.ogg",
+        "engine": "music/investigation_engine.ogg"
+      },
+      "rooms": {
+        "wet_lab": "labs",
+        "dry_lab": "labs",
+        "medical_bay": "labs",
+        "mess_hall": "living",
+        "crew_quarters": "living",
+        "editing_room": "living",
+        "cabin_player": "living",
+        "cabin_elena": "living",
+        "cabin_sarah": "living",
+        "cabin_daniel": "living",
+        "cabin_maya": "living",
+        "cabin_thomas": "living",
+        "cabin_olivia": "living",
+        "cabin_lucas": "living",
+        "bridge": "bridge",
+        "aft_work_deck": "bridge",
+        "engineering_workshop": "engine",
+        "engine_room": "engine",
+        "equipment_storage": "engine",
+        "lower_corridor": "engine",
+        "lower_stairs": "engine"
+      },
+      "crossfade_s": 3,
+      "_comment": "Area variations of the investigation theme (MusicGen-Melody, melody taken from this loop). All five versions loop in sync and crossfade when the player changes area; rooms not listed (corridors, stairs) play the original."
     },
     "accusation": {
       "file": "music/accusation.ogg",

@@ -58,11 +58,57 @@ async function music(name, fade = 1.5) {
   currentMusic = null;
   const track = manifest.music[name];
   if (!track) return;
-  const next = await voice(track.file, musicBus, {loop: track.loop, volume: track.volume, fadeIn: fade});
+  const next = track.zones
+    ? await zonedMusic(track, fade)
+    : await voice(track.file, musicBus, {loop: track.loop, volume: track.volume, fadeIn: fade});
   if (ticket !== musicTicket) { next?.stop(0.1); return; }
   currentMusic = next;
   // The title theme hands over to the investigation loop once it has played through.
   if (name === "title" && next) next.source.onended = () => { if (currentTrack === "title") music("investigation"); };
+}
+
+// Area variations of one theme: every version starts at the same instant and loops in sync,
+// only the current area's version is audible, and changing area crossfades between them,
+// so the tune carries on and only the arrangement changes.
+function zoneFor(track, roomId) {
+  return track.rooms?.[roomId] || "base";
+}
+async function zonedMusic(track, fade) {
+  const files = {base: track.file, ...track.zones};
+  const names = Object.keys(files);
+  const buffers = await Promise.all(names.map(n => load(files[n])));
+  const startAt = ctx.currentTime + 0.05;
+  const layers = {};
+  names.forEach((n, i) => {
+    if (!buffers[i]) return;
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = buffers[i];
+    source.loop = true;
+    gain.gain.value = 0;
+    source.connect(gain).connect(musicBus);
+    source.start(startAt);
+    layers[n] = {source, gain};
+  });
+  let active = null;
+  const handle = {
+    zoned: true,
+    get zone() { return active; },
+    setZone(zone, seconds = track.crossfade_s ?? 3) {
+      if (!layers[zone]) zone = "base";
+      if (zone === active) return;
+      active = zone;
+      for (const [n, layer] of Object.entries(layers)) ramp(layer.gain.gain, n === zone ? track.volume : 0, seconds);
+    },
+    stop(seconds = 0.4) {
+      for (const layer of Object.values(layers)) {
+        ramp(layer.gain.gain, 0, seconds);
+        layer.source.stop(ctx.currentTime + seconds + 0.05);
+      }
+    },
+  };
+  handle.setZone(zoneFor(track, document.body.dataset.room), fade);
+  return handle;
 }
 
 // ---- ambience -----------------------------------------------------------
@@ -271,6 +317,7 @@ new MutationObserver(() => {
   if (!ctx) return;
   ambience(roomId);
   syncMusic();
+  if (currentMusic?.zoned) currentMusic.setZone(zoneFor(manifest.music[currentTrack], roomId));
 }).observe(document.body, {attributes: true, attributeFilter: ["data-room"]});
 
 watch(el("thinking"), ["hidden"], () => (el("thinking").hidden ? stopHum() : startHum()));
@@ -280,4 +327,5 @@ watch(el("decision"), ["open"], syncMusic);
 watch(el("ending"), ["hidden", "data-outcome"], syncMusic);
 watch(el("journal"), ["open"], () => { if (el("journal").open) play("journal_open"); });
 
-window.gameAudio = {play, music, toggle};
+// state() is for debugging and tests: the current music track and, for area music, the audible version.
+window.gameAudio = {play, music, toggle, state: () => ({track: currentTrack, zone: currentMusic?.zone ?? null})};

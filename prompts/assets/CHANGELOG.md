@@ -274,3 +274,32 @@ Erik's 3D stage (#8) added moving details that were silent: the bridge radar, fl
 `audio.js` now accepts several layers per room (a file or a list of files / `{file, volume}` in `audio.json`), started and stopped together. Checked in headless Chrome ([`ui_test3.py`](../../docs/prompt-log/audio/ui_test3.py)): on the bridge, radar, beeps and the bridge ambience start together and stop together on leaving; the editing room starts its beeps with its ambience. The wet lab is locked at the start of the game, so its layers were not reached in the test.
 
 Five new generations, two rejected. Rounds 1–4: 84 generations, 34 rejected.
+
+## Music, round 5 (2 Dec): the investigation theme changes with the area
+
+Request: music that changes per room. A different track in every room would cut every few seconds, because players move constantly, and each room already has its own ambience. So the ship is split into four areas, and each gets its own **variation of the same investigation theme**: quite different and exuberant, but recognisably the same piece.
+
+**How the variations stay variations.** `facebook/musicgen-melody` follows the melody of a reference through a chroma map (the strongest of the 12 pitch classes in each 0.128 s frame). The reference is the first 24 s of the investigation loop, whose chroma is mostly C (165 of 234 frames) and G (61). The prompt changes the arrangement; the melody map holds the tune.
+
+**How they play.** All five versions (original + four areas) are trimmed to the same 766,080 samples, start at the same instant and loop in sync. Only the current area's version is audible; changing area crossfades over 3 s, so the music never restarts, only its arrangement changes. The main corridor and upper stairs play the original.
+
+| Area | Version | Rooms | Same note as original | Key profile | Brightness | Onsets/s | Selection |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (original) | — | main corridor, upper stairs | — | — | 332 Hz | 1.8 | base |
+| Labs | [v1](music/investigation_labs/v1.md) | wet lab, dry lab, medical bay | 83 % | 0.94 | 4,239 Hz | 4.1 | Selected |
+| Living | [v1](music/investigation_living/v1.md) | mess hall, crew quarters, cabins, editing room | 79 % | 0.89 | 1,974 Hz | 2.6 | Selected |
+| Bridge | [v1](music/investigation_bridge/v1.md) | bridge, aft work deck | 77 % | 0.93 | 1,714 Hz | 1.8 | Selected |
+| Engine | [v1](music/investigation_engine/v1.md) | workshop, engine room, storage, lower corridor and stairs | 89 % | 0.98 | 2,562 Hz | 2.4 | Selected |
+
+"Same note" is the share of half-second frames whose strongest pitch class matches the original (chance ≈ 8 %); "key profile" is the cosine similarity of the overall 12-note profile ([`variation_check.py`](../../docs/prompt-log/audio/variation_check.py), [spectrograms](../../docs/prompt-log/audio/img/10-area-variations.webp)). High on both means it is still the theme; the brightness and onset columns show how different each arrangement is.
+
+**Problems on the way** (logged because they shaped the result):
+- transformers needs `torchaudio` to compute the chroma map, and there is no torchaudio build for this torch version. The map is computed in [`melody.py`](../../docs/prompt-log/audio/melody.py) the same way (|STFT|², chroma filter bank, strongest note).
+- 30 s generations were killed for running out of memory (6.2 GB of 7 GB). Measured: guidance (prompt-following strength) adds about 1.45 GB for 20 s; without it only 0.08 GB. Guidance was kept because it is what makes the variations distinct, and the length went down to 24 s, one process per variation. `torch_dtype` is ignored by this transformers version (it is `dtype` now), which made loading peak at 5.9 GB.
+- The reference was 24.0 s, the variations 23.9 s; trimming all five to the same sample count stops them drifting apart over many loops.
+
+**Changed file:** `music/investigation_loop.ogg` is now made from the same first 24 s as the variations (21.94 s loop instead of 27.94 s), so all five line up.
+
+**Checked** in headless Chrome ([`ui_test4.py`](../../docs/prompt-log/audio/ui_test4.py)): cabin → living, dry lab → labs, bridge → bridge, mess hall → living, main corridor → original; no music source restarted while switching. The engine area was not reached in the test (lower deck access).
+
+Four new generations, none rejected. Rounds 1–5: 88 generations, 34 rejected.
