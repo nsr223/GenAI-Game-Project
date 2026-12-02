@@ -32,7 +32,7 @@ async function queued(endpoint, body, signal) {
 }
 
 export function setupDialogue({currentSave, commit, canPlay, saving, refreshJournal}) {
-  let state, person, pending, timer, retry, menu, opening = true;
+  let state, person, opener, pending, timer, retry, menu, opening = true;
 
   let replyDone, finishReply;
   function remember(waiting = false) {
@@ -135,22 +135,26 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
 
   function leave() {
     if (!person) return;
-    const opener = document.querySelector('[data-npc="' + CSS.escape(person.id) + '"]');
+    const origin = opener || el("people").querySelector('[data-npc="' + CSS.escape(person.id) + '"]');
     stopWaiting();
     clearReaction();
     person = null;
     remember();
     panel.close();
-    (opener?.isConnected && !opener.disabled ? opener : el("room")).focus({preventScroll: true});
+    const canFocusOrigin = origin?.isConnected && !origin.disabled && !origin.hidden &&
+      origin.getAttribute("aria-disabled") !== "true";
+    (canFocusOrigin ? origin : el("room")).focus({preventScroll: true});
+    opener = null;
     el("spoken").replaceChildren();
     el("lines").replaceChildren();
     choices.replaceChildren();
   }
 
-  function open(id, interrupted = false) {
-    if (!canPlay()) return;
+  function open(id, interrupted = false, origin = null) {
+    if (!canPlay() || panel.open) return;
     person = state?.view.npcs_present.find(p => p.id === id);
     if (!person) return;
+    opener = origin;
     el("speaker-role").textContent = person.role;
     el("speaker-name").textContent = person.name;
     // Placeholder art for now; a missing file falls back to the silhouette.
@@ -258,9 +262,9 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     }
   }
 
-  el("people").addEventListener("click", e => {
-    const button = e.target.closest("[data-npc]");
-    if (button) open(button.dataset.npc);
+  document.addEventListener("click", e => {
+    const button = e.target.closest("#people [data-npc], #hotspots .stage-pin");
+    if (button && e.detail <= 1) open(button.dataset.npc, false, button);
   });
   panel.addEventListener("cancel", e => { e.preventDefault(); leave(); });
   el("leave").onclick = leave;

@@ -988,170 +988,139 @@
     "objects": {
       "cabin_player": {
         "phrases": [
-          "foreground door",
-          "leftmost door"
+          "steel door"
         ],
         "hint_box": [
-          0.005,
-          0.07,
-          0.115,
-          0.99
+          0.07031,
+          0.3125,
+          0.14551,
+          1.0
         ]
       },
       "cabin_elena": {
         "phrases": [
-          "gray door",
-          "closed door"
+          "steel door"
         ],
         "hint_box": [
-          0.12,
-          0.12,
-          0.215,
-          0.91
+          0.16992,
+          0.36458,
+          0.22363,
+          0.94583
         ]
       },
       "cabin_sarah": {
         "phrases": [
-          "cabin door",
-          "metal door"
+          "door in the middle"
         ],
         "hint_box": [
-          0.22,
-          0.16,
-          0.305,
-          0.83
+          0.23828,
+          0.39167,
+          0.2793,
+          0.85208
         ]
       },
       "cabin_daniel": {
         "phrases": [
-          "interior door",
-          "corridor door"
+          "steel door"
         ],
         "hint_box": [
-          0.31,
-          0.2,
-          0.385,
-          0.76
+          0.29199,
+          0.41667,
+          0.33105,
+          0.7875
         ]
       },
       "cabin_maya": {
         "phrases": [
-          "foreground door",
-          "rightmost door"
+          "steel door"
         ],
         "hint_box": [
-          0.885,
-          0.07,
-          0.995,
-          0.99
+          0.85547,
+          0.3125,
+          0.92969,
+          1.0
         ]
       },
       "cabin_thomas": {
         "phrases": [
-          "second door on right",
-          "right side door",
-          "tall gray door"
+          "steel door"
         ],
         "hint_box": [
-          0.785,
-          0.12,
-          0.88,
-          0.91
+          0.77637,
+          0.3625,
+          0.83105,
+          0.94583
         ]
       },
       "cabin_olivia": {
         "phrases": [
-          "cabin door",
-          "metal door"
+          "door in the middle"
         ],
         "hint_box": [
-          0.695,
-          0.16,
-          0.78,
-          0.83
+          0.71777,
+          0.39375,
+          0.76074,
+          0.85208
         ]
       },
       "cabin_lucas": {
         "phrases": [
-          "interior door",
-          "corridor door"
+          "steel door"
         ],
         "hint_box": [
-          0.615,
-          0.2,
-          0.69,
-          0.76
+          0.66797,
+          0.41667,
+          0.70801,
+          0.7875
         ]
       }
     },
     "lights": [
       {
         "px": [
-          53,
-          97
+          318,
+          284
         ],
-        "z_offset": 0.1,
+        "radius": 2.8,
+        "intensity": 0.72,
         "color": [
-          1.0,
+          1,
           0.72,
           0.36
         ],
-        "radius": 2.5,
-        "intensity": 0.65,
-        "flicker": "warm_sconce",
-        "ambient_tint": [
-          0.96,
-          0.95,
-          0.92
-        ]
-      },
-      {
-        "px": [
-          1999,
-          96
-        ],
-        "z_offset": 0.1,
-        "color": [
-          1.0,
-          0.72,
-          0.36
-        ],
-        "radius": 2.5,
-        "intensity": 0.65,
         "flicker": "warm_sconce"
       },
       {
         "px": [
-          678,
-          236
+          576,
+          350
         ],
-        "z_offset": 0.1,
+        "radius": 2.8,
+        "intensity": 0.72,
         "color": [
-          1.0,
+          1,
           0.72,
           0.36
         ],
-        "radius": 2.6,
-        "intensity": 0.6,
         "flicker": "warm_sconce"
       },
       {
         "px": [
-          1371,
-          238
+          1532,
+          330
         ],
-        "z_offset": 0.1,
+        "radius": 2.8,
+        "intensity": 0.72,
         "color": [
-          1.0,
+          1,
           0.72,
           0.36
         ],
-        "radius": 2.6,
-        "intensity": 0.6,
         "flicker": "warm_sconce"
       }
     ],
     "portholes": [],
+    "windows": [],
     "people": {}
   },
   "editing_room": {
@@ -1468,6 +1437,408 @@
         "range": 4.8
       }
     ],
+    "people": {}
+  },
+  "cabin_elena": {
+    "objects": {
+      "cabin_desk_elena": {
+        "phrases": [
+          "desk",
+          "desk drawers"
+        ],
+        "hint_box": [
+          0.135,
+          0.72,
+          0.46,
+          1.0
+        ]
+      },
+      "cabin_storage_elena": {
+        "phrases": [
+          "steel cabinet"
+        ],
+        "hint_box": [
+          0.14,
+          0.315,
+          0.28,
+          0.76
+        ]
+      },
+      "crew_quarters": {
+        "phrases": [
+          "door"
+        ],
+        "hint_box": [
+          0.69,
+          0.11,
+          0.805,
+          1.0
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          711,
+          548
+        ],
+        "z_offset": 0.12,
+        "color": [
+          1.0,
+          0.65,
+          0.29
+        ],
+        "radius": 2.45,
+        "intensity": 0.95,
+        "flicker": "warm_sconce",
+        "ambient_tint": [
+          0.92,
+          0.96,
+          1.04
+        ]
+      }
+    ],
+    "portholes": [
+      {
+        "px": [
+          942,
+          351
+        ],
+        "radius_px": 78,
+        "beam_dir": [
+          0.08,
+          -0.32,
+          0.944
+        ],
+        "range": 4.8
+      }
+    ],
+    "people": {}
+  },
+  "main_corridor": {
+    "objects": {
+      "mess_hall": {
+        "phrases": [
+          "steel door"
+        ],
+        "hint_box": [
+          0.07422,
+          0.30833,
+          0.15332,
+          1.0
+        ]
+      },
+      "dry_lab": {
+        "phrases": [
+          "steel door"
+        ],
+        "hint_box": [
+          0.17188,
+          0.36458,
+          0.23926,
+          0.94375
+        ]
+      },
+      "wet_lab": {
+        "phrases": [
+          "steel door"
+        ],
+        "hint_box": [
+          0.26562,
+          0.40625,
+          0.31152,
+          0.8125
+        ]
+      },
+      "editing_room": {
+        "phrases": [
+          "steel door"
+        ],
+        "hint_box": [
+          0.84766,
+          0.31875,
+          0.9248,
+          1.0
+        ]
+      },
+      "medical_bay": {
+        "phrases": [
+          "steel door"
+        ],
+        "hint_box": [
+          0.75879,
+          0.37292,
+          0.82617,
+          0.91875
+        ]
+      },
+      "upper_stairs": {
+        "phrases": [
+          "staircase with handrails"
+        ],
+        "hint_box": [
+          0.32129,
+          0.37917,
+          0.49316,
+          0.7625
+        ]
+      },
+      "lower_stairs": {
+        "phrases": [
+          "metal safety railing"
+        ],
+        "hint_box": [
+          0.5166,
+          0.60208,
+          0.69629,
+          0.79583
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          320,
+          290
+        ],
+        "radius": 2.8,
+        "intensity": 0.72,
+        "color": [
+          1,
+          0.72,
+          0.36
+        ],
+        "flicker": "warm_sconce"
+      },
+      {
+        "px": [
+          652,
+          380
+        ],
+        "radius": 2.8,
+        "intensity": 0.72,
+        "color": [
+          1,
+          0.72,
+          0.36
+        ],
+        "flicker": "warm_sconce"
+      },
+      {
+        "px": [
+          1524,
+          348
+        ],
+        "radius": 2.8,
+        "intensity": 0.72,
+        "color": [
+          1,
+          0.72,
+          0.36
+        ],
+        "flicker": "warm_sconce"
+      }
+    ],
+    "portholes": [],
+    "windows": [],
+    "people": {}
+  },
+  "lower_corridor": {
+    "objects": {
+      "engineering_workshop": {
+        "phrases": [
+          "steel door"
+        ],
+        "hint_box": [
+          0.08008,
+          0.3,
+          0.16309,
+          1.0
+        ]
+      },
+      "engine_room": {
+        "phrases": [
+          "steel door"
+        ],
+        "hint_box": [
+          0.17676,
+          0.34792,
+          0.27051,
+          0.94375
+        ]
+      },
+      "equipment_storage": {
+        "phrases": [
+          "double sliding door"
+        ],
+        "hint_box": [
+          0.74902,
+          0.30417,
+          0.9209,
+          1.0
+        ]
+      },
+      "lower_stairs": {
+        "phrases": [
+          "staircase with handrails"
+        ],
+        "hint_box": [
+          0.30176,
+          0.34167,
+          0.50781,
+          0.80417
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          356,
+          252
+        ],
+        "radius": 2.8,
+        "intensity": 0.72,
+        "color": [
+          1,
+          0.72,
+          0.36
+        ],
+        "flicker": "warm_sconce"
+      },
+      {
+        "px": [
+          1022,
+          182
+        ],
+        "radius": 2.8,
+        "intensity": 0.52,
+        "color": [
+          0.71,
+          0.88,
+          1
+        ]
+      }
+    ],
+    "portholes": [],
+    "windows": [],
+    "people": {}
+  },
+  "upper_stairs": {
+    "objects": {
+      "bridge": {
+        "phrases": [
+          "closed steel door"
+        ],
+        "hint_box": [
+          0.16846,
+          0.10938,
+          0.29736,
+          0.58958
+        ]
+      },
+      "main_corridor": {
+        "phrases": [
+          "closed steel door"
+        ],
+        "hint_box": [
+          0.66748,
+          0.3,
+          0.76562,
+          0.98542
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          1426,
+          222
+        ],
+        "z_offset": 0.12,
+        "color": [
+          1,
+          0.64,
+          0.24
+        ],
+        "radius": 3.1,
+        "intensity": 0.95,
+        "flicker": "warm_sconce"
+      }
+    ],
+    "portholes": [
+      {
+        "px": [
+          894,
+          345
+        ],
+        "radius_px": 77,
+        "beam_dir": [
+          -0.1,
+          -0.31,
+          0.945
+        ],
+        "range": 4.4
+      }
+    ],
+    "windows": [],
+    "people": {}
+  },
+  "lower_stairs": {
+    "objects": {
+      "main_corridor": {
+        "phrases": [
+          "steel door"
+        ],
+        "hint_box": [
+          0.18555,
+          0.05,
+          0.30371,
+          0.44792
+        ]
+      },
+      "lower_corridor": {
+        "phrases": [
+          "steel door"
+        ],
+        "hint_box": [
+          0.69141,
+          0.53542,
+          0.81738,
+          0.9375
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          312,
+          86
+        ],
+        "radius": 2.8,
+        "intensity": 0.72,
+        "color": [
+          1,
+          0.72,
+          0.36
+        ],
+        "flicker": "warm_sconce"
+      },
+      {
+        "px": [
+          1536,
+          482
+        ],
+        "radius": 2.8,
+        "intensity": 0.52,
+        "color": [
+          0.71,
+          0.88,
+          1
+        ]
+      }
+    ],
+    "portholes": [],
+    "windows": [],
     "people": {}
   }
 }

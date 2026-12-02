@@ -552,12 +552,22 @@ function makeRoomMeshMaterial(uniforms) {
 }
 
 function makePin(person) {
-  const pin = new Image();
+  const pin = document.createElement("button");
+  pin.type = "button";
   pin.className = "stage-pin";
-  pin.alt = "";
-  pin.title = person.name;
-  pin.src = "/static/art/characters/" + encodeURIComponent(person.id) + ".webp";
-  pin.addEventListener("error", () => { pin.hidden = true; });
+  pin.dataset.npc = person.id;
+  pin.setAttribute("aria-label", "Talk to " + person.name);
+  pin.setAttribute("aria-haspopup", "dialog");
+  pin.setAttribute("aria-disabled", String(document.body.dataset.mode !== "ready"));
+  const face = document.createElement("img");
+  face.alt = "";
+  face.src = "/static/art/characters/" + encodeURIComponent(person.id) + ".webp";
+  face.addEventListener("error", () => { face.hidden = true; });
+  const label = document.createElement("span");
+  label.className = "stage-pin-label";
+  label.setAttribute("aria-hidden", "true");
+  label.textContent = person.name + " · Talk";
+  pin.append(face, label);
   return pin;
 }
 
@@ -1032,7 +1042,6 @@ export async function renderStage(id, model, initialPeople = []) {
             symbol.style.position = "absolute";
             symbol.style.left = mx.toFixed(2) + "%";
             symbol.style.top = my.toFixed(2) + "%";
-            symbol.style.transform = "translate(-50%, -50%)";
           }
         }
         // Keep smaller inset hotspots (e.g. a glazed viewing panel inside a door) clickable above their container.

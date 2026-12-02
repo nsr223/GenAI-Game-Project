@@ -35,6 +35,7 @@ AUDIO_JS = ROOT / "frontend/static/audio.js"
 
 BUILT_ROOMS = (
     "cabin_player",
+    "cabin_elena",
     "mess_hall",
     "medical_bay",
     "bridge",
@@ -43,8 +44,12 @@ BUILT_ROOMS = (
     "crew_quarters",
     "editing_room",
     "engineering_workshop",
+    "main_corridor",
+    "lower_corridor",
+    "upper_stairs",
+    "lower_stairs",
 )
-PORTHOLE_ROOMS = {"cabin_player", "mess_hall", "medical_bay", "wet_lab", "dry_lab"}
+PORTHOLE_ROOMS = {"cabin_player", "cabin_elena", "mess_hall", "medical_bay", "wet_lab", "dry_lab", "upper_stairs"}
 
 
 @pytest.fixture
@@ -86,7 +91,9 @@ def capture_external_requests(page, base_url):
 
 
 def move(page, destination):
-    page.locator(f"button[data-target={destination}]").click()
+    target = page.locator(f"button[data-target={destination}]")
+    symbol = target.locator(".symbol")
+    (symbol if symbol.count() else target).click()
     page.locator(f"body[data-mode=ready][data-room={destination}]").wait_for()
 
 
@@ -95,7 +102,6 @@ def enter_room(page, base_url, destination):
     page.locator("body[data-mode=ready]").wait_for()
     move(page, "crew_quarters")
     move(page, "main_corridor")
-    assert not page.locator(".scene canvas").count()
     move(page, destination)
 
 
@@ -498,6 +504,42 @@ def test_focus_visible_shows_hotspot_label(webgl_browser, local_game):
         assert not errors
 
 
+def test_mess_hall_pin_opens_thomas_dialogue(webgl_browser, local_game, playwright):
+    with webgl_browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
+        errors = capture_errors(page)
+        external = capture_external_requests(page, local_game)
+        enter_room(page, local_game, "mess_hall")
+        pin = page.locator("#hotspots button.stage-pin[data-npc=thomas_blake]")
+        playwright.expect(pin).to_have_accessible_name("Talk to Thomas Blake")
+        pin.click()
+        playwright.expect(page.locator("#dialogue")).to_be_visible()
+        playwright.expect(page.locator("#speaker-name")).to_have_text("Thomas Blake")
+        page.keyboard.press("Escape")
+        playwright.expect(pin).to_be_focused()
+        page.keyboard.press("Enter")
+        playwright.expect(page.locator("#speaker-name")).to_have_text("Thomas Blake")
+        playwright.expect(page.locator("#dialogue")).to_be_visible()
+        assert not errors
+        assert not external
+
+
+def test_stage_tooltip_stays_within_scene(webgl_browser, local_game):
+    with webgl_browser.new_page(viewport={"width": 800, "height": 900}, reduced_motion="reduce") as page:
+        enter_room(page, local_game, "dry_lab")
+        target = page.locator(".eye-level-room [data-target=lab_internal_door]")
+        target.locator(".symbol").hover()
+        label = target.locator(".hotspot-label")
+        label.wait_for(state="visible")
+        for width in (800, 540, 1440):
+            page.set_viewport_size({"width": width, "height": 900})
+            target.locator(".symbol").hover()
+            label.wait_for(state="visible")
+            bounds = page.locator(".scene").bounding_box()
+            tip = label.bounding_box()
+            assert bounds["x"] <= tip["x"] <= tip["x"] + tip["width"] <= bounds["x"] + bounds["width"]
+            assert bounds["y"] <= tip["y"] <= tip["y"] + tip["height"] <= bounds["y"] + bounds["height"]
+
+
 def _canvas_image(page):
     return Image.open(BytesIO(page.locator(".eye-level-room canvas").screenshot())).convert("RGB")
 
@@ -632,12 +674,18 @@ def test_reduced_motion_freezes_camera_and_waves(webgl_browser, local_game):
         page.locator(".eye-level-room canvas").wait_for(timeout=15000)
         scene = page.locator(".scene")
         frame = scene.bounding_box()
+        page.mouse.move(10, 10)
+        page.wait_for_timeout(150)
 
         sym_before = page.locator("button.hotspot[data-target=mess_table] .symbol").bounding_box()
         shot_a = page.locator(".eye-level-room canvas").screenshot()
 
         # Pointer sweep and time lapse must NOT move camera or waves under reduced motion.
-        set_drift(page, frame, -1)
+        page.mouse.move(frame["x"] + 2, frame["y"] + 2)
+        page.evaluate(
+            "([px, py]) => document.querySelector('.scene').dispatchEvent(new PointerEvent('pointermove', {clientX: px, clientY: py}))",
+            [frame["x"] + 2, frame["y"] + 2],
+        )
         page.wait_for_timeout(400)
         sym_after = page.locator("button.hotspot[data-target=mess_table] .symbol").bounding_box()
         shot_b = page.locator(".eye-level-room canvas").screenshot()
@@ -678,25 +726,25 @@ def test_always_on_ocean_swell_and_pointer_parallax(webgl_browser, local_game):
 
 
 def test_all_unlocked_3d_rooms_mount_and_hit_test(webgl_browser, local_game):
-    """Walk the full ship from cabin_player through all 8 unlocked 3D rooms in Chrome WebGL."""
+    """Walk the full ship from cabin_player through all 12 unlocked 3D rooms, corridors & stairwells."""
     route = [
         ("cabin_player", None),
         ("crew_quarters", "crew_quarters"),
-        (None, "main_corridor"),
+        ("main_corridor", "main_corridor"),
         ("mess_hall", "mess_hall"),
-        (None, "main_corridor"),
+        ("main_corridor", "main_corridor"),
         ("medical_bay", "medical_bay"),
-        (None, "main_corridor"),
+        ("main_corridor", "main_corridor"),
         ("dry_lab", "dry_lab"),
-        (None, "main_corridor"),
+        ("main_corridor", "main_corridor"),
         ("editing_room", "editing_room"),
-        (None, "main_corridor"),
-        (None, "upper_stairs"),
+        ("main_corridor", "main_corridor"),
+        ("upper_stairs", "upper_stairs"),
         ("bridge", "bridge"),
-        (None, "upper_stairs"),
-        (None, "main_corridor"),
-        (None, "lower_stairs"),
-        (None, "lower_corridor"),
+        ("upper_stairs", "upper_stairs"),
+        ("main_corridor", "main_corridor"),
+        ("lower_stairs", "lower_stairs"),
+        ("lower_corridor", "lower_corridor"),
         ("engineering_workshop", "engineering_workshop"),
     ]
     with webgl_browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=1, reduced_motion="reduce") as page:
@@ -705,14 +753,13 @@ def test_all_unlocked_3d_rooms_mount_and_hit_test(webgl_browser, local_game):
         page.goto(local_game)
         page.locator("body[data-mode=ready]").wait_for()
 
-        visited = []
+        visited = set()
         for check_room, next_target in route:
             if next_target is not None:
                 move(page, next_target)
-            if check_room is None:
-                assert not page.locator(".scene canvas").count()
-                continue
             page.locator(".eye-level-room canvas").wait_for(timeout=15000)
+            if check_room in visited:
+                continue
             scene_cfg = json.loads((ROOMS_DIR / check_room / "scene.json").read_text())
             assert page.locator(".stage-pin").count() == len(scene_cfg["people"]), check_room
             for target_id in scene_cfg["hotspots"]:
@@ -725,8 +772,47 @@ def test_all_unlocked_3d_rooms_mount_and_hit_test(webgl_browser, local_game):
                     [cx, cy],
                 )
                 assert hit == target_id, (check_room, target_id, hit)
-            visited.append(check_room)
+            visited.add(check_room)
 
-        assert len(visited) == 8
+        assert len(visited) == 12
+        assert not errors
+        assert not external
+
+
+def test_ship_map_traversal_and_dialog(webgl_browser, local_game, playwright):
+    with webgl_browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
+        errors = capture_errors(page)
+        external = capture_external_requests(page, local_game)
+        page.goto(local_game)
+        page.locator("body[data-mode=ready]").wait_for()
+        move(page, "crew_quarters")
+        move(page, "main_corridor")
+
+        # Corridors render as first-person 3D WebGL rooms (never the cutaway profile map).
+        page.locator(".eye-level-room canvas").wait_for(timeout=15000)
+        assert not page.locator(".scene.traversal-map-room").count()
+        assert page.locator("#hotspots button.hotspot").count() == 8
+        assert page.locator(".stage-edge[data-target=crew_quarters]").count() == 1
+
+        move(page, "mess_hall")
+        page.locator(".eye-level-room canvas").wait_for(timeout=15000)
+
+        page.locator("#ship-map-open").click()
+        dialog = page.locator("#ship-map-dialog")
+        playwright.expect(dialog).to_be_visible()
+        dialog_img = dialog.locator(".ship-map-img")
+        playwright.expect(dialog_img).to_be_visible()
+        assert dialog_img.evaluate("img => img.complete && img.naturalWidth > 0")
+        assert dialog.locator(".ship-map-station").count() == 6
+        playwright.expect(dialog.locator(".ship-map-current")).to_contain_text("Mess Hall")
+
+        page.keyboard.press("Escape")
+        playwright.expect(dialog).to_be_hidden()
+
+        page.keyboard.press("m")
+        playwright.expect(dialog).to_be_visible()
+        page.keyboard.press("Escape")
+        playwright.expect(dialog).to_be_hidden()
+
         assert not errors
         assert not external

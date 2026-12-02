@@ -6,6 +6,35 @@ const page = el("book-page");
 const scroll = el("book-scroll");
 const openers = document.querySelectorAll(".journal-open");
 const names = {evidence: "Evidence", statements: "Statements", leads: "Leads", compare: "Compare entries"};
+// The current player projection only includes evidence IDs. Prefer the type when supplied.
+const sourceTypes = {
+  "EV-00": "memory", "EV-09": "machine_log", "EV-10": "testimony", "EV-11": "analysis",
+  "EV-13": "physical", "EV-14": "analysis", "EV-16": "document", "EV-17": "document",
+  "EV-18": "recording", "EV-19": "statement"
+};
+const sourcePaths = {
+  document: "M5 2h7l4 4v12H5z M12 2v5h4 M8 10h5m-5 4h5",
+  machine_log: "M2 4h16v12H2z M5 10h2l2-3 2 6 2-3h2",
+  testimony: "M2 3h16v11H8l-4 3v-3H2z M6 7h8m-8 3h5",
+  analysis: "M6 17h10M11 3l4 5-3 2-4-5z M8 8l-3 4a3 3 0 0 0 3 5 M10 13h6",
+  physical: "M10 2l7 4v8l-7 4-7-4V6z M3 6l7 4 7-4m-7 4v8",
+  recording: "M2 5h11v10H2z M13 8l5-3v10l-5-3",
+  statement: "M2 3h16v11H8l-4 3v-3H2z M8 7H6v3m8-3h-2v3",
+  memory: "M10 18c-2-3-7-4-7-9a7 7 0 1 1 14 0c0 5-5 6-7 9z M10 5v4l3 2"
+};
+
+function sourceIcon(entry) {
+  const namespace = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(namespace, "svg");
+  icon.classList.add("source-icon");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(namespace, "path");
+  const type = entry.source_type || sourceTypes[entry.id];
+  path.setAttribute("d", Object.hasOwn(sourcePaths, type) ? sourcePaths[type] : sourcePaths.document);
+  icon.append(path);
+  return icon;
+}
 
 function node(tag, text, cls) {
   const out = document.createElement(tag);
@@ -29,7 +58,7 @@ function words(tag, text, cls) {
 }
 
 export function setupJournal({review, waiting, saving}) {
-  let book, caseId, opener, section = "evidence", selected, mode = "busy";
+  let book, suspects, caseId, opener, section = "evidence", selected, mode = "busy";
   let browsingOnly = false;
   let pins = [], prior = new Set(), offsets = new Map();
   const pending = new Set();
@@ -125,6 +154,16 @@ export function setupJournal({review, waiting, saving}) {
 
   function evidenceBody(e) {
     const body = node("div", undefined, "record-body");
+    if (e.id === "EV-00") {
+      const card = node("figure", undefined, "archival-portrait");
+      const img = document.createElement("img");
+      img.src = "/static/art/characters/elena_fischer.webp";
+      img.alt = "Dr. Elena Fischer";
+      img.addEventListener("error", () => { card.hidden = true; });
+      const cap = node("figcaption", "Dr. Elena Fischer · Lead Scientist");
+      card.append(img, cap);
+      body.append(card);
+    }
     function field(label, content) {
       body.append(node("h4", label), content);
     }
@@ -165,13 +204,18 @@ export function setupJournal({review, waiting, saving}) {
       const e = book.evidence.find(item => item.id === selected);
       const actions = node("div", undefined, "entry-tools");
       actions.append(button("← Evidence index", () => navigate("evidence"), "index", "back-index"), pinControl(e.id));
-      fragment.append(actions, heading(e.name), evidenceBody(e));
+      const title = heading(e.name);
+      title.prepend(sourceIcon(e));
+      title.classList.add("entry-name");
+      fragment.append(actions, title, evidenceBody(e));
     } else {
       fragment.append(heading(names[section]));
       if (section === "evidence") {
         const index = list(book.evidence, e => {
           const row = button("", () => openEvidence(e.id), "open-" + e.id, "index-entry");
-          row.append(words("span", e.name));
+          const title = words("span", e.name, "entry-name");
+          title.prepend(sourceIcon(e));
+          row.append(title);
           const marks = node("span", undefined, "marks");
           if (!prior.has(e.id)) marks.append(badge("New"));
           if (!e.reviewed) marks.append(badge("Unread"));
@@ -197,7 +241,16 @@ export function setupJournal({review, waiting, saving}) {
             return article;
           }, true);
           items.className = "statement-list";
-          fragment.append(words("h4", speaker, "speaker-heading"), items);
+          const title = words("h4", speaker, "speaker-heading");
+          const person = suspects.find(suspect => suspect.name === speaker);
+          if (person) {
+            const face = node("img", undefined, "statement-portrait");
+            face.alt = "";
+            face.src = "/static/art/characters/" + encodeURIComponent(person.id) + ".webp";
+            face.addEventListener("error", () => { face.hidden = true; });
+            title.prepend(face);
+          }
+          fragment.append(title, items);
         }
       } else if (section === "leads") {
         if (!book.leads.length) fragment.append(node("p", "No active leads."));
@@ -281,6 +334,7 @@ export function setupJournal({review, waiting, saving}) {
     unread(id) { return Boolean(book?.evidence.some(e => e.id === id && !e.reviewed)); },
     update(result) {
       book = result.journal;
+      suspects = result.view.suspects;
       if (caseId !== result.case) {
         caseId = result.case;
         pins = []; selected = null; section = "evidence"; prior = new Set(); offsets.clear();
