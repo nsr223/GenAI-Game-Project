@@ -1,0 +1,21 @@
+[
+ {"id": "present_evidence", "kind": "music", "version": 1, "seconds": 4, "seed": 1,
+  "prompt": "Short tense suspense stinger, a low piano cluster and a quick rising string swell, moment of revelation, no drums."},
+ {"id": "opening_swell", "kind": "music", "version": 1, "seconds": 6, "seed": 1,
+  "prompt": "Cinematic low string swell rising into a single deep piano note, ominous opening of a mystery, no drums."},
+ {"id": "ending_wrong", "kind": "music", "version": 1, "seconds": 30, "seed": 1,
+  "prompt": "Dark unresolved ending theme, low droning cello and double bass, dissonant sustained strings, a lonely piano note, somber, regret and failure, slow, 50 bpm, no drums."},
+
+ {"id": "pen_scratch", "kind": "sfx", "version": 1, "seconds": 3, "seed": 1, "negative": "music, speech, silence, low quality",
+  "prompt": "Writing quickly with a pen on paper"},
+ {"id": "chair_scrape", "kind": "sfx", "version": 1, "seconds": 3, "seed": 1, "negative": "music, speech, silence, low quality",
+  "prompt": "A metal chair being pulled back and scraping on a floor"},
+ {"id": "inspect_paper", "kind": "sfx", "version": 1, "seconds": 3, "seed": 1, "negative": "music, speech, silence, low quality",
+  "prompt": "Picking up and handling sheets of paper"},
+ {"id": "inspect_drawer", "kind": "sfx", "version": 1, "seconds": 3, "seed": 1, "negative": "music, speech, silence, low quality",
+  "prompt": "A metal cabinet drawer sliding open"},
+ {"id": "inspect_device", "kind": "sfx", "version": 1, "seconds": 3, "seed": 1, "negative": "music, speech, silence, low quality",
+  "prompt": "Clicking buttons on an electronic device"},
+ {"id": "ui_click", "kind": "sfx", "version": 1, "seconds": 2, "seed": 1, "negative": "music, speech, silence, low quality",
+  "prompt": "A single soft click of a ballpoint pen"}
+]

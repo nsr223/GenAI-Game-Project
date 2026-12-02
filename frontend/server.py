@@ -175,7 +175,8 @@ def act(body, key, content, *, endpoint="action", voice=None):
     if action == "accuse":
         # Accusing changes only the turn and closure. Never retransmit the notebook
         # or the engine's diagnostic distinction between two unsupported cases.
-        return {"save": save, "turn": view["turn"], "message": narration, "ending": ending}
+        return {"save": save, "turn": view["turn"], "message": narration, "ending": ending,
+                "outcome": view["ending"]}
     history = transcripts(view, conversations, notes)
     if action == "talk" and not result.ok and not failed and target in history:
         history[target].extend(extra)
@@ -183,7 +184,7 @@ def act(body, key, content, *, endpoint="action", voice=None):
         history[npc] = [line(entry["role"], player_text(entry["content"])) for entry in lines
                         if entry["role"] in ("user", "assistant", "narration", "notice")]
     journal = journal_page(game)
-    return {"ending": ending, "save": save, "case": case, "view": scene_view(view, journal), "journal": journal,
+    return {"ending": ending, "outcome": view["ending"], "save": save, "case": case, "view": scene_view(view, journal), "journal": journal,
             "message": narration, "events": player_events(events, view),
             "history": history, "retryable": failed,
             "reply": player_text(result.reply) if result and result.reply else None}
