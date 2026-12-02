@@ -78,3 +78,13 @@ Caveat: personas and knowledge are still stubs, and each probe is a single sampl
 | "It's strange that you can simply click on each [request] directly … only depending on the conversation. Make a plan first." | Plan approved, then **topic discovery**: `offered_when` per topic, built from three new deterministic conditions: `noticed` (inspected / tried a locked door), `mentioned` (keyword group in the *player's* message) and `completed`. Requests start hidden; whereabouts questions exist for all six suspects so Maya is not singled out. |
 
 **Design decision:** keywords instead of an LLM intent classifier. Evidence §7.4 requires discoveries to be deterministic. An extra classifier call per message would also halve the free Gemini quota (20 requests/day). Tests prove an NPC reply full of keywords offers nothing.
+
+## 7. Follow-up: runtime migration to the new canon (`feature/engine-room-migration`, 2026-12-02)
+
+| Owner prompt (summary) | What was done |
+|---|---|
+| "Now we merged the pull requests, update what's new and what I can test" | Pulled `dev` (#5 uv, #6 app, #7 audio, #8 3D stage). Found that Maik's bible update (shared sleeping rooms, Maya's fixed lie, EV-18 content, Sarah's grants) was not in the runtime data. `docs/summaries/engine.md` explicitly deferred that "migration". |
+| "Yes, plan migration" (plan approved) | Engine renames: `search_authorized` / `authorize_search` / `personal_storage_search_authorized`, plus objects marked `private`. Room A / Room B replace the eight cabins, and the game starts in Room B. Canon grants: telling Sarah about the warning grants the dry lab and Elena's belongings; showing her EV-18 grants Maya's belongings. Maya's fixed claim; EV-18/19 texts. |
+| Room B art question (asked): "Flat image for now" | The old 3D player-cabin bundle had no hotspots for the new berths and belongings, and only Erik's builder (SHARP depth plus SAM 3 via fal.ai) can make them. Room B now shows the painting flat, with hand-placed 2D hotspots. A new offline test checks that flat rooms map every object. |
+
+**Rule applied:** only what the bibles mark as fixed went into the data without a `tbd`. Three things stay flagged instead of decided: the Room A entry rule (PROPOSED), Maya's consent route (not modelled) and the other five whereabouts claims (still TBD). Found on the way: Maik's narrative tests failed on Windows (`read_text()` without UTF-8), fixed in a separate commit.
