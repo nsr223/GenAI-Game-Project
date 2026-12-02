@@ -47,8 +47,9 @@ def notices(events, view, partner=None):
         if kind == "evidence_collected":
             lines.append("New evidence · " + event["name"])
         elif kind == "claim_recorded":
-            # The topic is an internal id and can hint at the solution.
-            lines.append("Statement recorded")
+            # The topic is an internal id and can hint at the solution; only the fixed wording is shown.
+            text = event.get("text")
+            lines.append(f"Statement recorded · “{text}”" if text else "Statement recorded")
         elif kind == "lead_added":
             lead = next((lead for lead in view["leads"] if lead["id"] == event["id"]), None)
             if lead:

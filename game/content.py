@@ -107,6 +107,7 @@ class Interaction:
     trigger: str
     npc: str
     label: str = ""
+    question: str = ""  # topic only: the player's spoken line in the conversation (default: label)
     evidence: str | None = None
     requires: Any = None
     effects: dict = field(default_factory=dict)
@@ -329,6 +330,7 @@ def load_content(data_dir: str | Path | None = None, root: str | Path | None = N
             trigger=spec.get("trigger", ""),
             npc=spec.get("npc", ""),
             label=spec.get("label", ""),
+            question=(spec.get("question") or "").strip(),
             evidence=spec.get("evidence"),
             requires=spec.get("requires"),
             effects=dict(spec.get("effects") or {}),
@@ -473,6 +475,8 @@ def validate(content: Content) -> list[str]:
             errors.append(f"{where}: present trigger needs a defined evidence id")
         if inter.trigger == "topic" and not inter.label:
             errors.append(f"{where}: topic trigger needs a label")
+        if inter.question and inter.trigger != "topic":
+            errors.append(f"{where}: question only applies to topic interactions")
         unknown = set(inter.effects) - EFFECT_KEYS
         if unknown:
             errors.append(f"{where}: unknown effects {sorted(unknown)}")

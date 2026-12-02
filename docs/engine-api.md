@@ -58,7 +58,7 @@ Every **action** returns an `ActionResult` and increments `turn`. **Queries** ha
 | `game.move(location_id)` | action | Moves to an adjacent location if its access condition holds. |
 | `game.inspect(object_id)` | action | Describes an object in the current room. Collects any evidence on it whose access and prerequisites hold. While they don't, it adds that evidence's `locked_hint` (if any) to the message. |
 | `game.review(evidence_id)` | action | Marks collected evidence as reviewed. **Gates use "reviewed"**, so call this when the player opens an entry. |
-| `game.interact(interaction_id)` | action | Runs a deterministic topic ("Ask about…", "Ask for access…") with a present NPC. Undiscovered topics are refused like unknown ids. Blocked topics return `ok=False` and an in-world refusal. |
+| `game.interact(interaction_id)` | action | Runs a deterministic topic ("Ask about…", "Ask for access…") with a present NPC. Undiscovered topics are refused like unknown ids. Blocked topics return `ok=False` and an in-world refusal. If the topic records a **fixed statement**, the LLM then voices it: `reply` is the NPC's answer, `message` is `""`, and the question plus answer join the conversation history. The record keeps the data's wording, whatever the reply says. Without an LLM, if the call fails, or if the statement is still TBD, there is no `reply` and `message` is `result_text`. Other topics never call the LLM. |
 | `game.talk(npc_id, message, present=[...])` | action | Free-text chat with a present NPC, optionally showing collected evidence. The **player's** message is matched against keyword groups (may offer topics), presentation rules run (deterministically), then the LLM voices the reply. The reply is never scanned. |
 | `game.present_evidence(npc_id, evidence_id, message="")` | action | Shortcut for `talk(..., present=[evidence_id])`. |
 | `game.accuse(suspect_id)` | action | Presents the case to the captain (she must be present). See [Accusation](#accusation). |
@@ -71,7 +71,7 @@ Every **action** returns an `ActionResult` and increments `turn`. **Queries** ha
 ActionResult(
     ok: bool,            # False = not allowed / invalid / LLM failed
     message: str,        # player-facing narration or refusal ("The captain has secured the wet lab…")
-    reply: str | None,   # NPC reply (talk only)
+    reply: str | None,   # NPC reply (talk, or a topic that voices a fixed statement)
     outcome: str | None, # accusation only: "substantiated" | "not_substantiated" | "inconclusive"
     events: list[dict],  # player-safe events, see below
 )
@@ -86,7 +86,7 @@ ActionResult(
 | `evidence_collected` | `id`, `name` | new journal entry |
 | `evidence_reviewed` | `id` | first review of an entry |
 | `lead_added` | `id` | a new lead appears (e.g. "Return to Olivia…") |
-| `claim_recorded` | `speaker`, `topic` | an NPC statement was stored |
+| `claim_recorded` | `speaker`, `topic`, `text` | an NPC statement was stored. `text` is the fixed wording, or `""` while it is TBD. The topic is internal; the player UI shows only the text |
 | `interaction_completed` | `id` | a topic or presentation rule fired for the first time |
 | `topic_offered` | `id`, `npc`, `label` | a topic was discovered (once per topic; may be for an NPC who isn't here). Show the label, not the id: ids can describe undiscovered clues |
 | `accusation` | `suspect`, `outcome` | after `accuse` |
@@ -101,7 +101,8 @@ ActionResult(
              "locked_text": "The captain has secured the wet lab. …"}, ...],
   "objects": [{"id": "mess_table", "name": "Mess table"}, ...],
   "npcs_present": [{"id": "thomas_blake", "name": "Thomas Blake", "role": "Investor representative"}],
-  "topics": [{"id": "ask_olivia_initial_observations", "label": "Ask about her initial observations", "npc": "olivia_hart"}],
+  "topics": [{"id": "ask_olivia_initial_observations", "label": "Ask about her initial observations",
+              "question": "", "npc": "olivia_hart"}],   # question: what the player says (empty → use label)
   "evidence": [{"id": "EV-00", "name": "Elena's warning about M-17", "reviewed": False}],
   "leads": [{"id": "check_m17_records", "text": "Elena asked you to compare …"}],
   "suspects": [{"id": "daniel_reyes", "name": "Daniel Reyes"}, ...],   # sorted by id, never data order
@@ -169,6 +170,7 @@ There are no private cabins (World §3.6). `crew_quarters` leads to two shared s
 5. **What you already told the auditor:** this NPC's recorded claims (non-TBD).
 6. **Scene:** the current room and who else is present.
 7. **Evidence shown this turn:** `[ID] name: player-visible summary` only. `[TBD …]` markers are stripped.
+8. **What you are telling the auditor now** (only on the turn a topic records a fixed statement): `prompts/system/npc_statement/v2.md` with the statement. It asks for a natural answer with the same meaning and no new facts. For that one turn the statement is not yet listed under section 5.
 
 The last 12 conversation messages with that NPC go along as chat history (`rules.yaml → prompts.history_turns`).
 
@@ -203,7 +205,8 @@ The loader rejects unknown flags, evidence IDs, non-private storage IDs, NPCs, w
 - **`interactions.yaml`**: `keyword_groups` (group → words/phrases), then `interactions`.
   - Each is `trigger: topic` (button while the NPC is present, once discovered) or `trigger: present` (fires when `evidence` is shown to `npc`).
   - Common fields: `requires`, `effects` (`collect_evidence`, `set_flags`, `authorize_search`, `record_claim`), `result_text`, `blocked_text` and `once` (default true). `authorize_search` takes a private object ID.
-  - Topic-only field: `offered_when` (default `always`), meaning when the button first appears. `requires` is whether asking succeeds.
+  - Topic-only fields: `offered_when` (default `always`), meaning when the button first appears; `requires` is whether asking succeeds. `question` (optional) is what the player says in the conversation, e.g. "Where were you last night?"; without it the label is used.
+  - `record_claim: {topic, text, tbd}`: the text is the fixed wording stored in the journal. A non-TBD text is also voiced by the LLM (see `interact`) and shown in the chat as "Statement recorded · “…”".
 - **`rules.yaml`**: start location and evidence, initial `world`/`flags`, configurable `tbd_flags`, sticky `derived_flags` (e.g. the EV-11 gate from Evidence §10.2), `leads`, `accusation`, prompt file versions.
 - **`npcs.yaml`**: the six suspects with `default_location` (World §8.1, static for now), `persona_prompt` and `knowledge_file`.
 - **`npc_knowledge/<npc>.yaml`**: `facts: [{id, text, unlock, tbd}]`.
@@ -256,7 +259,8 @@ Run `pytest -s tests/test_content.py::test_tbd_report` for the live list. Curren
 - **Story reasons for the remaining authorizations** (wet lab, engineering records, media, medical comparison). Each is a stub request that always succeeds (World §11, Evidence §12). The dry-lab, Elena's-belongings and Maya's-belongings grants are canon (see "Sleeping rooms and searches").
 - **Room A entry rule** (derived from the storage grants) and **Maya's own consent route**.
 - **EV-16 / EV-17 medium and container** (their place in Room A personal storage is fixed), **EV-18 object, sharing flow, framing and timestamp validation** (the clip's content is fixed).
-- **Maya's response after the contradiction**, the **other five whereabouts claims**, **EV-13 trace**, **EV-14 protocol**, the EV-11 contact/reach detail. Placeholder text is marked `[TBD …]` and stripped from prompts.
+- **The other five whereabouts statements** (Daniel, Thomas, Sarah, Olivia, Lucas) are **PROPOSED** drafts from each character file's §5, flagged in the TBD report for the alibi owners. They are voiced and recorded like Maya's fixed claim, so a rewrite only needs the `text` in `interactions.yaml`.
+- **Maya's response after the contradiction**, **EV-13 trace**, **EV-14 protocol**, the EV-11 contact/reach detail. Placeholder text is marked `[TBD …]` and stripped from prompts.
 - **`medical_mechanical_detail_sufficient`**: configurable in `rules.yaml → tbd_flags` (currently `true`).
 - **Sarah's opening briefing** and how Elena's warning is recalled (Story §7.3), **accusation flow** / continue after failure, **engineering-workshop escort rule**.
 - **Persona prompts and NPC knowledge** are not written yet (stubs and placeholders).
