@@ -164,11 +164,12 @@ evidence:
     slug: competitor_transfer_proposal
     status: proposed
     name: Draft transfer agreement
-    location_id: dry_lab
-    object_id: dry_lab_shared_workstation
+    location_id: sleeping_room_a
+    object_id: personal_storage_maya
     source_type: document
     acquisition: inspect
-    access: shared_project_records_access_granted
+    # Evidence §4.4 / Story §7.3: Maya may consent; showing Sarah EV-18 is sufficient for her grant.
+    access: {search_authorized: personal_storage_maya}
     prerequisites: {}
     player_visible_summary: >
       A draft agreement from Maya's negotiations with Nereid Technologies. She offers unpublished control
@@ -181,22 +182,24 @@ evidence:
     linked_characters: [maya_chen]
     linked_clues: [EV-17]
     locked_hint: >
-      Most project folders here are restricted. Reviewing the shared records would need the captain's
+      These belongings are private. Searching them needs the owner's consent or the captain's
       authorization.
-    tbd: [location_id, object_id, access, locked_hint]
+    tbd: [player_visible_summary, locked_hint]
     tbd_note: >
-      Placement is dry_lab shared project records OR cabin_maya (Evidence §4.4, §12). The first option is
-      used provisionally; the authorized route is a stub request to Sarah. locked_hint is PROPOSED wording.
+      Placement in Maya's personal storage in Room A and Sarah's EV-18-based grant are fixed (Evidence §4.4,
+      World §3.6). Exact medium/container and draft terms are TBD. Maya's own consent route is not
+      modelled yet. locked_hint is PROPOSED wording.
 
   - id: EV-17
     slug: elena_preserved_notes
     status: proposed
     name: Elena's preserved notes
-    location_id: cabin_elena
-    object_id: cabin_desk_elena
+    location_id: sleeping_room_a
+    object_id: personal_storage_elena
     source_type: document
     acquisition: inspect
-    access: {cabin_authorized: cabin_elena}
+    # Story §7.3: telling Sarah about Elena's warning authorizes searching Elena's belongings.
+    access: {search_authorized: personal_storage_elena}
     prerequisites: {}
     player_visible_summary: >
       Elena's notes show she knew about Maya's negotiations and intended to stop the planned transfer and
@@ -208,15 +211,18 @@ evidence:
     not_established: [who_attacked_elena]
     linked_characters: [maya_chen]
     linked_clues: [EV-16]
-    tbd: [location_id, object_id, access, player_visible_summary]
+    locked_hint: >
+      These belongings are private. Searching them needs the owner's consent or the captain's
+      authorization.
+    tbd: [player_visible_summary, locked_hint]
     tbd_note: >
-      Storage is cabin_elena / cabin_desk_elena OR a research archive (Evidence §4.4, §12). The first option
-      is used provisionally; access is a stub request to Sarah for evidence preservation.
+      Placement in Elena's personal storage in Room A and Sarah's warning-based grant are fixed (Evidence §4.4,
+      Story §7.3). Exact medium/container and note text are TBD. locked_hint is PROPOSED wording.
 
   - id: EV-18
     slug: partial_corridor_recording
     status: proposed
-    name: Partial corridor recording
+    name: Brief wet-lab window recording
     location_id: editing_room
     object_id: editing_workstation
     source_type: recording
@@ -227,21 +233,24 @@ evidence:
         - selected_media_access_granted
     prerequisites: {}
     player_visible_summary: >
-      [TBD, proposed] A partial view in Lucas's footage, with timestamp metadata, appears to show Maya
-      heading toward the laboratory area late that evening. It does not show what happened inside.
+      A few seconds of Lucas's footage from around 22:35, filmed in passing through the window in the wet
+      lab's corridor door. Maya is inside the wet lab, talking to someone outside the window's view. The
+      other person can't be seen, and the only sound is Lucas's own footsteps.
     questions:
       - Where did Maya say she was that evening?
     verified_facts: [maya_wet_lab_area_presence_supported]
-    not_established: [entry_door_established, murder_act_recorded, exact_time_of_death_proven]
+    not_established: [other_person_identified, conversation_content_known, entry_door_established,
+                      murder_act_recorded, exact_time_of_death_proven]
     linked_characters: [lucas_weber, maya_chen]
     linked_clues: [EV-19]
     locked_hint: >
       The footage on this workstation belongs to the documentary. Lucas could share it, or the captain
       could authorize access to selected material.
-    tbd: [object_id, access, player_visible_summary, locked_hint]
+    tbd: [object_id, access, locked_hint]
     tbd_note: >
-      Exact clip, field of view and time TBD; object is editing_workstation or media_drive_case; sharing
-      flow (Lucas shares vs Sarah authorizes) TBD (Evidence §4.4 EV-18). locked_hint is PROPOSED wording.
+      Clip content is fixed (Evidence §4.4 EV-18, Story §7.1). Still TBD: object (editing_workstation or
+      media_drive_case), sharing flow (Lucas shares vs Sarah authorizes), exact framing and timestamp
+      validation. locked_hint is PROPOSED wording.
 
   - id: EV-19
     slug: maya_contradictory_statement
@@ -257,13 +266,12 @@ evidence:
         - evidence_collected: EV-18
         - claim_recorded: {speaker: maya_chen, topic: whereabouts_critical_window}
     player_visible_summary: >
-      Maya's earlier account of where she was does not match Lucas's recording. [TBD: her claimed alibi is
-      not yet decided.]
+      Maya told you she was already in bed when Olivia came in and did not leave the room again that night.
+      Lucas's recording shows her inside the wet lab around 22:35.
     questions:
       - Why would Maya lie about where she was?
     verified_facts: [maya_alibi_contradicted]
     not_established: [maya_killed_elena]
     linked_characters: [maya_chen]
     linked_clues: [EV-18]
-    tbd: [player_visible_summary]
-    tbd_note: Maya's precise claimed alibi is TBD across Story, Character and Evidence Bibles (Evidence §4.4 EV-19).
+    # Claim fixed in Story §7.1 / Evidence §4.4 EV-19. Her response after the contradiction is still TBD.

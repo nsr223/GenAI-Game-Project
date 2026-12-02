@@ -12,7 +12,8 @@
 #   requires    condition; if false the interaction is blocked and `blocked_text` is shown
 #   effects     collect_evidence: [ids]   (each item's own access + prerequisites are also checked)
 #               set_flags: [flags]
-#               authorize_cabin: cabin_id (adds to private_cabin_search_authorized)
+#               authorize_search: private object id (adds to personal_storage_search_authorized;
+#                                 lets the player search that personal storage, World §3.6 / §5.1)
 #               record_claim: {topic, text, tbd}   (claim is stored with speaker = npc and the turn)
 #   result_text player-facing outcome text
 #   blocked_text player-facing text when `requires` (or an evidence gate) fails
@@ -29,17 +30,19 @@
 # questions are offered from the start; requests and follow-ups appear once the player has found
 # a reason. Marked `tbd: [offered_when]` so the story/evidence owners can review them.
 #
-# STUB REQUESTS: what actually makes Sarah (or Daniel/Lucas) grant each authorization is an open story
-# decision (World §11 "What authorizes wet-lab and private-cabin searches", Evidence §12). Until it is
-# decided these requests always succeed. They are marked `tbd: [requires]`.
+# FIXED GRANTS (Story §7.3, World §5.1): telling Sarah about Elena's warning authorizes the dry-lab
+# investigation and a search of Elena's belongings; showing Sarah EV-18 authorizes a search of Maya's
+# belongings. These are canon and not marked tbd.
+#
+# STUB REQUESTS: what makes Sarah (or Daniel/Lucas) grant the remaining authorizations is still an open
+# story decision (World §11 "What authorizes wet-lab ... searches", Evidence §12). Until it is decided
+# these requests always succeed. They are marked `tbd: [requires]`.
 
 # Words or phrases the player may use; matched case-insensitively as whole words ("M-17" -> "m 17").
 keyword_groups:
   medical: [injury, injuries, wound, wounds, medical, examination, cause of death, autopsy, post mortem, body]
   wet_lab: [wet lab, wet laboratory, crime scene, the scene, where she died, where elena died]
   engineering_records: [record, records, log, logs, maintenance, terminal, apparatus, machine, machinery, fault, faults, service]
-  project_records: [project records, project files, shared records, shared files, research data, data, files, workstation, m17, m 17]
-  elena_cabin: [cabin, her room, elena s room, notes, her notes, elena s notes, belongings, her things]
   footage: [footage, film, filming, filmed, camera, cameras, video, videos, recording, recordings, recorded, clip, clips]
 
 interactions:
@@ -51,14 +54,12 @@ interactions:
     npc: maya_chen
     requires: {}
     effects:
+      # Fixed false claim (Story §7.1, Evidence §4.4 EV-19). Persisted before any contradiction check.
       record_claim:
         topic: whereabouts_critical_window
-        text: "[TBD] Maya's account of where she was during the evening."
-        tbd: true
+        text: "I was already in bed when Olivia came in. I did not leave the room again that night."
     result_text: Maya tells you where she says she was last night. You make a note of it.
     blocked_text: Maya doesn't answer.
-    tbd: [effects]
-    tbd_note: Maya's claimed alibi is TBD (Evidence §4.4 EV-19, docs/characters/maya_chen.md §9).
 
   - id: ask_daniel_whereabouts
     trigger: topic
@@ -184,6 +185,20 @@ interactions:
     tbd: [npc, requires, offered_when]
     tbd_note: medical_comparison_authorized is a proposed flag; who grants it and why is TBD (Evidence §10.2).
 
+  # ----------------------------------------------------------- Fixed grants (Story §7.3)
+  - id: tell_sarah_about_warning
+    trigger: topic
+    label: Tell Sarah about Elena's warning last night
+    npc: sarah_morgan
+    requires: {}
+    effects:
+      set_flags: [dry_lab_inspection_authorized]
+      authorize_search: personal_storage_elena
+    result_text: >
+      Sarah listens to your account of Elena's warning. She authorizes you to investigate in the dry lab
+      and to search Elena's belongings in Room A.
+    blocked_text: Sarah isn't ready to hear that now.
+
   # ----------------------------------------------------------- Authorization stubs
   - id: request_wet_lab_inspection
     trigger: topic
@@ -234,38 +249,6 @@ interactions:
     tbd: [requires, offered_when]
     tbd_note: When Daniel cooperates is TBD (see docs/characters/daniel_reyes.md §6).
 
-  - id: request_shared_records_review
-    trigger: topic
-    label: Ask for access to the shared project records
-    npc: sarah_morgan
-    offered_when:
-      any_of:
-        - noticed: dry_lab_shared_workstation
-        - mentioned: {npc: sarah_morgan, about: project_records}
-    requires: {}
-    effects:
-      set_flags: [shared_project_records_access_granted]
-    result_text: Sarah authorizes access to the shared project records for your audit.
-    blocked_text: Sarah refuses for now.
-    tbd: [npc, requires, offered_when]
-    tbd_note: Provisional route to EV-16; placement and authorization TBD (Evidence §4.4, §12).
-
-  - id: request_cabin_elena_search
-    trigger: topic
-    label: Ask to examine Elena's cabin to preserve her records
-    npc: sarah_morgan
-    offered_when:
-      any_of:
-        - noticed: cabin_elena         # tried the locked cabin door
-        - mentioned: {npc: sarah_morgan, about: elena_cabin}
-    requires: {}
-    effects:
-      authorize_cabin: cabin_elena
-    result_text: Sarah gives you access to Elena's cabin to preserve her records.
-    blocked_text: Sarah refuses for now.
-    tbd: [requires, offered_when]
-    tbd_note: Authorization for Elena's cabin and storage of her notes are TBD (World §3.6, Evidence §4.4).
-
   - id: ask_lucas_for_footage
     trigger: topic
     label: Ask Lucas to share his recordings from last night
@@ -299,6 +282,17 @@ interactions:
     tbd_note: Sharing flow TBD (Evidence §4.4 EV-18).
 
   # ----------------------------------------------------------- Evidence presentations
+  - id: sarah_shown_recording
+    trigger: present
+    npc: sarah_morgan
+    evidence: EV-18
+    requires: {}
+    effects:
+      authorize_search: personal_storage_maya
+    # Story §7.3 / Evidence §4.4 EV-16: the clip is sufficient for Sarah to authorize the search.
+    result_text: Sarah watches the clip and authorizes you to search Maya's belongings in Room A.
+    blocked_text: You show Sarah the recording.
+
   - id: maya_confronted_with_recording
     trigger: present
     npc: maya_chen
