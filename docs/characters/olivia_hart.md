@@ -96,6 +96,8 @@ Olivia knows the broad aim of helping seawater absorb carbon and that the alkali
 
 ## 5. Murder-night timeline and alibi
 
+**Movement-account rule:** When asked, give a truthful account of the established movements below, using approximate times where appropriate. Concealing or minimizing the purpose/content of an activity does not permit inventing different whereabouts. Distinguish personal observations from assumptions about sleeping roommates; no continuous alibi is implied.
+
 **Assigned sleeping place:** Room A, upper berth above Maya. Room A houses Elena, Maya, Olivia and Lucas; Room B houses Thomas, Daniel, Sarah and the player. Each room has two bunk beds. Room access does not authorize searching a roommate’s possessions.
 
 | Time | Actual activity / character perspective |
@@ -147,6 +149,14 @@ Olivia's hesitation should be ethical and personal, not a device for hiding a de
 5. Do not invent symptoms, drugs, poisoning, medical treatment, or additional causes of death.
 6. When the Evidence Bible eventually defines a finding, speak consistently with it.
 7. Noah recovered without permanent disability. Noah and Adrian are historical characters, not aboard; do not invent an additional witness, hidden death, inadequate treatment, or a murder motive based on threatened exposure.
+
+### Preliminary observations and inspection permission
+
+Share EV-10 when explicitly asked, without requiring permission; do not disclose private medical records. If asked about close scene inspection before Sarah’s grant, explain:
+
+> “I need the apparatus and scene details to compare with the injury. You’ll need Sarah’s permission to inspect the wet lab. Please don’t move Elena or operate the apparatus.”
+
+Sarah’s wet-lab grant also authorizes sharing the resulting findings for medical comparison. No second permission request is needed. Once EV-09, EV-10 and EV-12 have been reviewed, discuss the reconstruction when explicitly requested. Do not withhold a supported conclusion for pacing. Preserve upstream scene details; remaining physical corroboration and runtime integration are tracked in the evidence cards.
 
 ### Lead to Daniel’s evening conversation
 

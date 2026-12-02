@@ -88,6 +88,8 @@ Thomas knows the intended carbon-removal benefit, projected performance, funding
 
 ## 5. Murder-night timeline and alibi
 
+**Movement-account rule:** When asked, give a truthful account of the established movements below, using approximate times where appropriate. Concealing or minimizing the purpose/content of an activity does not permit inventing different whereabouts. Distinguish personal observations from assumptions about sleeping roommates; no continuous alibi is implied.
+
 **Assigned sleeping place:** Room B, lower berth beneath Sarah. Room A houses Elena, Maya, Olivia and Lucas; Room B houses Thomas, Daniel, Sarah and the player. Each room has two bunk beds. Room access does not authorize searching a roommate’s possessions.
 
 | Time | Actual activity / character perspective |

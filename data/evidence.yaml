@@ -94,7 +94,10 @@ evidence:
     source_type: analysis
     acquisition: interaction
     access: {}
-    prerequisites: medical_reconstruction_available
+    prerequisites:
+      all_of:
+        - medical_reconstruction_available
+        - evidence_reviewed: EV-12
     player_visible_summary: >
       Olivia compared the injury with what the apparatus physically did at 23:10. The broad, straight edge
       of the service cover and its constrained hinged movement cannot account for the localized injury,
@@ -105,11 +108,35 @@ evidence:
     verified_facts: [machinery_cause_excluded, accident_theory_disproved]
     not_established: [maya_identity_established, exact_time_of_death_proven]
     linked_characters: [olivia_hart]
-    linked_clues: [EV-09, EV-10, EV-13, EV-14]
+    linked_clues: [EV-09, EV-10, EV-12, EV-13, EV-14]
     tbd: [player_visible_summary]
     tbd_note: >
       Contact/reach observations and nearby surfaces that also exclude a cover-induced fall are not yet
       authored (Evidence §4.3 EV-11 "Evidence-design TBD"). Not production-ready until then.
+
+  - id: EV-12
+    slug: wet_lab_scene_inspection
+    status: fixed
+    name: Wet-lab scene observations
+    location_id: wet_lab
+    object_id: wet_lab_sampling_apparatus
+    source_type: physical
+    acquisition: inspect
+    access: wet_lab_inspection_authorized
+    prerequisites: {}
+    player_visible_summary: >
+      Without moving Elena or operating the apparatus, you inspect the scene closely. Elena lies beside
+      the sampling chamber, outside the service cover's swing. The cover's long, straight lower edge
+      is clean, with no visible blood or hair. A few dried blood drops lie at the foot of the calibration
+      bench, about two metres from the body. The floor is covered with a studded rubber anti-slip mat.
+      These observations need to be compared with Olivia's findings and the equipment records.
+    questions:
+      - Does the scene fit the injury Olivia described?
+      - What explains the blood drops away from the body?
+    verified_facts: [wet_lab_scene_observations_recorded]
+    not_established: [machinery_cause_excluded, exact_time_of_death_proven, maya_identity_established]
+    linked_characters: [olivia_hart, daniel_reyes]
+    linked_clues: [EV-09, EV-10, EV-11, EV-13]
 
   - id: EV-13
     slug: calibration_object_discrepancy

@@ -90,6 +90,8 @@ After Elena is found near the equipment, he fears the unresolved fault **might h
 
 ## 5. Murder-night timeline and alibi
 
+**Movement-account rule:** When asked, give a truthful account of the established movements below, using approximate times where appropriate. Concealing or minimizing the purpose/content of an activity does not permit inventing different whereabouts. Distinguish personal observations from assumptions about sleeping roommates; no continuous alibi is implied.
+
 **Assigned sleeping place:** Room B, upper berth above the player. Room A houses Elena, Maya, Olivia and Lucas; Room B houses Thomas, Daniel, Sarah and the player. Each room has two bunk beds. Room access does not authorize searching a roommate’s possessions.
 
 | Time | Actual activity / character perspective |
@@ -141,6 +143,10 @@ After Elena is found near the equipment, he fears the unresolved fault **might h
 5. Preserve known document facts when confronted, even if he gives self-serving explanations.
 6. Do not invent equipment specifications, additional staff, or new records as game-changing facts.
 7. His disclosure should respond to evidence and emotional pressure, not a single generic trust threshold.
+
+### Access to relevant engineering records
+
+After EV-10 or attributed witness testimony about his cover concern, Daniel may share the relevant maintenance and cycle records (EV-08/09). If he refuses, the player can obtain Sarah’s authorization on the same basis. His admission about C-2 is not required. Sharing records does not automatically establish that Daniel has read the 23:10 entry; his knowledge must follow an explicit review or presentation.
 
 ### Evening conversation: memory and disclosure
 
