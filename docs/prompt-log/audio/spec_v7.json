@@ -1,0 +1,10 @@
+[
+ {"id": "radar_ping", "kind": "sfx", "version": 1, "seconds": 3, "seed": 1, "negative": "music, speech, silence, low quality",
+  "prompt": "A single soft sonar ping echoing on a ship's radar"},
+ {"id": "fluorescent_buzz", "kind": "sfx", "version": 1, "seconds": 10, "seed": 1, "negative": "music, speech, silence, low quality",
+  "prompt": "Steady electrical buzzing hum of a fluorescent light tube"},
+ {"id": "equipment_beeps", "kind": "sfx", "version": 1, "seconds": 10, "seed": 1, "negative": "music, speech, alarm, silence, low quality",
+  "prompt": "Occasional soft electronic beeps from monitoring equipment in a quiet control room"},
+ {"id": "water_lapping", "kind": "sfx", "version": 1, "seconds": 10, "seed": 1, "negative": "music, speech, rain, low quality",
+  "prompt": "Water gently lapping and sloshing inside a small tank with an occasional drip"}
+]

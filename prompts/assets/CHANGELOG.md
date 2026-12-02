@@ -258,3 +258,19 @@ Live walkthrough showed Mess Hall (`v10`) and Medical Bay (`v1`) read noticeably
 | Wet laboratory | [v2](rooms/wet_lab/v2.md) | 3D pinhole guide + `swatch/v1.webp`, `gpt-image-2.6-sunburst`, quality high | [WebP](rooms/wet_lab/v2.webp); 1.239 MB 3D bundle, 9/9 hotspots, live tank ripples + pump LED + status shimmer ([compare](../../docs/prompt-log/game-visuals/img/28c-art-compare.webp)) | Passed first try; foreground seawater bench overlaps left cabinet for true 3D occlusion, un-spotlighted 2 kg reference mass, no body/gore. |
 | Dry laboratory | [v2](rooms/dry_lab/v2.md) → [v3](rooms/dry_lab/v3.md) | 3D pinhole guide + `swatch/v1.webp`, `gpt-image-2.6-sunburst`, quality high | [WebP](rooms/dry_lab/v3.webp); 1.190 MB 3D bundle, warm desk lamp vs cool blue monitor glow + 3 screen shimmers ([compare](../../docs/prompt-log/game-visuals/img/28c-art-compare.webp), [live](../../docs/prompt-log/game-visuals/img/28d-dry-lab-live.webp)) | `v2` had flat ambient contrast and an extra corridor sconce; 1 logged retry (`v3`) deepened warm-vs-cool contrast and removed the stray sconce. |
 | Editing room | [v2](rooms/editing_room/v2.md) | 3D pinhole guide (`-12°`) + `swatch/v1.webp`, `gpt-image-2.6-sunburst`, quality high | [WebP](rooms/editing_room/v2.webp); 1.150 MB 3D bundle, warm amber desk pool + laptop shimmer + charging LED ([compare](../../docs/prompt-log/game-visuals/img/28c-art-compare.webp)) | Passed first try; deepest indigo shadows and angled foreground desk + drive locker matching Medical Bay's spatial depth. |
+
+## Music and sound, round 4 (2 Dec): sounds for the 3D stage details
+
+Erik's 3D stage (#8) added moving details that were silent: the bridge radar, flickering fluorescent tubes, blinking status lights and the water in the wet lab. Each now has a sound layer in the room that shows it, read from `frontend/static/rooms/rooms.json` and timed to `stage.js` ([spectrograms](../../docs/prompt-log/audio/img/08-stage-details.webp), [water v2](../../docs/prompt-log/audio/img/09-water-v2.webp)).
+
+| Asset | Version | What the measurement showed | Cause / reason | Change | Selection |
+| --- | --- | --- | --- | --- | --- |
+| Radar ping | [v1](sfx/radar_ping/v1.md) | Held tone, no decay | AudioLDM fills the duration | Ping envelope in post; loop = one sweep (9.667 s) | Selected |
+| Fluorescent buzz | [v1](sfx/fluorescent_buzz/v1.md) | Steady low buzz | — | — | Selected (wet lab, workshop) |
+| Equipment beeps | [v1](sfx/equipment_beeps/v1.md) | ~4 beeps per second | "Occasional" ignored | Two beeps cut out, one per status-light pulse (3.49 s) | Rejected as a loop; beeps reused |
+| Water lapping | [v1](sfx/water_lapping/v1.md) | Dense splashes, like rain | "lapping", "drip" read as splashing | Slow sloshing, negative "splashing, dripping" | Rejected |
+| Water lapping | [v2](sfx/water_lapping/v2.md) | Calm low sloshing | — | — | Selected (wet lab) |
+
+`audio.js` now accepts several layers per room (a file or a list of files / `{file, volume}` in `audio.json`), started and stopped together. Checked in headless Chrome ([`ui_test3.py`](../../docs/prompt-log/audio/ui_test3.py)): on the bridge, radar, beeps and the bridge ambience start together and stop together on leaving; the editing room starts its beeps with its ambience. The wet lab is locked at the start of the game, so its layers were not reached in the test.
+
+Five new generations, two rejected. Rounds 1–4: 84 generations, 34 rejected.

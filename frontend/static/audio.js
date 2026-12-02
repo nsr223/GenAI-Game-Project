@@ -67,18 +67,30 @@ async function music(name, fade = 1.5) {
 
 // ---- ambience -----------------------------------------------------------
 const baseLayers = [];
-let roomLayer = null, roomFile = null;
+let roomLayers = [], roomKey = null, roomTicket = 0;
+// A room entry is a file, or a list of files / {file, volume} objects (e.g. the room's
+// ambience plus detail layers matching the 3D stage: radar, fluorescent buzz, beeps, water).
+function roomEntries(roomId, amb) {
+  const entry = amb.rooms[roomId];
+  const list = entry == null ? [] : Array.isArray(entry) ? entry : [entry];
+  return list.map(e => typeof e === "string" ? {file: e, volume: amb.volume} : {file: e.file, volume: e.volume ?? amb.volume});
+}
 async function ambience(roomId) {
   if (!manifest) return;
   const amb = manifest.ambience;
   if (!baseLayers.length) {
     for (const file of amb.base) baseLayers.push(voice(file, ambienceBus, {loop: true, volume: amb.volume, fadeIn: 2}));
   }
-  const file = amb.rooms[roomId] || null;
-  if (file === roomFile) return;
-  roomFile = file;
-  roomLayer?.stop(1.2);
-  roomLayer = file ? await voice(file, ambienceBus, {loop: true, volume: amb.volume, fadeIn: 1.2}) : null;
+  const entries = roomEntries(roomId, amb);
+  const key = JSON.stringify(entries);
+  if (key === roomKey) return;
+  roomKey = key;
+  const ticket = ++roomTicket;
+  for (const layer of roomLayers) layer?.stop(1.2);
+  roomLayers = [];
+  const started = await Promise.all(entries.map(e => voice(e.file, ambienceBus, {loop: true, volume: e.volume, fadeIn: 1.2})));
+  if (ticket !== roomTicket) { for (const layer of started) layer?.stop(0.3); return; }
+  roomLayers = started;
 }
 
 // ---- one-shot effects ---------------------------------------------------
