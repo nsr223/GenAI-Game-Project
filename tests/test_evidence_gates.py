@@ -25,6 +25,7 @@ def test_inspect_gives_description_without_evidence(game):
 def test_ev09_requires_record_access(game):
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     assert not game.state.has_collected("EV-09")
+    do(game, "ask_olivia_initial_observations")
     do(game, "request_engineering_records")
     result = inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     assert game.state.has_collected("EV-09")
@@ -52,18 +53,32 @@ def test_reconstruction_blocked_before_prerequisites(game):
     assert not game.state.flag("machinery_cause_excluded")
 
 
+def test_sarah_needs_ev10_before_granting_records(game):
+    goto(game, game.state.npc_locations["sarah_morgan"])
+    assert not game.interact("request_engineering_records").ok
+    assert not game.state.flag("engineering_record_review_authorized")
+
+
+def test_sarah_needs_ev09_before_authorizing_comparison(game):
+    goto(game, game.state.npc_locations["sarah_morgan"])
+    assert not game.interact("request_medical_comparison").ok
+    _get_ev09_and_ev10(game, review=False)
+    do(game, "request_medical_comparison")
+    assert game.state.flag("medical_comparison_authorized")
+
+
 def _get_ev09_and_ev10(game, review=True):
+    do(game, "ask_olivia_initial_observations")
     do(game, "request_engineering_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
-    do(game, "ask_olivia_initial_observations")
     if review:
         assert game.review("EV-09").ok
         assert game.review("EV-10").ok
 
 
 def test_reconstruction_needs_reviewed_not_just_collected(game):
-    do(game, "request_medical_comparison")
     _get_ev09_and_ev10(game, review=False)
+    do(game, "request_medical_comparison")
     assert game.state.has_collected("EV-09") and game.state.has_collected("EV-10")
     assert not game.interact("discuss_reconstruction_with_olivia").ok
     assert not game.state.has_collected("EV-11")
@@ -76,8 +91,8 @@ def test_reconstruction_needs_authorization(game):
 
 
 def test_ev11_unlocks_with_prerequisites_and_both_motive_flags_false(game):
-    do(game, "request_medical_comparison")
     _get_ev09_and_ev10(game)
+    do(game, "request_medical_comparison")
     assert not game.state.flag("thomas_motive_investigated")
     assert not game.state.flag("daniel_motive_investigated")
     assert game.state.flag("medical_reconstruction_available")
@@ -102,8 +117,8 @@ def test_tbd_flag_is_configurable(content):
     rules = dict(content.rules)
     rules["tbd_flags"] = {"medical_mechanical_detail_sufficient": {"value": False, "note": "test"}}
     game = Game.new(content=dataclasses.replace(content, rules=rules))
-    do(game, "request_medical_comparison")
     _get_ev09_and_ev10(game)
+    do(game, "request_medical_comparison")
     assert not game.state.flag("medical_reconstruction_available")
     goto(game, "medical_bay")
     assert not game.interact("discuss_reconstruction_with_olivia").ok
