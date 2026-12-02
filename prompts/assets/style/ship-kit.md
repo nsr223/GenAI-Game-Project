@@ -1,0 +1,9 @@
+# RV Meridian ship kit
+
+Use the [mess hall](../rooms/mess_hall/v10.webp) and [medical bay](../rooms/medical_bay/v1.webp) for the vessel's hardware and the [swatch](swatch/v1.webp) for the hand.
+
+- **Camera and framing.** View the room from the doorway at a standing eye height of about 1.6 m. Use a 40 mm pinhole camera (about 1,568 px focal length at 2,048 × 960), zero pitch and roll, and a slight yaw. The side bulkheads recede while their upright edges stay vertical. Let nearby fixed furniture overlap deeper forms and leave a path through the scene. Frame out the heavy overhead slab.
+- **Bulkheads and services.** Use off-white or blue-grey painted steel plates, crisp vertical welded seams and paired rows of small round rivets. Keep a single clamped steel pipe and/or strapped cable tray close to the upper 8–10% of the wall. Let broken washes expose pale paper on illuminated faces.
+- **Deck.** Carry matte grey oval-studded anti-slip steel plating through the room. Make traffic scuffs lighter in the light pool and let the tread recede into cool corner shade.
+- **Furniture and doors.** Anchor pedestals, cabinet skirts and bench feet with visible bolts and flanges. Repeat matte steel panels, recessed rectangular flush pulls and corner fasteners. Fit raised retention rails or straps to worktops. Marine steel doors use bolted hinges, lever handles and a compact glazed viewing panel where canon specifies one.
+- **Light and hand.** Outline with fine irregular carbon ink and selective directional hatching. Lay thin, loose translucent watercolour inside the lines. Give each room a single dramatic warm pool against cool blue-grey shade, with paper-white lit edges and restrained wear on handled surfaces. Keep surfaces matte and washes broken. Avoid airbrushing, gloss and brown rust blotches.
