@@ -1,0 +1,1473 @@
+{
+  "mess_hall": {
+    "objects": {
+      "mess_table": {
+        "phrases": [
+          "table"
+        ],
+        "hint_box": [
+          0.26,
+          0.48,
+          0.74,
+          0.93
+        ]
+      },
+      "galley_counter": {
+        "phrases": [
+          "cabinet",
+          "cooking pot",
+          "strap"
+        ],
+        "hint_box": [
+          0.05,
+          0.28,
+          0.3,
+          0.8
+        ]
+      },
+      "mess_noticeboard": {
+        "phrases": [
+          "notice board"
+        ],
+        "hint_box": [
+          0.39,
+          0.16,
+          0.6,
+          0.38
+        ]
+      },
+      "mess_coffee_station": {
+        "phrases": [
+          "cabinet",
+          "coffee machine",
+          "strap"
+        ],
+        "hint_box": [
+          0.74,
+          0.22,
+          0.94,
+          0.8
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          1362,
+          176
+        ],
+        "z_offset": 0.12,
+        "color": [
+          1.0,
+          0.58,
+          0.18
+        ],
+        "radius": 3.5,
+        "intensity": 1.0,
+        "flicker": "warm_sconce",
+        "ambient_tint": [
+          0.97,
+          0.98,
+          1.02
+        ]
+      }
+    ],
+    "portholes": [
+      {
+        "px": [
+          599,
+          205
+        ],
+        "radius_px": 80,
+        "beam_dir": [
+          0.36,
+          -0.42,
+          0.83
+        ],
+        "range": 5.2
+      }
+    ],
+    "people": {
+      "thomas_blake": [
+        0.97,
+        0.06,
+        -3.35
+      ]
+    }
+  },
+  "medical_bay": {
+    "objects": {
+      "medical_exam_station": {
+        "phrases": [
+          "examination bed",
+          "bed"
+        ],
+        "hint_box": [
+          0.52,
+          0.35,
+          0.98,
+          0.99
+        ]
+      },
+      "medical_records_terminal": {
+        "phrases": [
+          "computer terminal",
+          "cabinet"
+        ],
+        "hint_box": [
+          0.4,
+          0.2,
+          0.565,
+          0.74
+        ]
+      },
+      "medical_supply_cabinet": {
+        "phrases": [
+          "cabinet"
+        ],
+        "hint_box": [
+          0.19,
+          0.06,
+          0.42,
+          0.73
+        ]
+      },
+      "medical_report_desk": {
+        "phrases": [
+          "desk",
+          "cabinet"
+        ],
+        "hint_box": [
+          0.06,
+          0.44,
+          0.3,
+          0.99
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          1374,
+          271
+        ],
+        "z_offset": 0.12,
+        "color": [
+          0.98,
+          0.9,
+          0.72
+        ],
+        "radius": 2.6,
+        "intensity": 0.95,
+        "flicker": "clinical_steady",
+        "ambient_tint": [
+          0.9,
+          0.95,
+          1.03
+        ]
+      }
+    ],
+    "portholes": [
+      {
+        "px": [
+          997,
+          125
+        ],
+        "radius_px": 66,
+        "beam_dir": [
+          0.05,
+          -0.52,
+          0.85
+        ],
+        "range": 4.6
+      }
+    ],
+    "people": {
+      "olivia_hart": [
+        -0.28,
+        -0.44,
+        -2.55
+      ]
+    },
+    "animations": [
+      {
+        "type": "screen_flicker",
+        "quad_px": [
+          [
+            889,
+            249
+          ],
+          [
+            1105,
+            249
+          ],
+          [
+            1105,
+            350
+          ],
+          [
+            889,
+            350
+          ]
+        ],
+        "color": [
+          0.46,
+          0.68,
+          0.74
+        ],
+        "speed": 0.8,
+        "opacity": 0.5
+      }
+    ]
+  },
+  "bridge": {
+    "objects": {
+      "bridge_navigation_console": {
+        "phrases": [
+          "ship navigation console"
+        ],
+        "hint_box": [
+          0.06592,
+          0.54271,
+          0.36865,
+          0.73958
+        ]
+      },
+      "bridge_weather_display": {
+        "phrases": [
+          "monitor"
+        ],
+        "hint_box": [
+          0.50684,
+          0.53958,
+          0.62012,
+          0.65104
+        ]
+      },
+      "bridge_log_station": {
+        "phrases": [
+          "clipboard"
+        ],
+        "hint_box": [
+          0.69824,
+          0.64896,
+          0.77979,
+          0.71042
+        ]
+      },
+      "bridge_comms_console": {
+        "phrases": [
+          "radio"
+        ],
+        "hint_box": [
+          0.81055,
+          0.62187,
+          0.99365,
+          0.81979
+        ]
+      },
+      "bridge_noticeboard": {
+        "phrases": [
+          "bulletin board"
+        ],
+        "hint_box": [
+          0.82129,
+          0.26771,
+          0.92139,
+          0.56042
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          1842,
+          211
+        ],
+        "z_offset": 0.12,
+        "color": [
+          1.0,
+          0.62,
+          0.22
+        ],
+        "radius": 2.9,
+        "intensity": 0.95,
+        "flicker": "warm_sconce",
+        "ambient_tint": [
+          0.9,
+          0.94,
+          1.0
+        ]
+      },
+      {
+        "px": [
+          1100,
+          320
+        ],
+        "z_offset": 0.25,
+        "color": [
+          0.65,
+          0.82,
+          0.96
+        ],
+        "radius": 3.4,
+        "intensity": 0.4,
+        "flicker": "steady"
+      }
+    ],
+    "portholes": [],
+    "people": {
+      "sarah_morgan": [
+        -0.15112,
+        -0.50692,
+        -3.0
+      ]
+    },
+    "windows": [
+      {
+        "quad_px": [
+          [
+            574,
+            183
+          ],
+          [
+            802,
+            176
+          ],
+          [
+            831,
+            439
+          ],
+          [
+            618,
+            438
+          ]
+        ],
+        "beam_dir": [
+          0.15,
+          -0.42,
+          0.89
+        ],
+        "range": 5.5
+      },
+      {
+        "quad_px": [
+          [
+            844,
+            177
+          ],
+          [
+            1076,
+            170
+          ],
+          [
+            1090,
+            442
+          ],
+          [
+            869,
+            440
+          ]
+        ],
+        "beam_dir": [
+          0.05,
+          -0.42,
+          0.9
+        ],
+        "range": 5.5
+      },
+      {
+        "quad_px": [
+          [
+            1112,
+            174
+          ],
+          [
+            1356,
+            170
+          ],
+          [
+            1343,
+            445
+          ],
+          [
+            1126,
+            445
+          ]
+        ],
+        "beam_dir": [
+          -0.05,
+          -0.42,
+          0.9
+        ],
+        "range": 5.5
+      },
+      {
+        "quad_px": [
+          [
+            1393,
+            166
+          ],
+          [
+            1650,
+            160
+          ],
+          [
+            1621,
+            445
+          ],
+          [
+            1383,
+            445
+          ]
+        ],
+        "beam_dir": [
+          -0.15,
+          -0.42,
+          0.89
+        ],
+        "range": 5.5
+      }
+    ],
+    "animations": [
+      {
+        "type": "radar_sweep",
+        "color": [
+          0.45,
+          0.82,
+          0.65
+        ],
+        "speed": 1.0,
+        "opacity": 0.65,
+        "px": [
+          338,
+          628
+        ],
+        "radius_px": 66
+      },
+      {
+        "type": "weather_pulse",
+        "color": [
+          0.45,
+          0.78,
+          0.88
+        ],
+        "speed": 0.8,
+        "opacity": 0.55,
+        "quad_px": [
+          [
+            1059,
+            528
+          ],
+          [
+            1247,
+            528
+          ],
+          [
+            1247,
+            611
+          ],
+          [
+            1047,
+            611
+          ]
+        ]
+      },
+      {
+        "type": "status_led",
+        "color": [
+          0.35,
+          0.95,
+          0.45
+        ],
+        "speed": 0.9,
+        "opacity": 0.75,
+        "px": [
+          1941,
+          724
+        ],
+        "radius_px": 8
+      },
+      {
+        "type": "status_led",
+        "color": [
+          1.0,
+          0.65,
+          0.2
+        ],
+        "speed": 1.3,
+        "opacity": 0.75,
+        "px": [
+          1963,
+          724
+        ],
+        "radius_px": 8
+      }
+    ]
+  },
+  "wet_lab": {
+    "objects": {
+      "wet_lab_sampling_apparatus": {
+        "phrases": [
+          "industrial machine"
+        ],
+        "hint_box": [
+          0.39844,
+          0.38854,
+          0.59961,
+          0.77083
+        ]
+      },
+      "wet_lab_calibration_station": {
+        "phrases": [
+          "weighing scale",
+          "metal cylinder"
+        ],
+        "hint_box": [
+          0.61377,
+          0.46875,
+          0.73145,
+          0.54688
+        ]
+      },
+      "wet_lab_sample_bench": {
+        "phrases": [
+          "aquarium tank",
+          "metal table"
+        ],
+        "hint_box": [
+          0.13574,
+          0.45104,
+          0.39551,
+          0.94167
+        ]
+      },
+      "wet_lab_treatment_unit": {
+        "phrases": [
+          "industrial filtration unit"
+        ],
+        "hint_box": [
+          0.73438,
+          0.34063,
+          0.86914,
+          0.55208
+        ]
+      },
+      "wet_lab_workstation": {
+        "phrases": [
+          "wall-mounted display"
+        ],
+        "hint_box": [
+          0.31152,
+          0.29896,
+          0.38428,
+          0.41875
+        ]
+      },
+      "wet_lab_storage_cabinet": {
+        "phrases": [
+          "tall storage cabinet"
+        ],
+        "hint_box": [
+          0.16504,
+          0.17083,
+          0.29932,
+          0.45312
+        ]
+      },
+      "wet_lab_door_main": {
+        "phrases": [
+          "door"
+        ],
+        "hint_box": [
+          0.00195,
+          0.13854,
+          0.10645,
+          0.84792
+        ]
+      },
+      "wet_lab_viewing_panel": {
+        "phrases": [
+          "glass pane"
+        ],
+        "hint_box": [
+          0.03418,
+          0.27917,
+          0.08643,
+          0.43958
+        ]
+      },
+      "lab_internal_door": {
+        "phrases": [
+          "door"
+        ],
+        "hint_box": [
+          0.88379,
+          0.14062,
+          1.0,
+          0.86979
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          998,
+          308
+        ],
+        "z_offset": 0.12,
+        "color": [
+          0.8,
+          0.98,
+          0.86
+        ],
+        "radius": 3.0,
+        "intensity": 0.85,
+        "flicker": "fluorescent_hum",
+        "ambient_tint": [
+          0.9,
+          0.96,
+          0.94
+        ]
+      },
+      {
+        "px": [
+          515,
+          535
+        ],
+        "z_offset": 0.18,
+        "color": [
+          0.42,
+          0.88,
+          0.72
+        ],
+        "radius": 1.8,
+        "intensity": 0.45,
+        "flicker": "steady"
+      }
+    ],
+    "portholes": [
+      {
+        "px": [
+          1131,
+          181
+        ],
+        "radius_px": 63,
+        "beam_dir": [
+          -0.08,
+          -0.45,
+          0.89
+        ],
+        "range": 4.8
+      }
+    ],
+    "people": {},
+    "windows": [],
+    "animations": [
+      {
+        "type": "water_ripple",
+        "color": [
+          0.55,
+          0.95,
+          0.82
+        ],
+        "speed": 0.85,
+        "opacity": 0.55,
+        "quad_px": [
+          [
+            381,
+            492
+          ],
+          [
+            496,
+            492
+          ],
+          [
+            496,
+            562
+          ],
+          [
+            381,
+            562
+          ]
+        ]
+      },
+      {
+        "type": "water_ripple",
+        "color": [
+          0.55,
+          0.95,
+          0.82
+        ],
+        "speed": 0.95,
+        "opacity": 0.55,
+        "quad_px": [
+          [
+            547,
+            491
+          ],
+          [
+            654,
+            490
+          ],
+          [
+            654,
+            562
+          ],
+          [
+            547,
+            562
+          ]
+        ]
+      },
+      {
+        "type": "status_led",
+        "color": [
+          0.35,
+          0.95,
+          0.5
+        ],
+        "speed": 1.1,
+        "opacity": 0.7,
+        "px": [
+          1177,
+          483
+        ],
+        "radius_px": 7
+      },
+      {
+        "type": "screen_flicker",
+        "color": [
+          0.45,
+          0.75,
+          0.7
+        ],
+        "speed": 0.8,
+        "opacity": 0.45,
+        "quad_px": [
+          [
+            652,
+            306
+          ],
+          [
+            771,
+            305
+          ],
+          [
+            771,
+            385
+          ],
+          [
+            652,
+            385
+          ]
+        ]
+      }
+    ]
+  },
+  "dry_lab": {
+    "objects": {
+      "dry_lab_analysis_terminal": {
+        "phrases": [
+          "monitor",
+          "desk"
+        ],
+        "hint_box": [
+          0.13281,
+          0.35938,
+          0.39746,
+          0.79271
+        ]
+      },
+      "dry_lab_experiment_index": {
+        "phrases": [
+          "open book"
+        ],
+        "hint_box": [
+          0.41211,
+          0.45,
+          0.52881,
+          0.53333
+        ]
+      },
+      "dry_lab_shared_workstation": {
+        "phrases": [
+          "monitor",
+          "desk"
+        ],
+        "hint_box": [
+          0.66113,
+          0.38021,
+          0.97607,
+          0.94063
+        ]
+      },
+      "dry_lab_document_shelf": {
+        "phrases": [
+          "wall shelf",
+          "binders"
+        ],
+        "hint_box": [
+          0.521,
+          0.19271,
+          0.7251,
+          0.35938
+        ]
+      },
+      "dry_lab_viewing_panel": {
+        "phrases": [
+          "door window"
+        ],
+        "hint_box": [
+          0.89355,
+          0.27813,
+          0.9502,
+          0.44792
+        ]
+      },
+      "lab_internal_door": {
+        "phrases": [
+          "door"
+        ],
+        "hint_box": [
+          0.02246,
+          0.13958,
+          0.11035,
+          0.90625
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          1548,
+          319
+        ],
+        "z_offset": 0.12,
+        "color": [
+          1.0,
+          0.8,
+          0.52
+        ],
+        "radius": 2.7,
+        "intensity": 0.9,
+        "flicker": "warm_sconce",
+        "ambient_tint": [
+          0.88,
+          0.93,
+          1.02
+        ]
+      },
+      {
+        "px": [
+          560,
+          415
+        ],
+        "z_offset": 0.18,
+        "color": [
+          0.48,
+          0.76,
+          1.0
+        ],
+        "radius": 2.4,
+        "intensity": 0.6,
+        "flicker": "steady"
+      }
+    ],
+    "portholes": [
+      {
+        "px": [
+          742,
+          203
+        ],
+        "radius_px": 66,
+        "beam_dir": [
+          0.15,
+          -0.45,
+          0.88
+        ],
+        "range": 4.8
+      }
+    ],
+    "people": {
+      "maya_chen": [
+        0.37684,
+        -0.32519,
+        -3.0
+      ]
+    },
+    "windows": [],
+    "animations": [
+      {
+        "type": "screen_flicker",
+        "color": [
+          0.45,
+          0.75,
+          1.0
+        ],
+        "speed": 0.9,
+        "opacity": 0.45,
+        "quad_px": [
+          [
+            372,
+            357
+          ],
+          [
+            550,
+            357
+          ],
+          [
+            550,
+            463
+          ],
+          [
+            372,
+            466
+          ]
+        ]
+      },
+      {
+        "type": "screen_flicker",
+        "color": [
+          0.45,
+          0.75,
+          1.0
+        ],
+        "speed": 1.05,
+        "opacity": 0.45,
+        "quad_px": [
+          [
+            579,
+            356
+          ],
+          [
+            755,
+            356
+          ],
+          [
+            755,
+            461
+          ],
+          [
+            579,
+            463
+          ]
+        ]
+      },
+      {
+        "type": "screen_flicker",
+        "color": [
+          0.55,
+          0.78,
+          0.95
+        ],
+        "speed": 0.8,
+        "opacity": 0.45,
+        "quad_px": [
+          [
+            1485,
+            374
+          ],
+          [
+            1623,
+            374
+          ],
+          [
+            1621,
+            480
+          ],
+          [
+            1484,
+            474
+          ]
+        ]
+      }
+    ]
+  },
+  "crew_quarters": {
+    "objects": {
+      "cabin_player": {
+        "phrases": [
+          "foreground door",
+          "leftmost door"
+        ],
+        "hint_box": [
+          0.005,
+          0.07,
+          0.115,
+          0.99
+        ]
+      },
+      "cabin_elena": {
+        "phrases": [
+          "gray door",
+          "closed door"
+        ],
+        "hint_box": [
+          0.12,
+          0.12,
+          0.215,
+          0.91
+        ]
+      },
+      "cabin_sarah": {
+        "phrases": [
+          "cabin door",
+          "metal door"
+        ],
+        "hint_box": [
+          0.22,
+          0.16,
+          0.305,
+          0.83
+        ]
+      },
+      "cabin_daniel": {
+        "phrases": [
+          "interior door",
+          "corridor door"
+        ],
+        "hint_box": [
+          0.31,
+          0.2,
+          0.385,
+          0.76
+        ]
+      },
+      "cabin_maya": {
+        "phrases": [
+          "foreground door",
+          "rightmost door"
+        ],
+        "hint_box": [
+          0.885,
+          0.07,
+          0.995,
+          0.99
+        ]
+      },
+      "cabin_thomas": {
+        "phrases": [
+          "second door on right",
+          "right side door",
+          "tall gray door"
+        ],
+        "hint_box": [
+          0.785,
+          0.12,
+          0.88,
+          0.91
+        ]
+      },
+      "cabin_olivia": {
+        "phrases": [
+          "cabin door",
+          "metal door"
+        ],
+        "hint_box": [
+          0.695,
+          0.16,
+          0.78,
+          0.83
+        ]
+      },
+      "cabin_lucas": {
+        "phrases": [
+          "interior door",
+          "corridor door"
+        ],
+        "hint_box": [
+          0.615,
+          0.2,
+          0.69,
+          0.76
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          53,
+          97
+        ],
+        "z_offset": 0.1,
+        "color": [
+          1.0,
+          0.72,
+          0.36
+        ],
+        "radius": 2.5,
+        "intensity": 0.65,
+        "flicker": "warm_sconce",
+        "ambient_tint": [
+          0.96,
+          0.95,
+          0.92
+        ]
+      },
+      {
+        "px": [
+          1999,
+          96
+        ],
+        "z_offset": 0.1,
+        "color": [
+          1.0,
+          0.72,
+          0.36
+        ],
+        "radius": 2.5,
+        "intensity": 0.65,
+        "flicker": "warm_sconce"
+      },
+      {
+        "px": [
+          678,
+          236
+        ],
+        "z_offset": 0.1,
+        "color": [
+          1.0,
+          0.72,
+          0.36
+        ],
+        "radius": 2.6,
+        "intensity": 0.6,
+        "flicker": "warm_sconce"
+      },
+      {
+        "px": [
+          1371,
+          238
+        ],
+        "z_offset": 0.1,
+        "color": [
+          1.0,
+          0.72,
+          0.36
+        ],
+        "radius": 2.6,
+        "intensity": 0.6,
+        "flicker": "warm_sconce"
+      }
+    ],
+    "portholes": [],
+    "people": {}
+  },
+  "editing_room": {
+    "objects": {
+      "editing_workstation": {
+        "phrases": [
+          "laptop",
+          "desk"
+        ],
+        "hint_box": [
+          0.00586,
+          0.39167,
+          0.36182,
+          0.97604
+        ]
+      },
+      "editing_shot_list": {
+        "phrases": [
+          "bulletin board"
+        ],
+        "hint_box": [
+          0.23486,
+          0.16042,
+          0.43311,
+          0.41458
+        ]
+      },
+      "camera_storage": {
+        "phrases": [
+          "video camera"
+        ],
+        "hint_box": [
+          0.52051,
+          0.36354,
+          0.64453,
+          0.55417
+        ]
+      },
+      "media_drive_case": {
+        "phrases": [
+          "equipment case",
+          "hard drives"
+        ],
+        "hint_box": [
+          0.77539,
+          0.40833,
+          0.95557,
+          0.59583
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          459,
+          287
+        ],
+        "z_offset": 0.12,
+        "color": [
+          1.0,
+          0.62,
+          0.22
+        ],
+        "radius": 2.9,
+        "intensity": 1.0,
+        "flicker": "warm_sconce",
+        "ambient_tint": [
+          0.85,
+          0.9,
+          1.04
+        ]
+      }
+    ],
+    "portholes": [],
+    "people": {
+      "lucas_weber": [
+        -0.14806,
+        -0.20143,
+        -2.7
+      ]
+    },
+    "windows": [],
+    "animations": [
+      {
+        "type": "screen_flicker",
+        "color": [
+          0.5,
+          0.72,
+          0.88
+        ],
+        "speed": 0.85,
+        "opacity": 0.45,
+        "quad_px": [
+          [
+            333,
+            388
+          ],
+          [
+            497,
+            386
+          ],
+          [
+            516,
+            511
+          ],
+          [
+            351,
+            523
+          ]
+        ]
+      },
+      {
+        "type": "status_led",
+        "color": [
+          0.35,
+          0.95,
+          0.45
+        ],
+        "speed": 0.75,
+        "opacity": 0.75,
+        "px": [
+          1281,
+          506
+        ],
+        "radius_px": 7
+      }
+    ]
+  },
+  "engineering_workshop": {
+    "objects": {
+      "engineering_parts_cabinet": {
+        "phrases": [
+          "drawer cabinet"
+        ],
+        "hint_box": [
+          0.03711,
+          0.25521,
+          0.26123,
+          0.99687
+        ]
+      },
+      "engineering_safety_board": {
+        "phrases": [
+          "bulletin board"
+        ],
+        "hint_box": [
+          0.33789,
+          0.23958,
+          0.5127,
+          0.45937
+        ]
+      },
+      "engineering_maintenance_terminal": {
+        "phrases": [
+          "monitor"
+        ],
+        "hint_box": [
+          0.35156,
+          0.48333,
+          0.49463,
+          0.64583
+        ]
+      },
+      "engineering_workbench": {
+        "phrases": [
+          "workbench",
+          "pump"
+        ],
+        "hint_box": [
+          0.60059,
+          0.46875,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          1608,
+          257
+        ],
+        "z_offset": 0.12,
+        "color": [
+          1.0,
+          0.68,
+          0.28
+        ],
+        "radius": 2.8,
+        "intensity": 0.95,
+        "flicker": "warm_sconce",
+        "ambient_tint": [
+          0.92,
+          0.95,
+          1.0
+        ]
+      },
+      {
+        "px": [
+          704,
+          170
+        ],
+        "z_offset": 0.14,
+        "color": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "radius": 3.0,
+        "intensity": 0.55,
+        "flicker": "fluorescent_hum"
+      }
+    ],
+    "portholes": [],
+    "people": {
+      "daniel_reyes": [
+        0.21042,
+        -0.47822,
+        -3.0
+      ]
+    },
+    "windows": [],
+    "animations": [
+      {
+        "type": "screen_flicker",
+        "color": [
+          0.48,
+          0.68,
+          0.72
+        ],
+        "speed": 0.85,
+        "opacity": 0.45,
+        "quad_px": [
+          [
+            749,
+            482
+          ],
+          [
+            970,
+            483
+          ],
+          [
+            984,
+            601
+          ],
+          [
+            757,
+            603
+          ]
+        ]
+      }
+    ]
+  },
+  "cabin_player": {
+    "objects": {
+      "player_desk": {
+        "phrases": [
+          "desk",
+          "cabinet"
+        ],
+        "hint_box": [
+          0.35,
+          0.47,
+          0.66,
+          0.88
+        ]
+      },
+      "crew_quarters": {
+        "phrases": [
+          "door"
+        ],
+        "hint_box": [
+          0.85,
+          0.05,
+          0.98,
+          0.98
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          1038,
+          411
+        ],
+        "z_offset": 0.12,
+        "color": [
+          1.0,
+          0.64,
+          0.24
+        ],
+        "radius": 3.1,
+        "intensity": 0.95,
+        "flicker": "warm_sconce",
+        "ambient_tint": [
+          0.96,
+          0.96,
+          1.01
+        ]
+      }
+    ],
+    "portholes": [
+      {
+        "px": [
+          1035,
+          204
+        ],
+        "radius_px": 92,
+        "beam_dir": [
+          -0.15,
+          -0.45,
+          0.88
+        ],
+        "range": 4.8
+      }
+    ],
+    "people": {}
+  }
+}
