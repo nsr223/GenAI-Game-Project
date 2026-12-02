@@ -6,6 +6,60 @@ image.addEventListener("error", () => { image.hidden = true; });
 let locationId;
 let previousItems;
 let layout;
+let stageKey;
+let stage;
+let stageRoom;
+let currentPeople = [];
+let fallbackBoxes = [];
+const scene = hotspots.parentElement;
+
+function place(button, box) {
+  ["left", "top", "width", "height"].forEach((key, i) => button.style[key] = box[i] + "%");
+}
+
+function restoreFlat() {
+  scene.classList.remove("eye-level-room");
+  stage?.destroy();
+  stage = undefined;
+  stageRoom = undefined;
+  for (const [i, button] of [...hotspots.querySelectorAll(".hotspot")].entries()) {
+    place(button, fallbackBoxes[i]);
+    button.classList.remove("stage-edge", "stage-exit");
+    button.style.removeProperty("z-index");
+    button.style.removeProperty("--edge-width");
+    button.style.removeProperty("--clip-poly");
+    button.style.removeProperty("--marker-x");
+    button.style.removeProperty("--marker-y");
+    const symbol = button.querySelector(".symbol");
+    if (symbol) {
+      for (const prop of ["position", "left", "top", "transform"]) symbol.style.removeProperty(prop);
+    }
+  }
+}
+
+async function enterStage(key, id) {
+  try {
+    const {readLayout, renderStage} = await import("./stage.js");
+    const model = await readLayout(id);
+    if (!model || stageKey !== key) return;
+    if (model.fallback && !layout[id]?.image) {
+      image.src = `/static/rooms/${encodeURIComponent(id)}/${model.fallback}`;
+    }
+    const rendered = await renderStage(id, model, currentPeople);
+    if (stageKey !== key) {
+      rendered.destroy();
+      return;
+    }
+    stage = rendered;
+    stageRoom = id;
+    stage.attach(hotspots, [...hotspots.querySelectorAll(".hotspot")], () => {
+      if (stage === rendered) restoreFlat();
+    });
+    scene.classList.add("eye-level-room");
+  } catch {
+    if (stageKey === key) restoreFlat();
+  }
+}
 
 // Each tuple is [left, top, width, height], as percentages of the scene.
 function autoPosition(index, count) {
@@ -41,7 +95,7 @@ function buttonFor(action, item, box) {
   label.className = "hotspot-label";
   label.textContent = item.name;
   button.append(icon, label);
-  ["left", "top", "width", "height"].forEach((key, i) => button.style[key] = box[i] + "%");
+  place(button, box);
   return button;
 }
 
@@ -55,9 +109,19 @@ export function showRoom(view) {
   // If content grows before the art does, lay out the whole room to avoid overlaps.
   const mapped = items.every(([, item]) => custom?.[item.id]);
   const signature = JSON.stringify(items);
-  if (changed || signature !== previousItems) {
+  const roster = JSON.stringify(view.npcs_present);
+  const itemsChanged = changed || signature !== previousItems;
+  const rosterChanged = byId("people").dataset.roster !== roster;
+  currentPeople = view.npcs_present;
+
+  if (changed) {
+    stageKey = undefined;
+    if (stage) restoreFlat();
+  }
+  if (itemsChanged) {
+    fallbackBoxes = items.map(([, item], i) => mapped ? custom[item.id] : autoPosition(i, items.length));
     const buttons = items.map(([action, item], i) =>
-      buttonFor(action, item, mapped ? custom[item.id] : autoPosition(i, items.length)));
+      buttonFor(action, item, fallbackBoxes[i]));
     hotspots.replaceChildren(...buttons);
     // Auto-placed hotspots don't line up with the art, so they keep visible labels.
     hotspots.classList.toggle("auto", !mapped);
@@ -72,8 +136,8 @@ export function showRoom(view) {
   byId("turn").textContent = view.turn;
   byId("present").hidden = !view.npcs_present.length;
   const people = byId("people");
-  if (people.dataset.roster !== JSON.stringify(view.npcs_present)) {
-    people.dataset.roster = JSON.stringify(view.npcs_present);
+  if (rosterChanged) {
+    people.dataset.roster = roster;
     people.replaceChildren(...view.npcs_present.map(person => {
       const button = document.createElement("button");
       button.type = "button";
@@ -103,10 +167,23 @@ export function showRoom(view) {
   }
   locationId = room.id;
   document.body.dataset.room = room.id; // audio.js plays this room's ambience
+  if (changed) {
+    stageKey = Symbol();
+    void enterStage(stageKey, room.id);
+  } else if (stage && stageRoom === room.id && (itemsChanged || rosterChanged)) {
+    stage.update({
+      buttons: itemsChanged ? [...hotspots.querySelectorAll(".hotspot")] : undefined,
+      people: rosterChanged ? view.npcs_present : undefined,
+    });
+  }
 }
 
 export function clearRoom() {
+  stageKey = undefined;
+  if (stage) restoreFlat();
   locationId = undefined;
+  previousItems = undefined;
+  currentPeople = [];
   delete document.body.dataset.room;
   hotspots.replaceChildren();
   byId("deck").textContent = "Saved investigation";

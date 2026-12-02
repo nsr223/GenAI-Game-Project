@@ -68,21 +68,21 @@ button { font: inherit; cursor: pointer; }
 .hotspot:focus-visible { outline-color: #ffe77e; outline-offset: 2px; z-index: 1; }
 .hotspot[aria-disabled="true"] { opacity: .55; cursor: wait; }
 body[data-mode="readonly"] .hotspot { cursor: default; }
-#room-image:not([hidden]) ~ #hotspots .hotspot {
+:where(.scene:not(.eye-level-room)) > #room-image:not([hidden]) ~ #hotspots .hotspot {
   background: transparent; border-color: transparent; box-shadow: none;
 }
-#room-image:not([hidden]) ~ #hotspots .hotspot-label { display: none; }
-#room-image:not([hidden]) ~ #hotspots .hotspot > .symbol {
+:where(.scene:not(.eye-level-room)) > #room-image:not([hidden]) ~ #hotspots .hotspot-label { display: none; }
+:where(.scene:not(.eye-level-room)) > #room-image:not([hidden]) ~ #hotspots .hotspot > .symbol {
   display: grid; place-items: center; width: 20px; height: 20px; margin: 0;
   background: #183337; border: 1px solid #e6ede4; border-radius: 50%; font-size: 12px;
 }
-#room-image:not([hidden]) ~ #hotspots .hotspot > .symbol::before,
-#room-image:not([hidden]) ~ #hotspots .hotspot > .symbol::after {
+:where(.scene:not(.eye-level-room)) > #room-image:not([hidden]) ~ #hotspots .hotspot > .symbol::before,
+:where(.scene:not(.eye-level-room)) > #room-image:not([hidden]) ~ #hotspots .hotspot > .symbol::after {
   position: static; inset: auto; width: auto; height: auto; margin: 0; border: 0; background: none; transform: none;
 }
-#room-image:not([hidden]) ~ #hotspots .symbol.inspect::after { content: "+"; }
-#room-image:not([hidden]) ~ #hotspots .symbol.locked::before { content: "×"; }
-#room-image:not([hidden]) ~ #hotspots.auto .hotspot-label {
+:where(.scene:not(.eye-level-room)) > #room-image:not([hidden]) ~ #hotspots .symbol.inspect::after { content: "+"; }
+:where(.scene:not(.eye-level-room)) > #room-image:not([hidden]) ~ #hotspots .symbol.locked::before { content: "×"; }
+:where(.scene:not(.eye-level-room)) > #room-image:not([hidden]) ~ #hotspots.auto .hotspot-label {
   display: block; padding: 2px 8px; color: #edfaf0; background: #183337e0;
   border: 1px solid #aecfb9; border-radius: 3px; font-size: clamp(11px, 1.3cqw, 15px);
 }
@@ -92,6 +92,64 @@ body[data-mode="readonly"] .hotspot { cursor: default; }
   white-space: nowrap; color: #fff; background: #183337;
   border: 1px solid #aecfb9; border-radius: 3px; padding: 3px 8px; font-size: 13px;
 }
+.eye-level-room:has(.stage-edge) { --stage-controls-height: 36px; margin-bottom: var(--stage-controls-height); }
+.eye-level-room:has(.stage-edge)::after {
+  content: ""; position: absolute; top: 100%; left: -1px; right: -1px;
+  height: var(--stage-controls-height); background: #e6ece3; border: 1px solid #183e41;
+}
+.eye-level-room :is(#room-image, .bulkhead) { visibility: hidden; }
+.stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage-pin {
+  position: absolute; z-index: 257; pointer-events: none; transform: translate(-50%, -50%);
+  will-change: transform;
+  width: clamp(18px, 3.2cqw, 34px); aspect-ratio: 1; object-fit: cover;
+  border: 1px solid #fff9db; border-radius: 50%; background: #223b40;
+}
+.eye-level-room #hotspots .hotspot {
+  border: 0; border-radius: 0; background: transparent; padding: 0; box-shadow: none;
+  pointer-events: auto;
+}
+.eye-level-room #hotspots .hotspot:not(.stage-edge) {
+  clip-path: var(--clip-poly, none);
+  will-change: transform;
+}
+.scene.eye-level-room #hotspots .hotspot .hotspot-label { display: none; }
+.scene.eye-level-room #hotspots .hotspot:not(.stage-edge):is(:hover, :focus-visible) .hotspot-label {
+  display: block; position: absolute; left: 50%; top: calc(var(--marker-y, 50%) + 14px);
+  transform: translateX(-50%); width: fit-content; max-width: 66%;
+  padding: 3px 7px; border-radius: 3px; background: #183337; color: #edfaf0;
+  border: 1px solid #aecfb9; font-size: clamp(10px, 1.15cqw, 14px); line-height: 1.2;
+  white-space: normal; text-align: center; pointer-events: none; z-index: 2;
+}
+.scene.eye-level-room #hotspots .hotspot:not(.stage-edge):focus-visible .hotspot-label {
+  left: var(--marker-x, 50%); width: max-content; max-width: 24cqw; white-space: nowrap;
+}
+.eye-level-room #hotspots .hotspot > .symbol {
+  display: grid; place-items: center; margin: 0; width: clamp(10px, 1.65cqw, 19px); height: auto;
+  aspect-ratio: 1; background: #223b40; color: #fff9db; border: 1px solid #e1e4d7;
+  border-radius: 50%; font: 600 clamp(8px, 1.25cqw, 14px)/1 var(--sans);
+}
+.scene.eye-level-room #hotspots .hotspot:focus-visible {
+  background: #ffe58055; clip-path: none; z-index: 256 !important;
+}
+.eye-level-room #hotspots .hotspot:focus-visible .symbol { outline: 3px solid #ffe77e; }
+.eye-level-room .hotspot .symbol::after, .eye-level-room .hotspot .symbol::before {
+  position: static; width: auto; height: auto; border: 0; background: none; transform: none;
+}
+.eye-level-room .hotspot .symbol.inspect::after { content: "+"; }
+.eye-level-room .hotspot .symbol.locked::before { content: "×"; }
+.scene.eye-level-room #hotspots .hotspot:hover { background: #e3ebe726; filter: none; }
+.scene.eye-level-room #hotspots .hotspot:hover .symbol { outline: 2px solid #ffe77e; }
+.scene.eye-level-room #hotspots .stage-edge {
+  top: calc(100% + var(--stage-controls-height) / 2) !important; width: max-content !important;
+  max-width: calc(var(--edge-width) - 6px); height: auto !important; min-height: 26px;
+  padding: 3px 7px; transform: translate(-50%, -50%); gap: 5px; flex-direction: row;
+  z-index: 258 !important; border: 1px solid #aecfb9; border-radius: 4px; background: #183337;
+  font-size: clamp(10px, 1.3cqw, 14px);
+}
+.scene.eye-level-room #hotspots .stage-edge .hotspot-label { display: block; }
+.scene.eye-level-room #hotspots .stage-edge:hover { background: #365558; }
+.scene.eye-level-room #hotspots .stage-exit { border-style: double; border-width: 3px; }
 .legend { display: flex; gap: 22px; align-items: center; padding: 12px 0; color: #435b57; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
 aside { border-top: 3px solid var(--ink); padding-top: 17px; }
