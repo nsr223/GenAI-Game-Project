@@ -2,9 +2,9 @@
 # Source: World §5.2, Evidence §6, §9, §10.2-10.3. DEVELOPER ONLY: contains solution data.
 
 start:
-  location: cabin_player        # TBD: where player control begins is not specified (Story §5)
+  location: sleeping_room_b     # Story §7.3 / World §5.1: control begins in Room B after Sarah's briefing
   evidence: [EV-00]             # Elena's warning is an initial journal lead (Evidence §4.1)
-  tbd: [location]
+  # Sarah's opening briefing and how the warning is recalled are TBD (Story §7.3, §12); not shown yet.
 
 # World §5.2 + Evidence §10.3. Booleans live in `flags`; other world values in `world`.
 initial_state:
@@ -14,6 +14,7 @@ initial_state:
   flags:
     wet_lab_secured: true
     wet_lab_inspection_authorized: false
+    dry_lab_inspection_authorized: false   # set when the player tells Sarah about Elena's warning (Story §7.3)
     bridge_record_review_authorized: false
     engineering_record_review_authorized: false
     selected_media_access_granted: false
@@ -26,7 +27,8 @@ initial_state:
     maya_alibi_contradicted: false
     blunt_force_method_supported: false
     engine_room_escort_granted: false   # no route designed yet (World §4.1); keeps engine_room closed
-  private_cabin_search_authorized: []
+  # Personal storage the player may search (World §5.2). Their own belongings from the start (Story §7.3).
+  personal_storage_search_authorized: [personal_storage_player]
 
 # Flags whose authored content does not exist yet. Their value is configurable here so the
 # chain stays walkable; set to false once a real source is authored.

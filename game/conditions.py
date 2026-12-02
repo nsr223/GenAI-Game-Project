@@ -11,7 +11,8 @@ Conditions are plain YAML values:
     {evidence_collected: EV-09}
     {evidence_reviewed: EV-09}
     {claim_recorded: {speaker: maya_chen, topic: whereabouts_critical_window}}
-    {cabin_authorized: cabin_elena}
+    {search_authorized: personal_storage_elena}
+                                  -> the player may search this personal storage (consent or Sarah's grant)
     {world_equals: {weather: severe}}
     {npc_present: olivia_hart}    -> NPC is in the player's current location
     {noticed: engineering_maintenance_terminal}
@@ -40,7 +41,7 @@ class ConditionContext(Protocol):
     def has_collected(self, evidence_id: str) -> bool: ...
     def has_reviewed(self, evidence_id: str) -> bool: ...
     def has_claim(self, speaker: str, topic: str) -> bool: ...
-    def cabin_authorized(self, cabin_id: str) -> bool: ...
+    def search_authorized(self, storage_id: str) -> bool: ...
     def world_value(self, key: str) -> Any: ...
     def npc_present(self, npc_id: str) -> bool: ...
     def has_noticed(self, thing_id: str) -> bool: ...
@@ -52,7 +53,7 @@ LEAF_KEYS = {
     "evidence_collected",
     "evidence_reviewed",
     "claim_recorded",
-    "cabin_authorized",
+    "search_authorized",
     "world_equals",
     "npc_present",
     "noticed",
@@ -91,8 +92,8 @@ def evaluate(cond: Any, ctx: ConditionContext) -> bool:
     if key == "claim_recorded":
         _require_keys(value, {"speaker", "topic"}, key)
         return ctx.has_claim(value["speaker"], value["topic"])
-    if key == "cabin_authorized":
-        return ctx.cabin_authorized(value)
+    if key == "search_authorized":
+        return ctx.search_authorized(value)
     if key == "world_equals":
         if not isinstance(value, dict) or not value:
             raise ConditionError(f"world_equals needs a mapping: {value!r}")
@@ -112,7 +113,7 @@ def evaluate(cond: Any, ctx: ConditionContext) -> bool:
 def iter_references(cond: Any) -> Iterator[tuple[str, Any]]:
     """Yield ``(kind, value)`` for everything a condition refers to (used by content validation).
 
-    Kinds: flag, evidence, claim, cabin, world, npc, noticed, mention, interaction.
+    Kinds: flag, evidence, claim, storage, world, npc, noticed, mention, interaction.
     """
     if is_trivially_true(cond):
         return
@@ -136,8 +137,8 @@ def iter_references(cond: Any) -> Iterator[tuple[str, Any]]:
     elif key == "claim_recorded":
         _require_keys(value, {"speaker", "topic"}, key)
         yield ("claim", (value["speaker"], value["topic"]))
-    elif key == "cabin_authorized":
-        yield ("cabin", value)
+    elif key == "search_authorized":
+        yield ("storage", value)
     elif key == "world_equals":
         for k in value:
             yield ("world", k)

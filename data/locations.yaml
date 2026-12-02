@@ -5,12 +5,14 @@
 # Fields
 #   display_name  player-facing name
 #   deck          1 | 2 | 3 (stairs list both decks they join)
-#   kind          room | corridor | stairs | cabin
-#   mvp           true for the 8 MVP rooms (World §9) and the cabins/traversal nodes they need
+#   kind          room | corridor | stairs | sleeping_room
+#   mvp           true for the 8 MVP rooms (World §9) and the sleeping rooms/traversal nodes they need
 #   connects_to   direct, bidirectional connections
 #   access        condition (see docs/engine-api.md); omitted = always open
 #   locked_text   player-facing reason shown when access fails
-#   objects       {object_id: {name, description}}; descriptions are spoiler-free ambient text
+#   objects       {object_id: {name, description, private}}; descriptions are spoiler-free ambient text.
+#                 private: true marks personal storage (World §3.6). Searching it needs the owner's
+#                 consent or Sarah's grant ({search_authorized: <object_id>}); room access never does.
 #   tbd           list of fields that are provisional (see tbd_note)
 #
 # Object descriptions must never reveal author-facing facts (World §3.2: don't call the
@@ -177,7 +179,7 @@ locations:
     deck: [2]
     kind: corridor
     mvp: true
-    connects_to: [main_corridor, cabin_player, cabin_elena, cabin_sarah, cabin_daniel, cabin_maya, cabin_thomas, cabin_olivia, cabin_lucas]
+    connects_to: [main_corridor, sleeping_room_a, sleeping_room_b]
     objects: {}
 
   editing_room:
@@ -200,95 +202,92 @@ locations:
         name: Shot list
         description: Pinned filming plans.
 
-  # Cabins (World §3.6). The player's own cabin is open; others need consent or authorization.
-  # Which cabins are individually explorable is an open decision (World §11).
-  cabin_player:
-    display_name: Your cabin
+  # Shared sleeping rooms (World §3.6, Story §7.1): two four-person rooms, two bunk beds each.
+  # There are no private cabins. Each occupant has private personal storage; entering a room never
+  # authorizes searching a roommate's belongings (World §5.1). The player starts in Room B (Story §7.3).
+  sleeping_room_b:
+    display_name: Room B
     deck: [2]
-    kind: cabin
+    kind: sleeping_room
     mvp: true
     connects_to: [crew_quarters]
     objects:
       player_desk:
-        name: Desk
-        description: Your desk and case notes.
-  cabin_elena:
-    display_name: Elena's cabin
+        name: Shared desk
+        description: The shared desk in Room B, where you keep your audit notes.
+      berth_sarah:
+        name: Sarah's berth
+        description: The upper berth of the first bunk bed. It belongs to the captain.
+      berth_thomas:
+        name: Thomas's berth
+        description: The lower berth of the first bunk bed.
+      berth_daniel:
+        name: Daniel's berth
+        description: The upper berth of the second bunk bed.
+      berth_player:
+        name: Your berth
+        description: Your lower berth, beneath Daniel's.
+      personal_storage_player:
+        name: Your belongings
+        description: Your own things, including the papers you brought for the audit.
+        private: true
+      personal_storage_sarah:
+        name: Sarah's belongings
+        description: The captain's personal storage. It is private.
+        private: true
+      personal_storage_thomas:
+        name: Thomas's belongings
+        description: Thomas's personal storage. It is private.
+        private: true
+      personal_storage_daniel:
+        name: Daniel's belongings
+        description: Daniel's personal storage. It is private.
+        private: true
+
+  sleeping_room_a:
+    display_name: Room A
     deck: [2]
-    kind: cabin
+    kind: sleeping_room
     mvp: true
     connects_to: [crew_quarters]
-    access: {cabin_authorized: cabin_elena}
-    locked_text: Elena's cabin is locked. You need permission to go in.
+    # World §5.1: other sleeping rooms are restricted and need "specific room/possession consent or
+    # appropriate authorization". PROPOSED: any search grant for belongings in this room lets you in.
+    access:
+      any_of:
+        - search_authorized: personal_storage_elena
+        - search_authorized: personal_storage_maya
+    locked_text: Room A isn't your sleeping room. You'd need a reason and the captain's permission to go in.
+    tbd: [access]
+    tbd_note: Room-entry rule derived from the storage grants is PROPOSED (World §5.1, §11).
     objects:
-      cabin_desk_elena: {name: Desk, description: Elena's small desk.}
-      cabin_storage_elena: {name: Storage, description: Elena's personal belongings.}
-  cabin_sarah:
-    display_name: Captain's cabin
-    deck: [2]
-    kind: cabin
-    mvp: false
-    connects_to: [crew_quarters]
-    access: {cabin_authorized: cabin_sarah}
-    locked_text: This cabin is private.
-    objects:
-      cabin_desk_sarah: {name: Desk, description: A small desk.}
-      cabin_storage_sarah: {name: Storage, description: Personal belongings.}
-  cabin_daniel:
-    display_name: Daniel's cabin
-    deck: [2]
-    kind: cabin
-    mvp: false
-    connects_to: [crew_quarters]
-    access: {cabin_authorized: cabin_daniel}
-    locked_text: This cabin is private.
-    objects:
-      cabin_desk_daniel: {name: Desk, description: A small desk.}
-      cabin_storage_daniel: {name: Storage, description: Personal belongings.}
-  cabin_maya:
-    display_name: Maya's cabin
-    deck: [2]
-    kind: cabin
-    mvp: false
-    connects_to: [crew_quarters]
-    access: {cabin_authorized: cabin_maya}
-    locked_text: This cabin is private.
-    objects:
-      cabin_desk_maya: {name: Desk, description: A small desk.}
-      cabin_storage_maya: {name: Storage, description: Personal belongings.}
-  cabin_thomas:
-    display_name: Thomas's cabin
-    deck: [2]
-    kind: cabin
-    mvp: false
-    connects_to: [crew_quarters]
-    access: {cabin_authorized: cabin_thomas}
-    locked_text: This cabin is private.
-    objects:
-      cabin_desk_thomas: {name: Desk, description: A small desk.}
-      cabin_storage_thomas: {name: Storage, description: Personal belongings.}
-  cabin_olivia:
-    display_name: Olivia's cabin
-    deck: [2]
-    kind: cabin
-    mvp: false
-    connects_to: [crew_quarters]
-    access: {cabin_authorized: cabin_olivia}
-    locked_text: This cabin is private.
-    objects:
-      cabin_desk_olivia: {name: Desk, description: A small desk.}
-      cabin_storage_olivia: {name: Storage, description: Personal belongings.}
-  cabin_lucas:
-    display_name: Lucas's cabin
-    deck: [2]
-    kind: cabin
-    mvp: false
-    connects_to: [crew_quarters]
-    access: {cabin_authorized: cabin_lucas}
-    locked_text: This cabin is private.
-    objects:
-      cabin_desk_lucas: {name: Desk, description: A small desk.}
-      cabin_storage_lucas: {name: Storage, description: Personal belongings.}
+      berth_olivia:
+        name: Olivia's berth
+        description: The upper berth of the first bunk bed.
+      berth_maya:
+        name: Maya's berth
+        description: The lower berth of the first bunk bed, beneath Olivia's.
+      berth_lucas:
+        name: Lucas's berth
+        description: The upper berth of the second bunk bed.
+      berth_elena:
+        name: Elena's berth
+        description: The lower berth of the second bunk bed, beneath Lucas's.
+      personal_storage_olivia:
+        name: Olivia's belongings
+        description: Olivia's personal storage. It is private.
+        private: true
+      personal_storage_maya:
+        name: Maya's belongings
+        description: Maya's personal storage. It is private.
+        private: true
+      personal_storage_lucas:
+        name: Lucas's belongings
+        description: Lucas's personal storage. It is private.
+        private: true
+      personal_storage_elena:
+        name: Elena's belongings
+        description: Elena's personal storage.
+        private: true
 
   lower_stairs:
     display_name: Lower stairs

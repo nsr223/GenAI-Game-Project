@@ -29,10 +29,13 @@ WORLD_2_3_EDGES = {
     ("lower_corridor", "engine_room"),
     ("lower_corridor", "equipment_storage"),
     ("equipment_storage", "aft_work_deck"),
+    ("crew_quarters", "sleeping_room_a"),
+    ("crew_quarters", "sleeping_room_b"),
 }
-CABINS = {
-    "cabin_player", "cabin_elena", "cabin_sarah", "cabin_daniel",
-    "cabin_maya", "cabin_thomas", "cabin_olivia", "cabin_lucas",
+# World §3.6: who sleeps (and keeps personal storage) where.
+ROOM_OCCUPANTS = {
+    "sleeping_room_a": {"olivia", "maya", "lucas", "elena"},
+    "sleeping_room_b": {"sarah", "thomas", "daniel", "player"},
 }
 SUSPECTS = {"maya_chen", "daniel_reyes", "thomas_blake", "sarah_morgan", "olivia_hart", "lucas_weber"}
 ESSENTIAL_EVIDENCE = {"EV-00", "EV-09", "EV-10", "EV-11", "EV-13", "EV-14", "EV-16", "EV-17", "EV-18", "EV-19"}
@@ -54,8 +57,18 @@ def test_room_graph_matches_world_bible(content):
         for other in loc.connects_to:
             edges.add(tuple(sorted((loc.id, other))))
     expected = {tuple(sorted(e)) for e in WORLD_2_3_EDGES}
-    expected |= {tuple(sorted(("crew_quarters", c))) for c in CABINS}
     assert edges == expected
+
+
+def test_sleeping_rooms_hold_each_occupants_berth_and_private_storage(content):
+    for room, people in ROOM_OCCUPANTS.items():
+        objects = set(content.locations[room].object_ids)
+        for person in people:
+            assert f"berth_{person}" in objects, (room, person)
+            assert f"personal_storage_{person}" in objects, (room, person)
+            assert content.objects[f"personal_storage_{person}"].private
+    private = {o.id for o in content.objects.values() if o.private}
+    assert private == {f"personal_storage_{p}" for people in ROOM_OCCUPANTS.values() for p in people}
 
 
 def test_all_ids_resolve(content):
@@ -142,6 +155,17 @@ def test_validation_rejects_locked_hint_on_non_inspect_evidence(tmp_path, repo_r
         load_content(data, root=tmp_path)
 
 
+def test_validation_rejects_search_grant_on_non_private_object(tmp_path, repo_root):
+    data = tmp_path / "data"
+    shutil.copytree(repo_root / "data", data)
+    raw = yaml.safe_load((data / "interactions.yaml").read_text(encoding="utf-8"))
+    topic = next(i for i in raw["interactions"] if i["id"] == "tell_sarah_about_warning")
+    topic["effects"]["authorize_search"] = "berth_elena"  # a berth is not personal storage
+    (data / "interactions.yaml").write_text(yaml.safe_dump(raw), encoding="utf-8")
+    with pytest.raises(ContentError, match="authorize_search 'berth_elena' is not a private"):
+        load_content(data, root=tmp_path)
+
+
 @pytest.mark.parametrize("offered_when, error", [
     ({"mentioned": {"npc": "sarah_morgan", "about": "typo_group"}}, "unknown keyword group 'typo_group'"),
     ({"noticed": "no_such_thing"}, "noticed 'no_such_thing' is neither an object nor a location"),
@@ -161,8 +185,8 @@ def test_validation_catches_bad_offered_when(tmp_path, repo_root, offered_when, 
 def test_keyword_matching_is_whole_word_and_case_insensitive(content):
     from game.content import mentioned_groups
     assert "footage" in mentioned_groups(content, "Any FOOTAGE from last night?")
-    assert "project_records" in mentioned_groups(content, "What about the M-17 results?")
-    assert "elena_cabin" in mentioned_groups(content, "Can we check Elena's notes?")
+    assert "wet_lab" in mentioned_groups(content, "Can I see the WET LAB?")
+    assert "engineering_records" in mentioned_groups(content, "What does the maintenance log say?")
     assert mentioned_groups(content, "Hello, how are you?") == []
     assert "engineering_records" not in mentioned_groups(content, "Is the recorder working?")
     assert "footage" not in mentioned_groups(content, "filmmaker")  # 'film' is not a whole word here

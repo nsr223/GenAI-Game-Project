@@ -46,7 +46,8 @@ def test_claim_and_event_have_only_player_fields(content):
     result = act({"target": "maya_chen", "topic": "ask_maya_whereabouts", "save": pack_game(g, KEY)},
                  KEY, content, endpoint="topic")
     assert result["journal"]["statements"] == [{
-        "speaker": "Dr. Maya Chen", "turn": 1, "text": "Maya's account of where she was during the evening."
+        "speaker": "Dr. Maya Chen", "turn": 1,
+        "text": "I was already in bed when Olivia came in. I did not leave the room again that night."
     }]
     assert {"type": "claim_recorded"} in result["events"]
     result.pop("save")
