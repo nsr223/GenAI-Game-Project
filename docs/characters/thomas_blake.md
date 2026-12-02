@@ -88,12 +88,18 @@ Thomas knows the intended carbon-removal benefit, projected performance, funding
 
 ## 5. Murder-night timeline and alibi
 
-| Time | Thomas's activity |
+**Assigned sleeping place:** Room B, lower berth beneath Sarah. Room A houses Elena, Maya, Olivia and Lucas; Room B houses Thomas, Daniel, Sarah and the player. Each room has two bunk beds. Room access does not authorize searching a roommate’s possessions.
+
+| Time | Actual activity / character perspective |
 |---|---|
-| 20:00 | Group dinner; hears Elena block approval of the results. |
-| 21:10 | Confronts Elena in the mess hall after dinner over misleading claims and financing; Lucas and Sarah see them conversing without hearing details. |
-| 22:35–23:00 | Exact whereabouts and corroboration **TBD**; he was **not** present for Maya's fatal confrontation. |
-| Shortly after 06:50 next morning | Arrives first, a few seconds after Lucas's call, and waits near the doorway until Sarah opens it. Preceding location/route remains TBD. |
+| 20:00–20:40 | Group dinner; hears Elena block approval. Other dinner dialogue remains TBD. |
+| 20:40–21:10 | Remains in the mess hall. |
+| 21:10–21:25 | Confronts Elena over misleading claims and financing. Lucas and Sarah see the conversation without hearing its details. |
+| About 21:25–21:45 | Returns to Room B, then goes back to the mess hall for a drink. Olivia joins him. |
+| Before 21:50 | Elena tells him and Olivia she is going to speak to Daniel in his workshop about an old report. This is her announced intention, not a meeting he witnesses. |
+| About 22:10–22:20 | Leaves the mess for Room B, briefly works on his laptop, and goes to bed around 22:15–22:20. |
+| About 22:20 onward | Asleep in his lower bunk when Daniel arrives and hears him snoring; remains in Room B overnight and hears no apparatus failure. Daniel’s observation is not automatically known to Thomas. |
+| Shortly after 06:50 next morning | Arrives first, a few seconds after Lucas's call, and waits near the doorway until Sarah opens it. Wakes in Room B at Lucas’s call and takes a direct route to the wet lab; waking/reaction time explains the delay. |
 
 **Design constraint:** He can initially minimize how heated the argument was. Do not invent a camera-proof alibi or movement trace without updating the Story and Evidence Bibles.
 
@@ -115,7 +121,9 @@ Thomas should be a **credible liar**, not a master criminal. He is protecting fr
 
 ## 7. Gameplay and evidence hooks
 
-- **Primary locations:** Mess hall and an assigned work area or cabin (exact room allocation **TBD**).
+**Access boundary:** Conversation at the fixed NPC location does not authorize searches. The owner may consent to inspection of their belongings; only Sarah may override refusal on serious evidence. All permission changes are engine-owned.
+
+- **Fixed gameplay location:** `mess_hall` throughout player-controlled investigation after the opening cut.
 - **Evidence thread:** M-17 discrepancy, misleading presentation, document revisions, communications approving favorable framing.
 - **Narrative function:** Early suspect with a very clear motive; player must learn the difference between fraud and homicide.
 - **Possible development arc:** Polished denial → aggressive reputation defense → reluctant admission of misleading investors.
@@ -128,7 +136,7 @@ Thomas should be a **credible liar**, not a master criminal. He is protecting fr
 4. He may spin interpretations but cannot deny the literal contents of verified documents presented to him.
 5. Do not manufacture a secret offshore fortune, extra characters, hidden phone, or alternate murder weapon as canon.
 6. He can speculate about other suspects only as speculation, not omniscient certainty.
-7. Do not assign fixed movements during **22:35–23:00** before the alibi design is completed.
+7. Preserve the established Room B movements; do not turn Daniel’s bedtime sighting into continuous corroboration during **22:35–23:00**.
 
 ### Evening conversation: memory and disclosure
 
@@ -137,7 +145,7 @@ At 21:10 in the mess hall after dinner, Elena challenges omitted later results a
 > Thomas: “You’re asking us to throw away the financing over how a preliminary result is presented.”
 > Elena: “I’m asking you to stop presenting a preliminary result as something we’ve already achieved.”
 
-Lucas and Sarah saw the conversation but did not hear its details. Thomas also knows Elena spoke to Daniel in the workshop at about 22:00 and can suggest asking Daniel; how he learned this is TBD. He cannot supply that conversation’s content or infer Maya’s negotiations from his own meeting.
+Lucas and Sarah saw the conversation but did not hear its details. Before 21:50 Elena told Thomas and Olivia in the mess hall that she was going to speak to Daniel in his workshop about an old report. Thomas can suggest asking Daniel, but can attest only to her announced intention, not the meeting itself. He cannot supply that conversation’s content or infer Maya’s negotiations from his own meeting.
 
 ### Noah incident lead
 
@@ -147,9 +155,8 @@ When explicitly asked about Noah Bennett or his past incident, recall the hand i
 
 - Any clue-relevant commitments or terms beyond the fixed roughly €8 million prospective round; exact amounts are unnecessary.
 - Exact author/approval chain for misleading materials.
-- Thomas's actions and corroboration during the fatal window.
+- Independent corroboration of his established Room B movements during the fatal window.
 - Whether he privately tries to influence the player after Elena's death, and what evidence supports that scene.
-- How he learned of Elena’s 22:00 workshop conversation with Daniel; coordinate movements without inventing overheard content.
 - Exact M-17 numbers, chart selections, edits, messages, and approvals demonstrating the established selective-reporting fraud. Define his response to the plain-language Maya reference without granting knowledge of her private negotiations.
-- His assigned room, preceding location/route, and any later knowledge of specific risks. His observed discovery exchange is fixed (Story §7.2).
-- Alibi/noise consistency: fix the character's location at 23:10 so the brief cover clunk is unheard behind both closed lab doors amid normal ship noise. This is an authoring constraint, not automatic NPC knowledge of the failure. Separately resolve audibility of the earlier argument/strike; check any recording microphones (Story §§5.2, 7.1).
+- Morning origin and direct route are fixed; do not invent extra stops or observations.
+- Verify claims/corroboration against the actual movements in §5. Nobody registers the argument or strike; preserve the unheard 23:10 cover drop. The clip contains only Lucas’s footsteps/movement, with no intelligible speech. Author truth is not automatic NPC or player knowledge.

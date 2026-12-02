@@ -111,7 +111,15 @@ function scheduleEvent() {
       const options = cfg.events.map(e => ({...e, weight: (e.rooms?.[room] ?? e.weight)})).filter(e => e.weight > 0);
       let pick = Math.random() * options.reduce((sum, e) => sum + e.weight, 0);
       const chosen = options.find(e => (pick -= e.weight) < 0);
-      if (chosen) play(chosen.sfx, chosen.volume_by_room?.[room] ?? 1);
+      if (chosen) {
+        const volumeScale = chosen.volume_by_room?.[room] ?? 1;
+        if (chosen.sfx === "thunder") {
+          document.dispatchEvent(new CustomEvent("game:lightning", {detail: {room}}));
+          setTimeout(() => play(chosen.sfx, volumeScale), 250);
+        } else {
+          play(chosen.sfx, volumeScale);
+        }
+      }
     }
     scheduleEvent();
   }, (lo + Math.random() * (hi - lo)) * 1000);

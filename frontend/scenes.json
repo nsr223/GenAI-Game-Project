@@ -1,21 +1,85 @@
 {
   "cabin_player": {
-    "player_desk": [15, 45, 32, 26],
-    "crew_quarters": [65, 22, 20, 53]
+    "image": "/static/rooms/cabin_player/fallback.webp",
+    "player_desk": [36, 49, 29, 34],
+    "crew_quarters": [86, 6, 11, 92]
   },
   "mess_hall": {
-    "image": "/static/art/rooms/mess_hall.webp",
-    "mess_table": [31, 45, 36, 29],
-    "galley_counter": [9, 12, 41, 18],
-    "mess_noticeboard": [62, 12, 26, 15],
-    "mess_coffee_station": [8, 48, 18, 22],
-    "main_corridor": [76, 40, 16, 38]
+    "image": "/static/rooms/mess_hall/fallback.webp",
+    "mess_table": [24, 48, 51, 42],
+    "galley_counter": [0, 30, 24, 48],
+    "mess_noticeboard": [39, 10, 22, 22],
+    "mess_coffee_station": [81, 23, 19, 55],
+    "main_corridor": [82, 82, 15, 14]
   },
-  "bridge": { "image": "/static/art/rooms/bridge.webp" },
-  "wet_lab": { "image": "/static/art/rooms/wet_lab.webp" },
-  "dry_lab": { "image": "/static/art/rooms/dry_lab.webp" },
-  "medical_bay": { "image": "/static/art/rooms/medical_bay.webp" },
-  "crew_quarters": { "image": "/static/art/rooms/crew_quarters.webp" },
-  "editing_room": { "image": "/static/art/rooms/editing_room.webp" },
-  "engineering_workshop": { "image": "/static/art/rooms/engineering_workshop.webp" }
+  "bridge": {
+    "image": "/static/rooms/bridge/fallback.webp",
+    "bridge_navigation_console": [0, 55, 39, 45],
+    "bridge_weather_display": [50, 53, 14, 12],
+    "bridge_log_station": [74, 63, 10, 8],
+    "bridge_comms_console": [88, 62, 12, 27],
+    "bridge_noticeboard": [89, 26, 11, 30],
+    "upper_stairs": [42, 87, 16, 11]
+  },
+  "wet_lab": {
+    "image": "/static/rooms/wet_lab/fallback.webp",
+    "wet_lab_sampling_apparatus": [38, 29, 24, 48],
+    "wet_lab_calibration_station": [74, 47, 6, 6],
+    "wet_lab_sample_bench": [6, 57, 32, 37],
+    "wet_lab_treatment_unit": [78, 35, 17, 42],
+    "wet_lab_workstation": [27, 30, 9, 12],
+    "wet_lab_storage_cabinet": [10, 18, 17, 57],
+    "wet_lab_door_main": [0, 15, 6, 70],
+    "wet_lab_viewing_panel": [0, 29, 6, 14],
+    "lab_internal_door": [94, 14, 6, 74],
+    "main_corridor": [1, 86, 10, 12],
+    "dry_lab": [89, 86, 10, 12]
+  },
+  "dry_lab": {
+    "image": "/static/rooms/dry_lab/fallback.webp",
+    "dry_lab_analysis_terminal": [6, 36, 32, 44],
+    "dry_lab_experiment_index": [40, 46, 9, 7],
+    "dry_lab_shared_workstation": [70, 38, 30, 56],
+    "dry_lab_document_shelf": [52, 20, 25, 16],
+    "dry_lab_viewing_panel": [94, 28, 6, 17],
+    "lab_internal_door": [0, 15, 6, 75],
+    "wet_lab": [1, 90, 10, 9],
+    "main_corridor": [89, 86, 10, 12]
+  },
+  "medical_bay": {
+    "image": "/static/rooms/medical_bay/fallback.webp",
+    "medical_report_desk": [1, 45, 24, 51],
+    "medical_supply_cabinet": [14, 10, 25, 62],
+    "medical_records_terminal": [39, 22, 19, 51],
+    "medical_exam_station": [55, 25, 44, 74],
+    "main_corridor": [42, 83, 16, 13]
+  },
+  "crew_quarters": {
+    "image": "/static/rooms/crew_quarters/fallback.webp",
+    "cabin_player": [1, 11, 10, 85],
+    "cabin_elena": [13, 17, 8, 70],
+    "cabin_sarah": [24, 22, 7, 58],
+    "cabin_daniel": [32, 26, 5, 47],
+    "cabin_maya": [89, 12, 9, 85],
+    "cabin_thomas": [79, 16, 8, 71],
+    "cabin_olivia": [70, 21, 7, 58],
+    "cabin_lucas": [62, 26, 6, 47],
+    "main_corridor": [42, 84, 16, 13]
+  },
+  "editing_room": {
+    "image": "/static/rooms/editing_room/fallback.webp",
+    "editing_workstation": [0, 39, 33, 59],
+    "editing_shot_list": [19, 17, 23, 24],
+    "camera_storage": [53, 37, 14, 18],
+    "media_drive_case": [83, 41, 17, 15],
+    "main_corridor": [42, 85, 16, 13]
+  },
+  "engineering_workshop": {
+    "image": "/static/rooms/engineering_workshop/fallback.webp",
+    "engineering_parts_cabinet": [0, 26, 22, 74],
+    "engineering_safety_board": [31, 24, 21, 22],
+    "engineering_maintenance_terminal": [33, 49, 16, 16],
+    "engineering_workbench": [63, 62, 37, 38],
+    "lower_corridor": [47, 87, 16, 11]
+  }
 }
