@@ -20,6 +20,8 @@ Conditions are plain YAML values:
                                   -> the player's own message to that NPC used a word of that keyword group
     {completed: ask_olivia_initial_observations}
                                   -> that interaction has succeeded
+    {presented: {npc: maya_chen, evidence: EV-18}}
+                                  -> the player has shown that evidence to that NPC (any earlier turn)
 
 The engine evaluates these; an LLM never does.
 """
@@ -46,6 +48,7 @@ class ConditionContext(Protocol):
     def has_noticed(self, thing_id: str) -> bool: ...
     def has_mentioned(self, npc_id: str, group: str) -> bool: ...
     def has_completed(self, interaction_id: str) -> bool: ...
+    def has_presented(self, npc_id: str, evidence_id: str) -> bool: ...
 
 
 LEAF_KEYS = {
@@ -58,6 +61,7 @@ LEAF_KEYS = {
     "noticed",
     "mentioned",
     "completed",
+    "presented",
 }
 GROUP_KEYS = {"all_of", "any_of", "not"}
 
@@ -106,13 +110,16 @@ def evaluate(cond: Any, ctx: ConditionContext) -> bool:
         return ctx.has_mentioned(value["npc"], value["about"])
     if key == "completed":
         return ctx.has_completed(value)
+    if key == "presented":
+        _require_keys(value, {"npc", "evidence"}, key)
+        return ctx.has_presented(value["npc"], value["evidence"])
     raise ConditionError(f"Unknown condition key {key!r}")
 
 
 def iter_references(cond: Any) -> Iterator[tuple[str, Any]]:
     """Yield ``(kind, value)`` for everything a condition refers to (used by content validation).
 
-    Kinds: flag, evidence, claim, cabin, world, npc, noticed, mention, interaction.
+    Kinds: flag, evidence, claim, cabin, world, npc, noticed, mention, interaction, presented.
     """
     if is_trivially_true(cond):
         return
@@ -150,6 +157,10 @@ def iter_references(cond: Any) -> Iterator[tuple[str, Any]]:
         yield ("mention", (value["npc"], value["about"]))
     elif key == "completed":
         yield ("interaction", value)
+    elif key == "presented":
+        _require_keys(value, {"npc", "evidence"}, key)
+        yield ("npc", value["npc"])
+        yield ("evidence", value["evidence"])
     else:
         raise ConditionError(f"Unknown condition key {key!r}")
 

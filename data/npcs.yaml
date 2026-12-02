@@ -13,35 +13,35 @@ npcs:
     name: Dr. Maya Chen
     role: Research scientist
     default_location: dry_lab
-    persona_prompt: prompts/npc/maya_chen/v1.md
+    persona_prompt: prompts/npc/maya_chen/v3.md
     knowledge_file: data/npc_knowledge/maya_chen.yaml
   daniel_reyes:
     name: Daniel Reyes
     role: Chief engineer
     default_location: engineering_workshop
-    persona_prompt: prompts/npc/daniel_reyes/v1.md
+    persona_prompt: prompts/npc/daniel_reyes/v2.md
     knowledge_file: data/npc_knowledge/daniel_reyes.yaml
   thomas_blake:
     name: Thomas Blake
     role: Investor representative
     default_location: mess_hall
-    persona_prompt: prompts/npc/thomas_blake/v1.md
+    persona_prompt: prompts/npc/thomas_blake/v2.md
     knowledge_file: data/npc_knowledge/thomas_blake.yaml
   sarah_morgan:
     name: Capt. Sarah Morgan
     role: Captain
     default_location: bridge
-    persona_prompt: prompts/npc/sarah_morgan/v1.md
+    persona_prompt: prompts/npc/sarah_morgan/v2.md
     knowledge_file: data/npc_knowledge/sarah_morgan.yaml
   olivia_hart:
     name: Olivia Hart
     role: Medic
     default_location: medical_bay
-    persona_prompt: prompts/npc/olivia_hart/v1.md
+    persona_prompt: prompts/npc/olivia_hart/v3.md
     knowledge_file: data/npc_knowledge/olivia_hart.yaml
   lucas_weber:
     name: Lucas Weber
     role: Documentary filmmaker
     default_location: editing_room
-    persona_prompt: prompts/npc/lucas_weber/v1.md
+    persona_prompt: prompts/npc/lucas_weber/v3.md
     knowledge_file: data/npc_knowledge/lucas_weber.yaml

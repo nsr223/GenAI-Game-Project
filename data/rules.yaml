@@ -91,6 +91,6 @@ accusation:
 
 # Prompt assembly (game/prompts.py). Paths are relative to the repo root.
 prompts:
-  npc_rules: prompts/system/npc_rules/v3.md
+  npc_rules: prompts/system/npc_rules/v4.md
   npc_template: prompts/system/npc_template/v2.md
   history_turns: 12             # last N messages of a conversation sent to the LLM

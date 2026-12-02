@@ -53,12 +53,10 @@ interactions:
     effects:
       record_claim:
         topic: whereabouts_critical_window
-        text: "[TBD] Maya's account of where she was during the evening."
-        tbd: true
+        # Fixed false alibi, docs/characters/maya_chen.md §5 / canon.md.
+        text: "I was already in bed when Olivia came in. I did not leave the room again that night."
     result_text: Maya tells you where she says she was last night. You make a note of it.
     blocked_text: Maya doesn't answer.
-    tbd: [effects]
-    tbd_note: Maya's claimed alibi is TBD (Evidence §4.4 EV-19, docs/characters/maya_chen.md §9).
 
   - id: ask_daniel_whereabouts
     trigger: topic
