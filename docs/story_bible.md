@@ -353,7 +353,15 @@ Daniel can report seeing Elena working in the dry lab during 22:05–22:15. If e
 
 ### 7.3 Opening briefing, access and player handoff
 
-The player arrives last, after the cover exchange and just after Sarah secures the scene. Sarah speaks outside the open wet-lab door, with the scene visible behind her. Olivia continues her examination after her initial assessment. Sarah explains only that Lucas saw Elena on the floor through the window and screamed, the others rushed over, and she opened the door and instructed everyone except Olivia to stay outside. She does **not** mention the cover, Daniel’s actions, suspicions, a cause of death or confirmed murder. Exact speech wording and presentation of Elena’s previous-evening warning remain TBD.
+The player arrives last, after the cover exchange and just after Sarah secures the scene. Sarah speaks outside the open wet-lab door, with the scene visible behind her. Olivia continues her examination after her initial assessment. Sarah explains only that Lucas saw Elena on the floor through the window and screamed, the others rushed over, and she opened the door and instructed everyone except Olivia to stay outside. She does **not** mention the cover, Daniel’s actions, suspicions, a cause of death or confirmed murder. The briefing wording is given below; presentation of Elena’s previous-evening warning is handled separately.
+
+**Opening dialogue:**
+
+> “Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. She’s examining Elena now. Please leave the scene undisturbed.”
+
+**Conditional audit response, only after the player recounts Elena’s warning (not automatically in the initial briefing):**
+
+> “If Elena raised concerns about the M-17 results, follow them up. You may examine the project records in the dry lab and Elena’s personal belongings in Room A. Bring me what you find. That permission doesn’t extend to anyone else’s belongings.”
 
 After the briefing there is a cut. Sarah returns to the bridge, restarts propulsion and resumes control. All six NPCs remain stationary during playable investigation: Sarah on the bridge, Olivia in the medical bay, Thomas in the mess hall, Lucas in the editing room, Daniel in the engineering workshop and Maya in the dry lab. Elena’s body remains in the wet lab with barrier tape marking the protected area. Player control begins in Room B, with access to their own belongings only.
 

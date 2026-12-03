@@ -28,7 +28,7 @@
 ## TBDs blocking a solvable MVP (recommended order, Evidence §12)
 1. Evidence-team implementation of **Lucas's clip** and Maya’s post-contradiction response. Her initial false alibi is fixed (Story §7.1 / EV-19). The shot of Maya inside the wet lab around 22:35 is fixed; few-second corridor-window view of Maya inside, invisible partner and footsteps/movement-only audio are fixed; framing, timestamp validation and authorized review remain open. Remember the internal wet/dry lab door (World §8.3).
 2. **Physical/medical mechanism**: the trace on the reference mass. (What excludes a cover-induced fall is decided: Evidence cards EV-11, EV-12; World §3.2.)
-3. **Reconstruction access**: what `medical_mechanical_detail_sufficient` and `medical_comparison_authorized` mean in-story.
+3. **Reconstruction access (implemented):** Sarah’s combined grant plus reviewed EV-09/10/12 gates Olivia’s explicit comparison; the scene-detail placeholder is removed.
 4. **Placement and permissions**: exact containers/media for Elena’s notes and Maya’s draft, both fixed in their personal belongings; Sarah’s grant routes are fixed. No password guessing.
 5. **Numbers and wording**: readable M-17 values and document text.
 6. **Ending**: accusation flow; what happens after a wrong or unsupported accusation.
@@ -46,3 +46,30 @@ Still open: remaining claimed accounts and corroboration beyond the fixed bedtim
 Once decided, put clue records into `data/evidence.yaml` and rooms into `data/locations.yaml` (formats: Evidence §10.1, World §10.1). The engine reads data, not prose.
 
 **Opening and permissions (Story §7.3):** Everyone except Lucas and Sarah is in bed at the call; different waking/reaction times explain direct-route arrivals. Maya deliberately avoids being first and never mentions why. Sarah’s briefing gives only the basic discovery/door-opening facts while Olivia continues examining Elena; no cover exchange or cause of death is disclosed. After the cut NPCs stay at fixed stations: Sarah/bridge, Olivia/medical bay, Thomas/mess, Lucas/editing room, Daniel/workshop, Maya/dry lab. Elena remains behind barrier tape in the wet lab. NPC conversations are available without search permission; no doorway-dialogue mechanic is needed. The player starts in Room B with access to their own belongings. Elena’s warning leads Sarah to authorize dry-lab investigation and Elena’s belongings. Owners may consent to searches; only Sarah may override refusal on serious evidence. EV-18 authorizes a search of Maya’s belongings for EV-16. Wet-lab permission permits close inspection; a separate reference-mass gate after EV-11 remains TBD. No other personal belongings currently hold evidence. Daniel does not tamper with murder-night records after discovery.
+
+
+## Approved dialogue and permissions update (2026-12-02)
+
+Character files and evidence cards record the following decisions. The two A/A permission choices are implemented as described below; other runtime/prompt migrations remain pending. Main Story/World/Evidence Bible reconciliation is deliberately deferred, except the requested opening speech in Story §7.3. Earlier TBDs in those main bibles must not be mistaken for completed integration.
+
+- Innocent NPCs truthfully report their established movements when asked; they may minimize motives/conversation contents. Witness snapshots do not establish continuous alibis. Daniel has no independent corroboration through the murder window.
+- Lucas can mention Elena’s yellow notebook when asked about suspicions, without knowing its contents/current storage position. Authorized inspection of her storage finds it without this optional lead; Maya never supplies it.
+- After EV-18 confrontation and a meeting question, Maya says: “Fine. I met Elena. We argued about my research, and I left. She was alive when I left.” Persist it as a revised claim; the final sentence is unverified, not disproved by EV-11/14 alone.
+- EV-10 is freely discussed when asked. After it, telling Sarah that Olivia needs scene details grants wet-lab inspection plus comparison permission together; no moving the body or operating the apparatus. Before the grant Olivia directs the player to Sarah. EV-09/10/12 reviewed plus an explicit comparison discussion gate EV-11.
+- EV-10 or witness testimony about Daniel’s cover concern opens a request for relevant engineering records; Daniel may share, or Sarah authorizes if he refuses. No C-2 admission is required.
+- Presenting EV-22 to Lucas or Sarah opens relevant evening-footage sharing or preservation/review respectively. Collection alone does not brief either NPC.
+- Wet-lab permission covers the reference mass; EV-11’s hint gates meaningful inspection. After EV-13, Sarah secures it on request for Olivia’s comparison. The upstream scene geometry, blood drops, rubber mat and shared-workstation goggles details are preserved; other physical corroboration remains pending.
+- The dry-lab audit grant covers relevant revision history and retained project-business correspondence, not private accounts.
+- Wrong/unsupported accusations are rejected with continued investigation. Sarah accepts a substantiated case without certainty and will hand evidence to authorities once ashore. Examples are in Sarah §8. The main-bible requirement about excluding alternative attackers remains unchanged for now; no door-log evidence has been added.
+- Opening speech is authored in Story §7.3 and Sarah §8. The audit authorization line is conditional on the player recounting the warning, not automatic opening knowledge. Player notebook reminder work belongs to the other branch.
+
+
+### Integration comparison with finalize-investigation (94993e0)
+
+Incoming Baran evidence cards, Daniel/Thomas/Sarah knowledge files, presentation flags and Story/World scene details are preserved. The user selected A/A for the two access differences; these runtime interactions and tests are now aligned:
+
+- `request_wet_lab_inspection` explicitly explains Olivia’s need for scene details, requires EV-10, and grants inspection plus medical-comparison permission. The separate medical-permission topic is removed. Permission alone never supplies the comparison findings.
+- Both engineering-record requests require EV-10 or a recorded `discovery_cover_exchange` claim from Sarah, Daniel, Olivia, Maya or Thomas. Explicit witness topics record the established exchange with attribution; Lucas has none. Free chat cannot grant access. Sarah’s route remains available as an alternative without inventing a mandatory refusal scene.
+- EV-12 is now implemented: authorized apparatus/scene inspection collects wet-lab observations, and reviewed EV-09/10/12 plus comparison authorization gates reconstruction. The scene-detail placeholder is removed. The dry-lab goggles detail is not automatically revealed by wet-lab inspection.
+
+Other earlier dialogue, ending and access decisions remain documentation handoffs where not separately implemented. Main-bible proof wording, door-log TBDs and other runtime migrations are outside this change.

@@ -68,3 +68,15 @@ Owner prompt: *"i added the key, do the rest on your own"* (after asking how to 
 | Leak probes: invented alibi, invented "Captain Vance", captain redirecting access to Maya, medic deflecting. | NPC rules v1 → v2 → v3 and template v2 (see `prompts/system/CHANGELOG.md`), each A/B-tested on the same model with `backend/leak_probe.py`; transcripts in `prompts/system/transcripts/`. |
 
 Caveat: personas and knowledge are still stubs, and each probe is a single sample at temperature 0.7. The probes must be rerun once NPC writers add real personas.
+
+
+## Permission selection A/A (2026-12-02)
+
+User selection: “1. A / 2. A” — combine wet-lab inspection and medical-comparison permission, and require EV-10 or attributed cover testimony for engineering-record requests.
+
+Reason: resolve the two differences between the incoming finalize-investigation implementation and the approved story decisions. Implemented deterministic witness topics/claims and access gates, without making LLM text authoritative or adding new decisive evidence. No runtime persona/system prompt was changed. The EV-12 reconstruction-detail migration remains a separate task.
+
+
+## EV-12 runtime migration (2026-12-02)
+
+User requested implementation after reviewing the explanation of the scene-detail placeholder. Added the approved wet-lab observations as EV-12, required review before reconstruction and added inspect/review leads. No new narrative facts or runtime prompts were authored. Separate-room goggles are not disclosed by inspecting the wet lab. Tests cover permission, review, duplicate inspection, old saved flags and the complete accusation route.

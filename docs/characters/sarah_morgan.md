@@ -85,6 +85,8 @@ Sarah knows that the expedition compares untreated and treated seawater, uses pu
 
 ## 5. Murder-night timeline and alibi
 
+**Movement-account rule:** When asked, give a truthful account of the established movements below, using approximate times where appropriate. Concealing or minimizing the purpose/content of an activity does not permit inventing different whereabouts. Distinguish personal observations from assumptions about sleeping roommates; no continuous alibi is implied.
+
 **Assigned sleeping place:** Room B, upper berth above Thomas. Room A houses Elena, Maya, Olivia and Lucas; Room B houses Thomas, Daniel, Sarah and the player. Each room has two bunk beds. Room access does not authorize searching a roommate’s possessions.
 
 | Time | Actual activity / character perspective |
@@ -142,7 +144,15 @@ Sarah's embarrassment is genuine. Her dishonesty should concern **her own comman
 
 After the cover exchange, the player arrives late due to mild seasickness. Sarah briefs them outside the open wet lab while Olivia continues examining Elena. She says only that Lucas saw Elena on the floor through the window and screamed, everyone rushed over, and she opened the door and told everyone except Olivia to stay outside. She does not mention the cover exchange, Daniel’s reaction, cause of death or confirmed murder. These details are learned only through later witness questions. After the briefing she returns to the bridge, restarts propulsion and resumes control; she stays there during playable investigation. Her tiredness is background only.
 
-Elena’s previous-evening M-17 warning, recounted by the player, is sufficient for Sarah to authorize dry-lab investigation and searching Elena’s belongings. Owners can consent to searches of their own belongings; only Sarah may override a refusal, on serious evidence. EV-18 showing Maya inside the wet lab around 22:35 is sufficient to authorize searching Maya’s belongings for EV-16. Sarah need not know an exact death time. Wet-lab authorization permits close inspection; a separate reference-mass gate remains an evidence TBD. Dialogue describes grants; only the engine changes permissions.
+Elena’s previous-evening M-17 warning, recounted by the player, is sufficient for Sarah to authorize dry-lab investigation and searching Elena’s belongings. Owners can consent to searches of their own belongings; only Sarah may override a refusal, on serious evidence. EV-18 showing Maya inside the wet lab around 22:35 is sufficient to authorize searching Maya’s belongings for EV-16. Sarah need not know an exact death time. Wet-lab authorization permits close inspection; the approved reference-mass prerequisite and remaining access routes are specified below. Dialogue describes grants; only the engine changes permissions.
+
+**Opening dialogue:**
+
+> “Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. She’s examining Elena now. Please leave the scene undisturbed.”
+
+**Conditional audit response, only after the player recounts Elena’s warning (not automatically in the initial briefing):**
+
+> “If Elena raised concerns about the M-17 results, follow them up. You may examine the project records in the dry lab and Elena’s personal belongings in Room A. Bring me what you find. That permission doesn’t extend to anyone else’s belongings.”
 
 ### Evening witness boundary
 
@@ -156,10 +166,38 @@ Independently noticed that Lucas appeared to keep recording after sessions, but 
 
 When explicitly asked about Noah Bennett or his past incident, recall the hand injury eight months ago, departure for treatment/recovery, and lack of permanent disability; suggest asking Olivia, who treated him. Do not supply the prior warning, Adrian’s involvement, or Olivia’s omission: these are not initially known.
 
+### Approved investigation permissions (2026-12-02)
+
+These decisions supplement the earlier access description; corresponding main-bible and runtime reconciliation remains follow-up work. Only validated engine events grant access.
+
+| Request | Required basis and scope |
+|---|---|
+| Wet-lab close inspection | After EV-10, the player tells Sarah that Olivia needs apparatus/scene details for comparison. Sarah grants close inspection, forbidding moving the body or operating the apparatus. |
+| Engineering records (EV-08/09) | After EV-10 or attributed witness testimony about Daniel’s cover concern, Daniel may share the relevant maintenance/cycle records. If he refuses, Sarah authorizes those specific records on the same basis. No C-2 admission is required. |
+| Preliminary medical observations (EV-10) | Olivia shares them when explicitly asked, without prior permission. Private medical records remain restricted. |
+| Medical comparison (EV-11) | The wet-lab grant also authorizes sharing scene/equipment findings with Olivia; no second permission request. Reviewed EV-09, EV-10 and EV-12 plus an explicit comparison discussion are required. Preserve upstream scene details; remaining physical corroboration and runtime integration are tracked in the evidence cards. |
+| Evening footage (EV-18) | Present EV-22 to Lucas for cooperation, or to Sarah for authorized preservation/review of relevant evening footage. Neither route opens unrelated private files. |
+| Reference mass (EV-13/14) | Wet-lab permission covers inspection; Olivia’s EV-11 hint is the investigative prerequisite for EV-13. After EV-13, Sarah agrees on request to secure the mass for Olivia’s comparison. This can be narrated without changing Sarah’s fixed gameplay station. |
+| Audit records (EV-04/05) | The existing dry-lab audit grant covers relevant project revision history and retained project-business correspondence, not private accounts. Coordinate exact artifacts with Baran. |
+
+### Accusation responses
+
+Wrong accusations and unsupported correct guesses are turned down for insufficient support; the player can continue investigating. Sarah judges the presented evidence, not hidden knowledge of the solution. Examples:
+
+- **Little or no support:** “You’ve named someone, but you haven’t given me enough to support that accusation. Keep investigating. Bring me the evidence and explain how it fits together.”
+- **Misconduct without a connection to the killing:** “What you’ve found is serious. But it doesn’t yet connect them to Elena’s death. I need more than a reason they might have wanted her silent.”
+- **Substantial but incomplete case:** “There are grounds for suspicion here, but the reconstruction still has gaps. Follow up the unresolved findings, then bring the case back to me.”
+
+A specific missing finding may be mentioned only if the player already knows it; do not reveal undiscovered evidence. Once the engine validates a substantiated accusation using all four existing findings, Sarah accepts the evidence for handover without declaring certain guilt:
+
+> “I can work with what you’ve given me. I’ll keep the evidence secure and hand it over to the authorities once we’re ashore. They’ll need to investigate it further.”
+
+No arrest, conviction, guaranteed arrival time or automatic confession is implied. The broader main-bible wording about excluding alternative attackers remains unchanged pending review.
+
 ## 9. Open decisions (TBD)
 
-- Exact evidence thresholds for additional room-search requests beyond the fixed Elena-warning and Maya-footage grants.
+- Additional search requests outside the approved routes in §8, if any are needed.
 - Any additional knowledge of current equipment risks beyond the common maintenance history. Her limited initial knowledge of the C-2 incident is fixed in §4.1; do not expand it through improvisation.
 - Detailed record-preservation/access implementation after the fixed discovery response; Daniel does not alter murder-night records after discovery. Do not reopen Sarah opening the door, stopping Daniel, or securing both entrances.
-- Her response to supported, incorrect, or insufficient final accusations and the handover to authorities; coordinate with ending mechanics.
+- Runtime implementation of the accusation responses and continued investigation specified in §8; broader ending/bible reconciliation remains pending.
 - Verify claims/corroboration against the actual movements in §5. Nobody registers the argument or strike; preserve the unheard 23:10 cover drop. The clip contains only Lucas’s footsteps/movement, with no intelligible speech. Author truth is not automatic NPC or player knowledge.

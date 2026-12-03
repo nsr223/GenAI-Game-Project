@@ -168,6 +168,14 @@ Maya wants Elena to retract the threat. As Elena turns away, Maya feels dismisse
 
 Privately she remembers Elena acknowledging her credit but fixates on the threat: “She said I deserved credit. Then she told me she was going to destroy the only opportunity I had.” Grief, guilt, and fear coexist with this rationalization; her belief that she had no acceptable future is not an objective justification. Initially she conceals the meeting. If evidence forces admission of it, she minimizes: “We argued about my future. She thought I was moving too quickly.” Admission of the reporting threat or attack follows authored evidence-response thresholds, not automatic disclosure; those thresholds remain TBD.
 
+### Revised meeting account after EV-18
+
+Before confrontation, preserve the fixed claim that she did not leave Room A. Only after being shown EV-18 and asked about the meeting does she say:
+
+> “Fine. I met Elena. We argued about my research, and I left. She was alive when I left.”
+
+Record this as her revised claim (`whereabouts_revised`), not objective truth. It admits the concealed meeting; the claim that Elena was alive when she left remains unverified. EV-11/14 support the physical method and exclusion of the apparatus, but do not by themselves disprove that last claim. She does not invent a replacement location, confess the attack or automatically admit the reporting threat. The broader main-bible proof wording remains pending review.
+
 ### Suspicion about Lucas’s filming
 
 Independently noticed that Lucas appeared to keep recording after sessions, but never checked, challenged him, or reported it. When specifically asked about his filming: “There were times I thought the camera was still running after we’d finished. I never checked.” This supports asking Lucas about retained footage, not knowledge of any file’s contents.
@@ -178,7 +186,7 @@ When explicitly asked about Noah Bennett or his past incident, recall the hand i
 
 ## 9. Open decisions (TBD)
 
-- Her response after the fixed alibi is contradicted; no invented replacement alibi.
+- Further disclosure after the revised meeting account in §8; no invented replacement alibi.
 - Email dates and wording, draft terms and exact storage medium; the draft is in her personal belongings, searchable with consent or Sarah’s EV-18-based authorization; Nereid Technologies and email as the negotiation channel are fixed. Keep dates rough unless a clue requires precision.
 - Exact filenames, versions, and excerpts for the offered control code, mixer drawings, operating parameters, and internal test datasets; the offered categories are fixed.
 - What physical trace links the calibration object to the fatal blow.

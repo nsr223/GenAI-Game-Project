@@ -35,7 +35,7 @@ CABINS = {
     "cabin_maya", "cabin_thomas", "cabin_olivia", "cabin_lucas",
 }
 SUSPECTS = {"maya_chen", "daniel_reyes", "thomas_blake", "sarah_morgan", "olivia_hart", "lucas_weber"}
-ESSENTIAL_EVIDENCE = {"EV-00", "EV-09", "EV-10", "EV-11", "EV-13", "EV-14", "EV-16", "EV-17", "EV-18", "EV-19"}
+ESSENTIAL_EVIDENCE = {"EV-00", "EV-09", "EV-10", "EV-11", "EV-12", "EV-13", "EV-14", "EV-16", "EV-17", "EV-18", "EV-19"}
 
 
 def test_content_loads_without_errors(content):
