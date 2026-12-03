@@ -95,7 +95,7 @@ Lucas knows the plain-language public premise from filming: help seawater absorb
 
 | Time | Actual activity / character perspective |
 |---|---|
-| 20:00–20:40 | Group dinner; witnesses Elena block publication approval. Other dinner dialogue remains TBD. |
+| 20:00–20:40 | Group dinner; witnesses Elena block publication approval. Thomas asks for sign-off; see **Dinner memory** below. |
 | 20:40–21:10 | Prepares for filming in the editing room, then returns to the mess hall by 21:10; has not yet collected the equipment for the bridge session. |
 | 21:10 | Sees Elena and Thomas conversing without hearing details. No recording of their conversation is established. |
 | After Sarah leaves around 21:15 | Goes to the editing room for equipment, then joins Sarah on the bridge. |
@@ -108,6 +108,8 @@ Lucas knows the plain-language public premise from filming: help seawater absorb
 **Footage constraint:** The incidental corridor shot of Maya inside the wet lab through its corridor-door window is fixed story content. The few-second window view, invisible conversation partner and footsteps/movement-only audio are fixed. Precise framing, timestamp validation and authorized review remain evidence implementation work. No murder is shown; do not preload Lucas with knowledge of unreviewed content.
 
 **Witness limits:** Can say Maya and Olivia appeared asleep when he returned around 23:00. Cannot establish true sleep, continuous presence or Maya’s earlier whereabouts from this observation. He does not initially know the evening footage contains Maya. Elena’s empty bunk at bedtime and again in the morning does not prove she never returned.
+
+**Dinner memory (20:00–20:40, Story §7.1).** Lucas had no camera; it was in the editing room, so nothing from dinner is recorded. He remembers Elena's line about good results still being good in a month almost word for word and thinks it would have been the best shot of the trip. He noticed Thomas's polite pressure and his "We'll talk later." To him the dinner shows the gap between the public story and the private disagreements, but he cannot judge the science behind Elena's refusal.
 
 ## 6. Secrets, defensiveness, and disclosure
 

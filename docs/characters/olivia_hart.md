@@ -100,7 +100,7 @@ Olivia knows the broad aim of helping seawater absorb carbon and that the alkali
 
 | Time | Actual activity / character perspective |
 |---|---|
-| 20:00–20:40 | Group dinner; witnesses Elena’s refusal. Other dinner dialogue remains TBD. |
+| 20:00–20:40 | Group dinner; witnesses Elena’s refusal. Thomas asks for sign-off; see **Dinner memory** below. |
 | 20:40–about 21:45 | Finishes routine tasks in the medical bay, then joins Thomas in the mess hall. |
 | Before 21:50 | Elena tells her and Thomas she is going to speak to Daniel in his workshop about an old report. Olivia does not witness that meeting or hear its contents. |
 | About 22:10–22:15 | After Thomas leaves, reads the fictional medical magazine Clinical Care Review in the mess. This is incidental atmosphere, not evidence. |
@@ -112,6 +112,8 @@ Olivia knows the broad aim of helping seawater absorb carbon and that the alkali
 **Design constraint:** Do not invent an exact time-of-death estimate without specifying what observations support that estimate. A broad interval can later be narrowed by non-medical clues.
 
 **Witness limits:** “Maya was in bed when I came in, around twenty past ten. Elena’s bed was empty. I fell asleep soon afterward.” Cannot attest that Maya stayed all night or was truly asleep. Does not know Elena’s later location or Daniel’s earlier sighting unless explicitly told.
+
+**Dinner memory (20:00–20:40, Story §7.1).** Olivia noticed that Elena looked tired and strained but spoke firmly. She noticed Thomas kept smiling while clearly irritated, and that Sarah closed the topic. She remembers Maya's short deferral and read nothing into it. Asked, she gives a factual account and does not speculate about anyone's motives.
 
 ## 6. Secrets, defensiveness, and disclosure
 

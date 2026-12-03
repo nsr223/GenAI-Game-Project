@@ -233,3 +233,67 @@ interactions:
       set_flags: [sarah_shown_recording]
     result_text: You show Sarah the clip from Lucas's camera.
     blocked_text: You show Sarah the clip.
+
+  # ----------------------------------------------------------- Dinner (EV-20, team decision 2026-12-02)
+  # Any of the six can give the dinner testimony; the first one asked puts EV-20 in the journal.
+  # What each person noticed lives in their knowledge file (`*_dinner`, Story §7.1).
+
+  - id: ask_olivia_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: olivia_hart
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Olivia tells you how they remember last night's dinner.
+    blocked_text: Olivia doesn't want to talk about dinner right now.
+
+  - id: ask_lucas_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: lucas_weber
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Lucas tells you how they remember last night's dinner.
+    blocked_text: Lucas doesn't want to talk about dinner right now.
+
+  - id: ask_maya_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: maya_chen
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Maya tells you how they remember last night's dinner.
+    blocked_text: Maya doesn't want to talk about dinner right now.
+
+  - id: ask_daniel_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: daniel_reyes
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Daniel tells you how they remember last night's dinner.
+    blocked_text: Daniel doesn't want to talk about dinner right now.
+
+  - id: ask_thomas_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: thomas_blake
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Thomas tells you how they remember last night's dinner.
+    blocked_text: Thomas doesn't want to talk about dinner right now.
+
+  - id: ask_sarah_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: sarah_morgan
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Sarah tells you how they remember last night's dinner.
+    blocked_text: Sarah doesn't want to talk about dinner right now.

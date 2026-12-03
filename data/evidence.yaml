@@ -258,3 +258,26 @@ evidence:
     linked_clues: [EV-18]
     tbd: [player_visible_summary]
     tbd_note: Maya's precise claimed alibi is TBD across Story, Character and Evidence Bibles (Evidence §4.4 EV-19).
+
+  - id: EV-20
+    slug: dinner_refusal_testimony
+    status: proposed
+    name: What happened at dinner
+    location_id: mess_hall
+    object_id: null
+    source_type: testimony
+    acquisition: interaction
+    access: {}
+    prerequisites: {}
+    player_visible_summary: >
+      At last night's dinner Thomas asked Elena to endorse publication of the final M-17 results because
+      the funding timeline needed it. She refused until every run had been checked: "If the results are as
+      good as we say they are, they will still be good in a month." Thomas ended with "Let's not do this
+      over dinner. We'll talk later."
+    questions:
+      - What did Thomas and Elena talk about later?
+      - What was Elena refusing to endorse?
+    verified_facts: [elena_refused_publication_endorsement]
+    not_established: [murder_established, thomas_motive_proven]
+    linked_characters: [thomas_blake]
+    linked_clues: []   # add EV-02, EV-03 once they are transferred into this file

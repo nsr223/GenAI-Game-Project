@@ -94,7 +94,7 @@ After Elena is found near the equipment, he fears the unresolved fault **might h
 
 | Time | Actual activity / character perspective |
 |---|---|
-| 20:00–20:40 | Group dinner; hears Elena reject approval. Other dinner dialogue remains TBD. |
+| 20:00–20:40 | Group dinner; hears Elena reject approval. Thomas asks for sign-off; see **Dinner memory** below. |
 | 20:40–21:50 | In the workshop, initially cleaning and organizing his workplace. |
 | 21:50–22:00 | Elena confronts him in his workshop about C-2; he acknowledges his decision and concealment to her. They do not discuss the current cover fault. |
 | About 22:05–22:15 | Performs the wet-lab maintenance check. He and Elena, working in the dry lab, see each other through the window in the internal lab door without speaking. Maya is in Room A, but Daniel cannot infer her location from not seeing her. |
@@ -107,6 +107,8 @@ After Elena is found near the equipment, he fears the unresolved fault **might h
 **Important:** Daniel may lie about the fault or why he was in the laboratory, but not invent a witnessed altercation he never saw.
 
 **Witness limits:** Can report seeing Elena working in the dry lab during 22:05–22:15. If told that Olivia found Elena’s bunk empty around 22:20, can offer his earlier sighting as context, not proof of her exact whereabouts then or afterward. He does not automatically know Olivia’s observation. Seeing Thomas asleep around 22:20 does not prove continuous sleep through the murder.
+
+**Dinner memory (20:00–20:40, Story §7.1).** Daniel kept his head down and ate quickly; scientific sign-off is not his department. He was privately relieved that the discussion stayed on the M-17 results and never touched engineering or past trials. He noticed Thomas's "We'll talk later" and assumed it would get unpleasant. Asked, he says little beyond Elena's refusal and that Thomas was not happy.
 
 ## 6. Secrets, defensiveness, and disclosure
 

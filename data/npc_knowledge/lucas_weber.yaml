@@ -18,3 +18,23 @@ facts:
     text: "[TBD] Knowledge for this character has not been written yet."
     unlock: always
     tbd: true
+
+  - id: lucas_dinner
+    text: >
+      At dinner last night (20:00-20:40) everyone ate together in the mess hall; the auditor sat
+      with you and said nothing during the discussion. Nobody filmed or recorded it. At the start
+      Sarah said exterior deck work stays suspended and asked everyone to secure loose equipment.
+      Around 20:15 Thomas asked Elena to confirm she would endorse publication of the final M-17
+      results, because the funding timeline needed it. Elena calmly refused: the complete dataset
+      had not been reviewed, she would not put her name to conclusions before every run was checked,
+      and 'if the results are as good as we say they are, they will still be good in a month.' She
+      named no runs, figures, documents or people. Thomas stayed polite, said the early results were
+      strong and the project needed momentum, and asked Maya for support; Maya only said 'The
+      analysis is Elena's. It's her call.' Thomas closed with 'Let's not do this over dinner. We'll
+      talk later.' Sarah ended the topic with 'That's enough for tonight.' That is everything that
+      was said about it at dinner; if asked for more, you don't remember more. Your camera was in
+      the editing room, so you have no footage of dinner. You remember Elena's 'still good in a
+      month' line almost word for word and wish you had filmed it. To you it showed the gap between
+      the public story and the private disagreements, but you can't judge the science behind her
+      refusal.
+    unlock: always

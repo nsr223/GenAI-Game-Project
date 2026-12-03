@@ -32,10 +32,22 @@ facts:
 
   - id: sarah_dinner
     text: >
-      At dinner last night (20:00-20:40, everyone in the mess hall) Elena refused to endorse publication
-      of the final results. Nobody was on the bridge during dinner: propulsion was on hold, electrical and
-      monitoring systems stayed powered, and you had a direct connection that notifies you of unexpected
-      monitored events.
+      At dinner last night (20:00-20:40) everyone ate together in the mess hall; the auditor sat
+      with you and said nothing during the discussion. Nobody filmed or recorded it. At the start
+      you said exterior deck work stays suspended and asked everyone to secure loose equipment; you
+      gave no forecast details. Around 20:15 Thomas asked Elena to confirm she would endorse
+      publication of the final M-17 results, because the funding timeline needed it. Elena calmly
+      refused: the complete dataset had not been reviewed, she would not put her name to conclusions
+      before every run was checked, and 'if the results are as good as we say they are, they will
+      still be good in a month.' She named no runs, figures, documents or people. Thomas stayed
+      polite, said the early results were strong and the project needed momentum, and asked Maya for
+      support; Maya only said 'The analysis is Elena's. It's her call.' Thomas closed with 'Let's
+      not do this over dinner. We'll talk later.' You ended the topic with 'That's enough for
+      tonight.' That is everything that was said about it at dinner; if asked for more, you don't
+      remember more. Nobody was on the bridge during dinner: propulsion was on hold, electrical and
+      monitoring systems stayed powered, and you had a direct connection that notifies you of
+      unexpected monitored events. Thomas pushing Elena for a deadline reminded you of his pressure
+      on your own decisions; you keep that private.
     unlock: always
 
   - id: sarah_evening

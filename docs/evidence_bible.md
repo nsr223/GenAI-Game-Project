@@ -298,10 +298,10 @@ These optional testimony leads do not require finding Elena’s notes first and 
 
 ### 4.5 Support and optional clues
 
-#### `EV-20` — Dinner argument testimony (PROPOSED)
+#### `EV-20` — Dinner argument testimony (PROPOSED, scene drafted)
 - **Type / source:** Cross-checked recollections from participants.
 - **Location / interaction:** `mess_hall` or permitted NPC conversations.
-- **Player receives:** Elena refused to endorse publication during the 20:00–20:40 dinner. Exact other topics, wording, and participant reactions/recollections are **TBD** (Story §12); do not invent dialogue or import the separate 21:10 confrontation’s private content.
+- **Player receives:** At the 20:00–20:40 dinner Thomas asked Elena to endorse publication of the final results because the funding timeline needed it; she refused until every run had been checked (“If the results are as good as we say they are, they will still be good in a month”), and Thomas ended with “We'll talk later.” Full scene and each participant’s memory: Story §7.1 and each character file §5. Collected as a journal item through a topic button at any of the six NPCs. Do not add dialogue beyond the scene or import the separate 21:10 confrontation’s private content.
 - **Supports:** Context for Thomas's financial motive and general pressure.
 - **Does not prove:** The murderer's identity or the timing of the fatal confrontation.
 

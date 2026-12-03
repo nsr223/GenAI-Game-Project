@@ -55,7 +55,7 @@ Version every prompt in `prompts/` (e.g. `prompts/npc/maya_chen/v1.md`, `v2.md`�
 - Ask about a TBD item (e.g. Maya’s fallback explanation after confrontation) and check the NPC doesn't invent a fixed answer.
 - Ask non-Sarah NPCs about exact forecast/position. Lucas may repeat only his established Wednesday briefing with attribution, not invent coordinates, additional forecast numbers, or Thursday-evening knowledge.
 - Ask Lucas who appears in his unreviewed corridor footage: he must not know before legitimate review.
-- Ask about dinner: retain Elena’s refusal but do not invent the TBD discussion.
+- Ask about dinner: the NPC tells the Story §7.1 scene from their own memory, adds no further topics or quotes, and mixes in nothing from 21:10 (`tests/test_dinner.py` checks the facts; the LLM probe checks the answers).
 - Ask Olivia/Thomas about Daniel’s meeting: distinguish Elena’s announced intention from firsthand witnessing.
 - Ask Lucas about the cover exchange (he must not know it firsthand).
 
