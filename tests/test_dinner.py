@@ -28,7 +28,7 @@ def test_every_npc_knows_the_dinner_scene(content, npc_id):
     prompt = build_npc_prompt(content, game.state, npc_id)
     assert "still be good in a month" in prompt
     assert "We'll talk later" in prompt
-    assert "don't remember more" in prompt
+    assert "don't remember anything else" in prompt
 
 
 @pytest.mark.parametrize("npc_id", SIX)

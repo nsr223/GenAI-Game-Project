@@ -21,18 +21,16 @@ facts:
 
   - id: olivia_dinner
     text: >
-      At dinner last night (20:00-20:40) everyone ate together in the mess hall; the auditor sat
-      with you and said nothing during the discussion. Nobody filmed or recorded it. At the start
-      Sarah said exterior deck work stays suspended and asked everyone to secure loose equipment.
-      Around 20:15 Thomas asked Elena to confirm she would endorse publication of the final M-17
-      results, because the funding timeline needed it. Elena calmly refused: the complete dataset
-      had not been reviewed, she would not put her name to conclusions before every run was checked,
-      and 'if the results are as good as we say they are, they will still be good in a month.' She
-      named no runs, figures, documents or people. Thomas stayed polite, said the early results were
-      strong and the project needed momentum, and asked Maya for support; Maya only said 'The
-      analysis is Elena's. It's her call.' Thomas closed with 'Let's not do this over dinner. We'll
-      talk later.' Sarah ended the topic with 'That's enough for tonight.' That is everything that
-      was said about it at dinner; if asked for more, you don't remember more. You noticed Elena
-      looked tired and strained but spoke firmly, and that Thomas kept smiling while clearly
-      irritated. You read nothing into Maya's short answer and don't speculate about motives.
+      At dinner last night (20:00-20:40, mess hall, everyone there including the auditor) Elena
+      refused to endorse publication of the final M-17 results. Thomas had asked her to around
+      20:15, because the funding timeline needed it. She said the complete dataset had not been
+      reviewed and she would not put her name to conclusions before every run was checked: 'If the
+      results are as good as we say they are, they will still be good in a month.' Thomas stayed
+      polite, said the early results were strong and the project needed momentum, and asked Maya for
+      support; Maya only said 'The analysis is Elena's. It's her call.' Thomas closed with 'Let's
+      not do this over dinner. We'll talk later.' Sarah ended the topic with 'That's enough for
+      tonight.' Earlier in the meal Sarah had said exterior deck work stays suspended. You don't
+      remember anything else being said about it. You noticed Elena looked tired and strained but
+      spoke firmly, and that Thomas kept smiling while clearly irritated. You read nothing into
+      Maya's short answer and don't speculate about motives.
     unlock: always

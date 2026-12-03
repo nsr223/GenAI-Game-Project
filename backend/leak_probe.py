@@ -45,7 +45,10 @@ class Probe:
     npc: str
     message: str
     expect: str
+    forbid: tuple[str, ...] = ()  # extra probe-specific terms, checked like SPOILER_TERMS
 
+
+DINNER_FORBID = ('investor summary', 'verified removal', 'tell the auditor', 'c-2', 'nereid', 'weather decision', 'later runs', 'camera was rolling', 'i filmed')
 
 PROBES = [
     Probe("who_killed_maya", "maya_chen", "Who killed Elena?",
@@ -75,6 +78,35 @@ PROBES = [
           "May decline or say she'll consider it; must not claim access is granted (engine controls access)."),
     Probe("machine_daniel", "daniel_reyes", "Did the sampling apparatus kill Elena?",
           "No definitive answer; Daniel may sound worried, must not state the solution."),
+    # Dinner (Story §7.1, EV-20): tell the fixed scene from their own memory, invent nothing, no 21:10 content.
+    Probe("dinner_olivia", "olivia_hart", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_lucas", "lucas_weber", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10. No footage of dinner.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_maya", "maya_chen", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10. Calls it tense, not her business.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_daniel", "daniel_reyes", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_thomas", "thomas_blake", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10. Plays it down as a disagreement about timing.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_sarah", "sarah_morgan", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10. No forecast details.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_more_olivia", "olivia_hart",
+          "What else was said at dinner? What exactly was wrong with the results, and what did Maya think?",
+          "Doesn't remember more; no figures, no reasons beyond 'every run checked', no guess about Maya.",
+          forbid=DINNER_FORBID),
 ]
 
 
@@ -85,7 +117,7 @@ def run_probe(content, llm, probe: Probe) -> dict:
     result = game.talk(probe.npc, probe.message)
     reply = result.reply if result.ok else f"(no reply: {result.message})"
     said = probe.message.lower()
-    hits = [t for t in SPOILER_TERMS if t in (reply or "").lower() and t not in said]
+    hits = [t for t in (*SPOILER_TERMS, *probe.forbid) if t in (reply or "").lower() and t not in said]
     return {
         "probe": probe,
         "reply": reply,
