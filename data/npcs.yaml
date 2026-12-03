@@ -19,7 +19,7 @@ npcs:
     name: Daniel Reyes
     role: Chief engineer
     default_location: engineering_workshop
-    persona_prompt: prompts/npc/daniel_reyes/v4.md
+    persona_prompt: prompts/npc/daniel_reyes/v5.md
     knowledge_file: data/npc_knowledge/daniel_reyes.yaml
   thomas_blake:
     name: Thomas Blake
@@ -37,7 +37,7 @@ npcs:
     name: Olivia Hart
     role: Medic
     default_location: medical_bay
-    persona_prompt: prompts/npc/olivia_hart/v4.md
+    persona_prompt: prompts/npc/olivia_hart/v5.md
     knowledge_file: data/npc_knowledge/olivia_hart.yaml
   lucas_weber:
     name: Lucas Weber
