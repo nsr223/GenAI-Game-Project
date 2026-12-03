@@ -36,7 +36,7 @@ Noah Bennett and Adrian Cole are **backstory only**, not aboard.
 | Time | Event |
 |---|---|
 | 18:10 | Elena warns the player in the dry lab (backstory, not playable) |
-| 20:00–20:40 | Dinner; Elena refuses to endorse publication; remaining discussion TBD |
+| 20:00–20:40 | Dinner (player present, silent); Thomas asks for sign-off, Elena refuses until every run is checked, Thomas: “We'll talk later” (scene in Story §7.1) |
 | 21:10 | Thomas argues with Elena in the mess hall |
 | ~21:30–22:15 | Lucas documents Sarah’s bridge preparations; learns Wednesday’s severe-weather forecast |
 | 21:50 | Elena confronts Daniel in his workshop about C-2 |

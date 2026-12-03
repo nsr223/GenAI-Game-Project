@@ -18,3 +18,19 @@ facts:
     text: "[TBD] Knowledge for this character has not been written yet."
     unlock: always
     tbd: true
+
+  - id: olivia_dinner
+    text: >
+      At dinner last night (20:00-20:40, mess hall, everyone there including the auditor) Elena
+      refused to endorse publication of the final M-17 results. Thomas had asked her to around
+      20:15, because the funding timeline needed it. She said the complete dataset had not been
+      reviewed and she would not put her name to conclusions before every run was checked: 'If the
+      results are as good as we say they are, they will still be good in a month.' Thomas stayed
+      polite, said the early results were strong and the project needed momentum, and asked Maya for
+      support; Maya only said 'The analysis is Elena's. It's her call.' Thomas closed with 'Let's
+      not do this over dinner. We'll talk later.' Sarah ended the topic with 'That's enough for
+      tonight.' Earlier in the meal Sarah had said exterior deck work stays suspended. You don't
+      remember anything else being said about it. You noticed Elena looked tired and strained but
+      spoke firmly, and that Thomas kept smiling while clearly irritated. You read nothing into
+      Maya's short answer and don't speculate about motives.
+    unlock: always

@@ -73,7 +73,8 @@ Also persist **NPC claims** (speaker, time, topic) so later contradictions can b
 | EV-16 | Draft Nereid agreement | Room A / personal_storage_maya; medium TBD | consent or Sarah’s grant after EV-18 |
 | EV-18 | Lucas's partial corridor recording | editing_room | Lucas shares or Sarah authorizes |
 | EV-19 | Maya's contradictory statement | conversation | persisted claim vs EV-18 |
-| EV-20, 24, 26 | Dinner, Noah and discovery testimony | conversation | optional |
+| EV-20 | Dinner testimony | topic button `ask_<npc>_about_dinner` at any of the six | optional |
+| EV-24, 26 | Noah and discovery testimony | conversation | optional |
 
 ## Key gate (Evidence §10.2)
 ```yaml

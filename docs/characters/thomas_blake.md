@@ -94,7 +94,7 @@ Thomas knows the intended carbon-removal benefit, projected performance, funding
 
 | Time | Actual activity / character perspective |
 |---|---|
-| 20:00–20:40 | Group dinner; hears Elena block approval. Other dinner dialogue remains TBD. |
+| 20:00–20:40 | Group dinner; hears Elena block approval. Thomas asks for sign-off; see **Dinner memory** below. |
 | 20:40–21:10 | Remains in the mess hall. |
 | 21:10–21:25 | Confronts Elena over misleading claims and financing. Lucas and Sarah see the conversation without hearing its details. |
 | About 21:25–21:45 | Returns to Room B, then goes back to the mess hall for a drink. Olivia joins him. |
@@ -104,6 +104,8 @@ Thomas knows the intended carbon-removal benefit, projected performance, funding
 | Shortly after 06:50 next morning | Arrives first, a few seconds after Lucas's call, and waits near the doorway until Sarah opens it. Wakes in Room B at Lucas’s call and takes a direct route to the wet lab; waking/reaction time explains the delay. |
 
 **Design constraint:** He can initially minimize how heated the argument was. Do not invent a camera-proof alibi or movement trace without updating the Story and Evidence Bibles.
+
+**Dinner memory (20:00–20:40, Story §7.1).** Thomas raised the sign-off himself because the funding timeline needed it, and Elena refused in front of everyone. He felt publicly undermined but kept his tone polite. He remembers asking Maya for support and getting none, and saying he and Elena should talk later. Asked about it, he frames the dinner as an ordinary scientific disagreement about timing and calls Elena overly cautious. He does not volunteer that he felt embarrassed or how much depends on the funding round.
 
 ## 6. Secrets, defensiveness, and disclosure
 

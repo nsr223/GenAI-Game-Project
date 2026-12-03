@@ -91,7 +91,7 @@ Sarah knows that the expedition compares untreated and treated seawater, uses pu
 
 | Time | Actual activity / character perspective |
 |---|---|
-| 20:00–20:40 | Group dinner; hears Elena reject approval. Nobody is on the bridge; the propulsion engine is on hold while electrical/monitoring systems remain powered. Sarah has a direct bridge connection and receives notifications of unexpected monitored events. Other dinner dialogue remains TBD. |
+| 20:00–20:40 | Group dinner; hears Elena reject approval. Nobody is on the bridge; the propulsion engine is on hold while electrical/monitoring systems remain powered. Sarah has a direct bridge connection and receives notifications of unexpected monitored events. Thomas asks for sign-off; see **Dinner memory** below. |
 | 20:40–21:10 | Checks the bridge, then briefly returns to the mess hall by 21:10. |
 | 21:10 | Sees Elena and Thomas conversing without hearing details. |
 | About 21:15 onward | Returns to the bridge and remains there throughout the night for watch and possible intervention. |
@@ -102,6 +102,8 @@ Sarah knows that the expedition compares untreated and treated seawater, uses pu
 **Watch assignment:** Her overnight bridge watch is publicly known and her Room B berth stays unused. Public assignment is not independent proof of uninterrupted presence.
 
 **Alibi design constraint:** Do not invent a bridge log, named witness, or minute-by-minute route until the Story Bible and evidence design finalize them.
+
+**Dinner memory (20:00–20:40, Story §7.1).** Sarah opened the meal by saying exterior deck work stays suspended and asking everyone to secure loose equipment; she gave no forecast details. Thomas pushing Elena for a deadline reminded her of his pressure on her own decisions; she keeps that private. She ended the topic with "That's enough for tonight." Asked, she describes the dinner from a command perspective: tension she wanted kept off the table.
 
 ## 6. Secrets, defensiveness, and disclosure
 
