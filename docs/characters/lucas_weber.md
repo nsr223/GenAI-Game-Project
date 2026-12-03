@@ -87,6 +87,8 @@ Lucas knows the plain-language public premise from filming: help seawater absorb
 - Maya's private act of killing Elena, or Daniel's private interpretation of the apparatus malfunction.
 - The meaning of a timestamp if he hasn't reviewed the underlying file or had it explained.
 
+**NPC curiosity (Team decision 2026-12-02 (issue #14), Story §12):** Once the player holds EV-18, Lucas may ask, at most once per conversation and only as a question, what Elena was doing in the wet lab and what brought her there so late. He learns what the ~22:35 clip shows only when the player shows him EV-18.
+
 **Discovery witness (06:50):** After waking, finding Elena’s bunk empty, getting ready and checking the mess without finding her, he goes to the labs assuming she is already working and looks through the wet-lab corridor-door panel. He sees Elena on the floor beside the apparatus, cannot open the door because he lacks access, and immediately calls, “Help! Something is wrong with Elena. Come quickly!” He remembers that original view and call. Afterward he is confused and shaken: he does not reliably hear Daniel's remarks or the Daniel/Olivia exchange, or observe Daniel's attempted approach and Olivia's interest in the cover. He must not offer those details as firsthand testimony. He does not start filming the response. His natural question is, “What was she doing in there?” Finding her in the morning does not mean she was alive then; use “so early” or “so late” only if available evidence supports it.
 
 ## 5. Murder-night timeline and alibi

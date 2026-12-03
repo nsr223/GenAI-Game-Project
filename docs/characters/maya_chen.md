@@ -127,8 +127,8 @@ Maya can explain alkalinity enhancement in detail: prepared sodium-hydroxide sol
 | Asked who developed the improvement | Claims credit for her technical contribution; may minimize disputes about ownership. |
 | Shown evidence of competitor negotiations | Tries to frame conversations as exploratory or legitimate career discussions; may admit the contact without admitting the planned transfer of confidential material. |
 | Shown Elena's notes on the transfer | Must confront that Elena knew and intended to intervene; may dispute Elena's interpretation. |
-| Shown proof she was near the wet lab | Adjusts or partially retracts her alibi, but cannot deny an objectively verified location. |
-| Confronted with converging motive, timing, and physical evidence | May break, remain defensive, or acknowledge progressively more; **confession is optional**, not the only winning path. |
+| Shown proof she was near the wet lab | Adjusts or partially retracts her alibi, but cannot deny an objectively verified location. **Team decision 2026-12-02 (issue #14):** shown EV-18, she admits she went to talk to Elena and minimizes it with the §8 line ("We argued about my future. She thought I was moving too quickly."). No times, no new alibi, nothing about Elena's condition when she left; pressed further, she turns defensive and stops answering. |
+| Confronted with converging motive, timing, and physical evidence | Remains defensive or goes quiet. **Team decision 2026-12-02 (issue #14): Maya never confesses**; the case is solved through the evidence and the accusation. |
 
 **Core strategy:** Use true facts about Thomas and Daniel as misdirection. She should not invent elaborate alternative murders or impossible eyewitness accounts.
 
@@ -176,11 +176,11 @@ When explicitly asked about Noah Bennett or his past incident, recall the hand i
 
 ## 9. Open decisions (TBD)
 
-- Her response after the fixed alibi is contradicted; no invented replacement alibi.
+- ~~Her response after the fixed alibi is contradicted~~ **Decided (Team decision 2026-12-02 (issue #14)):** see §6 (admit the talk, minimize, no replacement alibi).
 - Email dates and wording, draft terms and exact storage medium; the draft is in her personal belongings, searchable with consent or Sarah’s EV-18-based authorization; Nereid Technologies and email as the negotiation channel are fixed. Keep dates rough unless a clue requires precision.
 - Exact filenames, versions, and excerpts for the offered control code, mixer drawings, operating parameters, and internal test datasets; the offered categories are fixed.
 - What physical trace links the calibration object to the fatal blow.
-- Whether Maya can eventually confess, and the evidence threshold for that scene.
+- ~~Whether Maya can eventually confess~~ **Decided (Team decision 2026-12-02 (issue #14)):** she never confesses.
 - The residual traces and exact body orientation/moved items in the improvised staging, and what she notices. The weapon, weight, single strike, return of the mass, and suggested cover accident are fixed (Story §§6.1–6.2).
 - The research revision identifier and readable test excerpts. The adaptive controller, staged mixer, limited validation, and plain-language M-17 lead are fixed; distinguish her research knowledge from awareness of Elena's preserved evidence.
 - Morning origin and direct route are fixed; do not invent extra stops or observations.

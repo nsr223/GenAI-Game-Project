@@ -63,11 +63,11 @@ def test_repeated_dialogue_saves_preserve_investigation(content, npc_count):
     vocabulary = ["".join(rng.choices(string.ascii_lowercase, k=rng.randint(3, 12))) for _ in range(800)]
     llm = FakeLLM()
     baseline = Game.new(content=content, llm=llm)
+    do(baseline, "ask_olivia_initial_observations")
     do(baseline, "request_engineering_records")
+    inspect_at(baseline, "engineering_workshop", "engineering_maintenance_terminal")
     do(baseline, "request_medical_comparison")
     do(baseline, "ask_maya_whereabouts")
-    inspect_at(baseline, "engineering_workshop", "engineering_maintenance_terminal")
-    do(baseline, "ask_olivia_initial_observations")
     for evidence in ("EV-09", "EV-10"):
         baseline.review(evidence)
     trimmed = Game.from_dict(baseline.to_dict(), content=content, llm=llm)

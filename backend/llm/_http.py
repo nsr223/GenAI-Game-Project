@@ -55,11 +55,14 @@ def post_json(
     retries: int = 2,
     backoff: float = 1.5,
     sleep: Callable[[float], None] = time.sleep,
+    max_wait: float = MAX_RETRY_WAIT,
 ) -> dict:
     """POST ``payload`` and return the decoded JSON body.
 
     Retries ``retries`` times on transient HTTP status codes and network errors, waiting
-    ``backoff``, ``2*backoff``, ... seconds. Raises :class:`LLMError` on final failure.
+    ``backoff``, ``2*backoff``, ... seconds. A server-requested wait longer than ``max_wait`` fails at once
+    (the game shouldn't hang); offline tools such as the leak probe pass a longer ``max_wait``.
+    Raises :class:`LLMError` on final failure.
     """
     for attempt in range(retries + 1):
         last = attempt == retries
@@ -70,7 +73,7 @@ def post_json(
         except httpx.HTTPStatusError as exc:
             status = exc.response.status_code
             requested = retry_delay_seconds(exc.response)
-            if requested is not None and requested > MAX_RETRY_WAIT:
+            if requested is not None and requested > max_wait:
                 raise LLMError(
                     f"{provider} HTTP {status}: quota or rate limit reached, provider says retry in "
                     f"{_human(requested)}. {exc.response.text[:160]}"
