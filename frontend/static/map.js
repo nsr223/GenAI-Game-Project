@@ -217,13 +217,31 @@ export function createShipMapDialog({onMove}) {
   dialog.setAttribute("aria-labelledby", "ship-map-title");
   const heading = element("h2", "", "Ship Map");
   heading.id = "ship-map-title";
-  const closeButton = element("button", "ship-map-close", "Close");
+  const titles = element("div", "ship-map-titles");
+  titles.append(element("p", "eyebrow", "RV Meridian · General arrangement"), heading);
+  const legend = element("p", "ship-map-legend");
+  for (const [cls, text] of [["here", "You are here"], ["go", "Exit from this room"], ["locked", "Locked"]]) {
+    const item = element("span", "legend-" + cls);
+    item.append(element("i"), text);
+    item.firstChild.setAttribute("aria-hidden", "true");
+    legend.append(item);
+  }
+  const closeButton = element("button", "ship-map-close");
   closeButton.type = "button";
   closeButton.autofocus = true;
+  closeButton.setAttribute("aria-label", "Close ship map");
+  closeButton.setAttribute("aria-keyshortcuts", "M Escape");
+  closeButton.title = "Close (M or Esc)";
+  const cross = element("span", "", "✕");
+  const key = element("kbd", "", "M");
+  cross.setAttribute("aria-hidden", "true");
+  key.setAttribute("aria-hidden", "true");
+  closeButton.append(cross, key);
   const header = element("header", "ship-map-header");
-  header.append(heading, closeButton);
+  header.append(titles, legend, closeButton);
   const content = element("div", "ship-map-content");
-  dialog.append(header, content);
+  const foot = element("p", "ship-map-foot", "Faces mark where each person is usually found. Choose a lit exit to go there.");
+  dialog.append(header, content, foot);
   document.body.append(dialog);
 
   let view;
@@ -252,7 +270,16 @@ export function createShipMapDialog({onMove}) {
   document.addEventListener("keydown", event => {
     const editing = event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]");
     if (event.defaultPrevented || event.repeat || editing || event.ctrlKey || event.altKey || event.metaKey ||
-        event.key.toLowerCase() !== "m" || document.querySelector("dialog[open]")) return;
+        event.key.toLowerCase() !== "m") return;
+    // M toggles: it closes the map only while the map is the top (and only) open window.
+    if (dialog.open) {
+      if ([...document.querySelectorAll("dialog[open]")].every(open => open === dialog)) {
+        event.preventDefault();
+        close();
+      }
+      return;
+    }
+    if (document.querySelector("dialog[open]")) return;
     if (view) {
       event.preventDefault();
       open();

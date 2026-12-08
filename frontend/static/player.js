@@ -2,7 +2,8 @@ import {setupCase} from "./case.js";
 import {setupJournal} from "./journal.js";
 import {setupDialogue} from "./dialogue.js";
 import {createShipMapDialog} from "./map.js";
-import {clearRoom, loadLayout, showRoom, trackInspection} from "./scene.js";
+import {clearRoom, hotspotName, loadLayout, showRoom, trackInspection} from "./scene.js";
+import {caption} from "./hud.js";
 import {isSlotChange, openFallback, readSave, slot, StorageUnavailable, writeSave} from "./save-slot.js";
 
 const locks = navigator.locks;
@@ -21,6 +22,11 @@ const recoveryLabels = {
   error: "Retry", storage: "Retry", invalid: "New game",
   limit: "Return to investigation", readonly: "Take over",
 };
+// Eyebrows for the amber caption. UI wording only: no game names.
+const warningSubjects = {
+  error: "Connection", storage: "Saving", invalid: "Saved investigation",
+  limit: "Save limit", readonly: "Another tab",
+};
 let displayed;
 let currentCase;
 let actionDone;
@@ -35,6 +41,8 @@ let mode = "busy";
 let lastObservation = defaultMessage;
 let timer;
 let seenTemporaryKey;
+// The amber "saving is off" note shows once in the caption when it first appears.
+let sessionNoteFresh = false;
 
 const dialogue = setupDialogue({
   currentSave: () => displayed, canPlay: () => mode === "ready" && !closed,
@@ -69,6 +77,8 @@ function status(next, text) {
   for (const button of document.querySelectorAll("#people button")) button.disabled = next !== "ready";
   message.textContent = text;
   caseFile.mode(next);
+  if (warningSubjects[next]) caption.show(warningSubjects[next], {tone: "warn"});
+  else if (next === "ready" && caption.tone === "warn" && !sessionNoteFresh) caption.hide();
   if (next === "busy") {
     // Keep an activated recovery button mounted and focused during its request.
     recovery.setAttribute("aria-disabled", "true");
@@ -128,16 +138,35 @@ async function request(action, save, target) {
   return result;
 }
 
-function render(result, save, writable, ownDialogue = false, keepObservation = false, reaction = false, inspectedTarget) {
+// Arrivals are announced by #arrival and the title card; the caption only carries
+// anything the engine added after the arrival line (e.g. "New topic for …").
+function afterArrival(text) {
+  return (text || "").split("\n").slice(1).join("\n").trim();
+}
+
+function render(result, save, writable, ownDialogue = false, keepObservation = false, reaction = false, acted = {}) {
   latest = result;
   closed = Boolean(result.ending);
+  if (result.case !== currentCase) caption.reset();
   currentCase = result.case;
   displayed = save;
   const recoveryFocused = document.activeElement === recovery || document.activeElement === withoutSaving;
-  trackInspection(result.case, inspectedTarget);
+  const subject = acted.target ? hotspotName(acted.target) : "";
+  const previousRoom = document.body.dataset.room;
+  trackInspection(result.case, acted.action === "inspect" ? acted.target : undefined);
   showRoom(result.view);
-  lastObservation = ownDialogue || keepObservation ? lastObservation : result.message || defaultMessage;
+  const arrived = acted.action === "move" && result.view.location.id !== previousRoom;
+  let observation = result.message || defaultMessage;
+  if (arrived) observation = afterArrival(result.message) || defaultMessage;
+  lastObservation = ownDialogue || keepObservation ? lastObservation : observation;
   status(writable ? "ready" : "readonly", writable ? lastObservation : elsewhere);
+  if (writable && !ownDialogue && !keepObservation) {
+    if (acted.action === "inspect") caption.show(subject || result.view.location.name, {record: true});
+    else if (acted.action === "move" && !arrived) caption.show(subject || result.view.location.name, {tone: "locked", record: true});
+    else if (arrived && observation !== defaultMessage) caption.show(result.view.location.name, {record: true});
+    else if (!sessionNoteFresh) caption.hide();
+  }
+  if (writable && sessionNoteFresh && !caption.open) caption.show("Saving", {tone: "warn"});
   dialogue.update(result, writable && !closed, ownDialogue);
   caseFile.update(result, writable, reaction);
   journal.update(result);
@@ -173,6 +202,7 @@ async function commitDialogue(result, expected, current) {
     continueSession = () => {
       sessionOnly = true;
       note.hidden = false;
+      sessionNoteFresh = true;
       fallback?.release().catch(() => {});
       render(result, result.save, true);
     };
@@ -270,7 +300,7 @@ async function perform(intent = "sync", target, expected = displayed, button) {
         }
       }
       render(result, action === "resume" ? stored : result.save, writable, false, intent === "review",
-        action === "accuse", action === "inspect" ? target : undefined);
+        action === "accuse", {action, target});
       return;
     }
   };
@@ -292,6 +322,7 @@ async function perform(intent = "sync", target, expected = displayed, button) {
       continueSession = async () => {
         sessionOnly = true;
         note.hidden = false;
+        sessionNoteFresh = true;
         fallback?.release().catch(() => {});
         if (pending) render(pending, pending.save, true, false, false, pendingReaction);
         else if (previousMode === "invalid") await perform("new");
@@ -328,7 +359,8 @@ function synchronize() {
 
 document.addEventListener("keydown", event => {
   if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
-  if ((event.key === "m" || event.key === "M") && !event.ctrlKey && !event.metaKey && !event.altKey) {
+  // map.js handles M first (open, or close while the map is on top); never undo that here.
+  if ((event.key === "m" || event.key === "M") && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey) {
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || document.querySelector("dialog[open]")) return;
     event.preventDefault();
@@ -340,6 +372,7 @@ scene.addEventListener("click", event => {
   if (closed || !button || mode !== "ready" || event.detail > 1) return;
   perform(button.dataset.action, button.dataset.target, displayed, button);
 });
+caption.onDismiss(() => { sessionNoteFresh = false; });
 recovery.addEventListener("click", () => {
   if (mode === "invalid") perform("new");
   else if (mode === "readonly") perform("takeover");

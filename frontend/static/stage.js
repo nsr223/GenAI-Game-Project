@@ -12,6 +12,12 @@ const TEST_DRIFT_Y_M = 0.012;
 const PORTHOLE_OFFSET_Z = 0.15;
 const MESH_SEGMENTS_X = 256;
 const MESH_SEGMENTS_Y = 128;
+// Safe-width camera: every viewport sees the same horizontal slice of the painting as a
+// 16:9 frame does. Taller viewports (16:10) gain up to 6 % vertical overscan per edge,
+// which the HUD's top and bottom ink scrims cover; scene.css letterboxes anything taller.
+const SAFE_ASPECT = 16 / 9;
+const MAX_OVERSCAN = 1.12;
+const MAX_EXIT_SPREAD = 22;
 
 let roomIndexPromise;
 
@@ -31,12 +37,12 @@ function readDriftOverride() {
 }
 
 export async function readLayout(id) {
-  roomIndexPromise ||= fetch(new URL("rooms.json", ASSET_ROOT))
+  roomIndexPromise ||= fetch(new URL("rooms.json", ASSET_ROOT), { cache: "no-cache" })
     .then(res => (res.ok ? res.json() : {}))
     .catch(() => ({}));
   const index = await roomIndexPromise;
   if (!index || !Object.hasOwn(index, id)) return undefined;
-  const res = await fetch(new URL(`${encodeURIComponent(id)}/scene.json`, ASSET_ROOT));
+  const res = await fetch(new URL(`${encodeURIComponent(id)}/scene.json`, ASSET_ROOT), { cache: "no-cache" });
   if (!res.ok) return undefined;
   const data = await res.json();
   return data?.version === 2 ? data : undefined;
@@ -576,6 +582,11 @@ function unproject2D(px, py, depthZ, imgW, imgH, focalPx) {
   return new THREE.Vector3((px - imgW * 0.5) * factor, -(py - imgH * 0.5) * factor, depthZ);
 }
 
+function fovForAspect(baseTanY, aspect) {
+  const tanY = Math.min((baseTanY * SAFE_ASPECT) / aspect, baseTanY * MAX_OVERSCAN);
+  return (2 * Math.atan(tanY) * 180) / Math.PI;
+}
+
 function computeLightningFlash(dt) {
   if (dt < 0 || dt > 0.85) return 0;
   const p1 = Math.exp(-Math.pow((dt - 0.025) / 0.07, 2));
@@ -636,8 +647,8 @@ export async function renderStage(id, model, initialPeople = []) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0a0d0f);
 
-  const fovY = (2 * Math.atan((imgH * 0.5) / focalPx) * 180) / Math.PI;
-  const camera = new THREE.PerspectiveCamera(fovY, 16 / 9, 0.05, 100);
+  const baseTanY = (imgH * 0.5) / focalPx;
+  const camera = new THREE.PerspectiveCamera(fovForAspect(baseTanY, SAFE_ASPECT), SAFE_ASPECT, 0.05, 100);
   camera.position.set(0, 0, 0);
   camera.lookAt(0, 0, targetZ);
 
@@ -757,13 +768,13 @@ export async function renderStage(id, model, initialPeople = []) {
     ]);
     if (destroyed) {
       loadedAlbedo.dispose();
-      return { attach() {}, update() {}, destroy };
+      return { attach() {}, update() {}, pause() {}, resume() {}, destroy };
     }
 
     const decodedDepth = await decode16BitPng(depthBuf);
     if (destroyed) {
       loadedAlbedo.dispose();
-      return { attach() {}, update() {}, destroy };
+      return { attach() {}, update() {}, pause() {}, resume() {}, destroy };
     }
 
     albedoTex = loadedAlbedo;
@@ -840,6 +851,8 @@ export async function renderStage(id, model, initialPeople = []) {
     let targets = [];
     let pins = [];
     let updatePeopleFn = () => {};
+    let pauseFn = () => {};
+    let resumeFn = () => {};
 
     function attach(layer, buttons, onFailure) {
       const container = layer.parentElement;
@@ -848,6 +861,9 @@ export async function renderStage(id, model, initialPeople = []) {
 
       let viewW = 1;
       let viewH = 1;
+      // Set once the scene is wired up: a resize clears the WebGL buffer, so redraw it
+      // when no animation loop is running (reduced motion, or paused behind a dialog).
+      let redrawStill = null;
 
       function syncSize() {
         const rect = container.getBoundingClientRect();
@@ -855,8 +871,10 @@ export async function renderStage(id, model, initialPeople = []) {
         viewH = Math.max(1, Math.round(rect.height));
         renderer.setSize(viewW, viewH, false);
         camera.aspect = viewW / viewH;
+        camera.fov = fovForAspect(baseTanY, camera.aspect);
         camera.updateProjectionMatrix();
         if (targets.length || pins.length) layoutHotspots();
+        redrawStill?.();
       }
       resizeObserver = new ResizeObserver(syncSize);
       resizeObserver.observe(container);
@@ -866,7 +884,7 @@ export async function renderStage(id, model, initialPeople = []) {
         targets = buttonList.map(button => {
           const spot = spots[button.dataset.target];
           if (!spot) {
-            return { button, offscreenOnly: true, symbol: button.querySelector(".symbol") };
+            return { button, offscreenOnly: true };
           }
           const depthZ = spot.depth_z;
           const anchor = new THREE.Vector3(...spot.anchor);
@@ -879,7 +897,6 @@ export async function renderStage(id, model, initialPeople = []) {
             depthZ,
             anchor,
             poly3D,
-            symbol: button.querySelector(".symbol"),
           };
         });
       }
@@ -912,6 +929,26 @@ export async function renderStage(id, model, initialPeople = []) {
       function projectToPercent(vec3) {
         projVec.copy(vec3).project(camera);
         return [(projVec.x * 0.5 + 0.5) * 100, (-projVec.y * 0.5 + 0.5) * 100];
+      }
+
+      function markerPercent(anchor, min, max, offset, viewportSize, isDoor) {
+        const span = max - min;
+        const position = clamp((anchor - min) / span, .06, .94);
+        if (!isDoor) return position * 100;
+        const margin = 100 * Math.max(16 / viewportSize, .014);
+        const movedMin = min + 100 * offset / viewportSize;
+        const low = clamp((margin - movedMin) / span, .06, .94);
+        const high = clamp((100 - margin - movedMin) / span, .06, .94);
+        return clamp(position, low, high) * 100;
+      }
+
+      function placeMarker(item, dx, dy) {
+        const [left, top, right, bottom] = item.box;
+        const isDoor = item.button.dataset.action === "move";
+        const mx = markerPercent(item.homeAx, left, right, dx, viewW, isDoor).toFixed(2) + "%";
+        const my = markerPercent(item.homeAy, top, bottom, dy, viewH, isDoor).toFixed(2) + "%";
+        item.button.style.setProperty("--marker-x", mx);
+        item.button.style.setProperty("--marker-y", my);
       }
 
       function applyLighting(tSec) {
@@ -968,7 +1005,7 @@ export async function renderStage(id, model, initialPeople = []) {
 
         const controls = [];
         for (const item of targets) {
-          const { button, offscreenOnly, depthZ, anchor, poly3D, symbol } = item;
+          const { button, offscreenOnly, depthZ, anchor, poly3D } = item;
           button.style.removeProperty("transform");
           item.lastDx = 0;
           item.lastDy = 0;
@@ -980,9 +1017,6 @@ export async function renderStage(id, model, initialPeople = []) {
             button.style.removeProperty("--marker-x");
             button.style.removeProperty("--marker-y");
             button.style.removeProperty("z-index");
-            if (symbol) {
-              for (const prop of ["position", "left", "top", "transform"]) symbol.style.removeProperty(prop);
-            }
             controls.push(button);
             continue;
           }
@@ -1034,15 +1068,7 @@ export async function renderStage(id, model, initialPeople = []) {
           const [ax, ay] = projectToPercent(anchor);
           item.homeAx = ax;
           item.homeAy = ay;
-          const mx = clamp(((ax - cMinX) / bw) * 100, 6, 94);
-          const my = clamp(((ay - cMinY) / bh) * 100, 6, 94);
-          button.style.setProperty("--marker-x", mx.toFixed(2) + "%");
-          button.style.setProperty("--marker-y", my.toFixed(2) + "%");
-          if (symbol) {
-            symbol.style.position = "absolute";
-            symbol.style.left = mx.toFixed(2) + "%";
-            symbol.style.top = my.toFixed(2) + "%";
-          }
+          placeMarker(item, 0, 0);
         }
         // Keep smaller inset hotspots (e.g. a glazed viewing panel inside a door) clickable above their container.
         const placed = targets.filter(item => !item.offscreenOnly && !item.isEdge);
@@ -1058,9 +1084,11 @@ export async function renderStage(id, model, initialPeople = []) {
             }
           }
         }
+        // "Behind you" exits sit as a centred cluster of chips in the bottom exit strip.
+        const spread = Math.min(100 / Math.max(controls.length, 1), MAX_EXIT_SPREAD);
         controls.forEach((button, index) => {
-          button.style.left = ((index + 0.5) / controls.length) * 100 + "%";
-          button.style.setProperty("--edge-width", 100 / controls.length + "%");
+          button.style.left = 50 + (index - (controls.length - 1) / 2) * spread + "%";
+          button.style.setProperty("--edge-width", spread + "%");
         });
         for (const item of pins) {
           const [px, py] = projectToPercent(item.pos);
@@ -1086,6 +1114,7 @@ export async function renderStage(id, model, initialPeople = []) {
             item.lastDx = dxPx;
             item.lastDy = dyPx;
             item.button.style.transform = `translate3d(${dxPx.toFixed(2)}px, ${dyPx.toFixed(2)}px, 0)`;
+            if (item.button.dataset.action === "move") placeMarker(item, dxPx, dyPx);
           }
         }
         for (const item of pins) {
@@ -1151,11 +1180,14 @@ export async function renderStage(id, model, initialPeople = []) {
         frame = requestAnimationFrame(tick);
       }
 
+      // Full-screen dialogs (journal, map, menu) pause rendering; the canvas keeps its last frame.
+      let paused = false;
+
       function motionChanged() {
         cancelAnimationFrame(frame);
         frame = 0;
         previous = undefined;
-        if (document.hidden) return;
+        if (document.hidden || paused) return;
         if (reduced.matches) {
           curX = curY = targetX = targetY = elapsedMs = 0;
           try { draw(); } catch { onFailure(); }
@@ -1179,7 +1211,7 @@ export async function renderStage(id, model, initialPeople = []) {
 
       function onLightning(event) {
         if (event.detail?.room && event.detail.room !== id) return;
-        if (reduced.matches) return;
+        if (reduced.matches || paused) return;
         const tSec = elapsedMs / 1000;
         flashStart = tSec;
         nextQuietFlash = tSec + 20 + Math.random() * 14;
@@ -1196,6 +1228,17 @@ export async function renderStage(id, model, initialPeople = []) {
         try { draw(); } catch { onFailure(); }
       };
 
+      pauseFn = () => {
+        if (paused) return;
+        paused = true;
+        motionChanged();
+      };
+      resumeFn = () => {
+        if (!paused) return;
+        paused = false;
+        motionChanged();
+      };
+
       detach = () => {
         cancelAnimationFrame(frame);
         document.removeEventListener("visibilitychange", motionChanged);
@@ -1204,15 +1247,12 @@ export async function renderStage(id, model, initialPeople = []) {
         container.removeEventListener("pointermove", pointerMoved);
         container.removeEventListener("pointerleave", pointerLeft);
         for (const { pin } of pins) pin.remove();
-        for (const { button, symbol } of targets) {
+        for (const { button } of targets) {
           button.style.removeProperty("--clip-poly");
           button.style.removeProperty("--marker-x");
           button.style.removeProperty("--marker-y");
           button.style.removeProperty("z-index");
           button.style.removeProperty("transform");
-          if (symbol) {
-            for (const prop of ["position", "left", "top", "transform"]) symbol.style.removeProperty(prop);
-          }
         }
       };
 
@@ -1224,6 +1264,10 @@ export async function renderStage(id, model, initialPeople = []) {
       container.addEventListener("pointermove", pointerMoved);
       container.addEventListener("pointerleave", pointerLeft);
       canvas.addEventListener("webglcontextlost", onFailure, { once: true });
+      redrawStill = () => {
+        if (frame) return;
+        try { draw(); } catch { onFailure(); }
+      };
       draw();
       motionChanged();
     }
@@ -1232,6 +1276,12 @@ export async function renderStage(id, model, initialPeople = []) {
       attach,
       update(next) {
         updatePeopleFn(next);
+      },
+      pause() {
+        pauseFn();
+      },
+      resume() {
+        resumeFn();
       },
       destroy,
     };

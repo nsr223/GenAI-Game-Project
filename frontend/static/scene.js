@@ -15,7 +15,26 @@ const scene = hotspots.parentElement;
 const inspected = new Set();
 let investigation;
 let hovered;
-let tooltip;
+let stagePaused = false;
+// The ship has three decks; the room pill lights the one(s) the current room is on.
+const DECK_COUNT = 3;
+
+// Full-screen dialogs (journal, ship map, menu) pause the WebGL render loop while open.
+export function setStagePaused(paused) {
+  stagePaused = Boolean(paused);
+  if (stagePaused) stage?.pause?.();
+  else stage?.resume?.();
+}
+
+function showDeck(decks) {
+  const ticks = byId("deck-ticks");
+  if (!ticks) return;
+  ticks.replaceChildren(...Array.from({length: DECK_COUNT}, (_, i) => {
+    const tick = document.createElement("i");
+    tick.classList.toggle("on", Boolean(decks?.includes(i + 1)));
+    return tick;
+  }));
+}
 
 export function trackInspection(caseId, objectId) {
   if (caseId !== investigation) {
@@ -28,30 +47,160 @@ export function trackInspection(caseId, objectId) {
   }
 }
 
-function updateTooltip() {
+// ---- Nameplates ---------------------------------------------------------------
+// Hover or keyboard focus shows one verb nameplate; holding Space (or Menu → markers
+// "Always") shows every nameplate in the room. Nameplates are top-layer popovers clamped
+// to a safe rect that keeps clear of the HUD band and the bottom exit strip.
+const SAFE_TOP = 72;
+const SAFE_BOTTOM = 88;
+const INSET = 6;
+const GAP = 7;
+const SVG_NS = "http://www.w3.org/2000/svg";
+let revealAll = false;
+let shown = new Map();
+let tracking = false;
+let edgeTrigger;
+
+export function setReveal(on) {
+  revealAll = Boolean(on);
+  updateTooltip();
+}
+export const refreshLabels = () => updateTooltip();
+
+function labelOf(trigger) {
+  return trigger.querySelector(".hotspot-label, .stage-pin-label");
+}
+
+function wantedLabels() {
+  const wanted = new Map();
+  if (!scene.classList.contains("eye-level-room") || document.querySelector("dialog[open]")) return wanted;
   const focused = hotspots.querySelector(":focus-visible");
-  const trigger = (focused || hovered)?.closest(".hotspot:not(.stage-edge), .stage-pin");
-  const next = scene.classList.contains("eye-level-room") && hotspots.contains(trigger) &&
-    trigger.getAttribute("aria-disabled") !== "true" &&
-    trigger.querySelector(".hotspot-label, .stage-pin-label");
-  if (tooltip !== next) {
-    tooltip?.hidePopover();
-    tooltip = next || undefined;
-    if (tooltip) {
-      tooltip.setAttribute("popover", "manual");
-      tooltip.showPopover();
-    }
+  const active = (focused || hovered)?.closest(".hotspot:not(.stage-edge), .stage-pin");
+  const all = revealAll || document.documentElement.dataset.markers === "always";
+  for (const trigger of hotspots.querySelectorAll(".hotspot:not(.stage-edge), .stage-pin")) {
+    if (trigger.hidden || trigger.getAttribute("aria-disabled") === "true") continue;
+    if (trigger !== active && !all) continue;
+    const label = labelOf(trigger);
+    if (label) wanted.set(label, {trigger, active: trigger === active});
   }
-  if (!tooltip) return;
-  const bounds = hotspots.getBoundingClientRect();
-  const anchor = (trigger.querySelector(".symbol") || trigger).getBoundingClientRect();
-  tooltip.style.maxWidth = Math.max(0, bounds.width - 12) + "px";
-  const {width, height} = tooltip.getBoundingClientRect();
-  const x = anchor.left + (anchor.width - width) / 2;
-  const below = anchor.bottom + 7;
-  const y = below + height > bounds.bottom - 6 ? anchor.top - height - 7 : below;
-  tooltip.style.left = Math.max(bounds.left + 6, Math.min(x, bounds.right - width - 6)) + "px";
-  tooltip.style.top = Math.max(bounds.top + 6, Math.min(y, bounds.bottom - height - 6)) + "px";
+  return wanted;
+}
+
+function safeRect() {
+  const b = hotspots.getBoundingClientRect();
+  const top = Math.max(b.top, SAFE_TOP);
+  const bottom = b.bottom - SAFE_BOTTOM;
+  // Tiny letterboxed stages have no room for the bands; fall back to the scene itself.
+  if (bottom - top < 80) return {left: b.left, right: b.right, top: b.top, bottom: b.bottom};
+  return {left: b.left, right: b.right, top, bottom};
+}
+
+function overlaps(a, b) {
+  return a.x < b.x + b.w + 4 && b.x < a.x + a.w + 4 && a.y < b.y + b.h + 3 && b.y < a.y + a.h + 3;
+}
+
+function positionLabels() {
+  if (!shown.size) return;
+  const safe = safeRect();
+  const maxWidth = Math.max(0, Math.min(safe.right - safe.left - 2 * INSET, 360)) + "px";
+  const boxes = [];
+  for (const [label, {trigger, active}] of shown) {
+    if (label.style.maxWidth !== maxWidth) label.style.maxWidth = maxWidth;
+    const anchor = (trigger.querySelector(".hotspot > .symbol") || trigger).getBoundingClientRect();
+    const {width: w, height: h} = label.getBoundingClientRect();
+    const below = anchor.bottom + GAP;
+    const above = anchor.top - h - GAP;
+    let y = trigger.matches(".stage-pin") || below + h > safe.bottom - INSET ? above : below;
+    const x = Math.max(safe.left + INSET, Math.min(anchor.left + (anchor.width - w) / 2, safe.right - w - INSET));
+    y = Math.max(safe.top + INSET, Math.min(y, safe.bottom - h - INSET));
+    boxes.push({label, x, y, w, h, active});
+  }
+  if (boxes.length > 1) nudge(boxes, safe);
+  for (const box of boxes) {
+    box.label.style.left = box.x.toFixed(1) + "px";
+    box.label.style.top = box.y.toFixed(1) + "px";
+  }
+}
+
+// Simple vertical collision nudge: push overlapping plates down, then back up if they
+// ran past the safe rect. The focused or hovered plate keeps its place.
+function nudge(boxes, safe) {
+  const settle = (order, step) => {
+    const placed = [];
+    for (const box of order) {
+      for (let guard = 0; guard < boxes.length; guard++) {
+        const hit = placed.find(other => overlaps(box, other));
+        if (!hit) break;
+        box.y = step > 0 ? hit.y + hit.h + 4 : hit.y - box.h - 4;
+      }
+      placed.push(box);
+    }
+  };
+  const byY = (a, b) => (b.active - a.active) || a.y - b.y;
+  settle([...boxes].sort(byY), 1);
+  const limit = safe.bottom - INSET;
+  if (boxes.some(box => box.y + box.h > limit)) {
+    for (const box of boxes) box.y = Math.min(box.y, limit - box.h);
+    settle([...boxes].sort((a, b) => (b.active - a.active) || (b.y + b.h) - (a.y + a.h)), -1);
+  }
+  for (const box of boxes) box.y = Math.max(safe.top + INSET, box.y);
+}
+
+// A 1 px brass line along the projected hit region of the hovered/focused object.
+// The polygon lives inside the clipped button, so only its inner half shows.
+function syncEdge(trigger) {
+  if (edgeTrigger && edgeTrigger !== trigger) edgeTrigger.classList.remove("lit");
+  edgeTrigger = trigger;
+  if (!trigger || !trigger.classList.contains("hotspot")) return;
+  const poly = trigger.style.getPropertyValue("--clip-poly");
+  if (!poly) return;
+  let svg = trigger.querySelector(":scope > .region-edge");
+  if (!svg) {
+    svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "region-edge");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+    svg.append(document.createElementNS(SVG_NS, "polygon"));
+    trigger.prepend(svg);
+  }
+  if (svg.dataset.poly !== poly) {
+    svg.dataset.poly = poly;
+    svg.firstChild.setAttribute("points", poly.replace(/^polygon\(|\)$/g, "").replace(/%/g, ""));
+  }
+  trigger.classList.add("lit");
+}
+
+function track() {
+  if (!shown.size) {
+    tracking = false;
+    return;
+  }
+  positionLabels();
+  requestAnimationFrame(track);
+}
+
+function updateTooltip() {
+  const next = wantedLabels();
+  for (const label of shown.keys()) {
+    if (next.has(label)) continue;
+    try { label.hidePopover(); } catch { /* removed with its room */ }
+    label.classList.remove("plate-active");
+  }
+  for (const [label, {active}] of next) {
+    if (!shown.has(label)) {
+      label.setAttribute("popover", "manual");
+      try { label.showPopover(); } catch { next.delete(label); continue; }
+    }
+    label.classList.toggle("plate-active", active);
+  }
+  shown = next;
+  syncEdge([...next.values()].find(info => info.active)?.trigger);
+  positionLabels();
+  if (shown.size && !tracking) {
+    tracking = true;
+    requestAnimationFrame(track);
+  }
 }
 
 if (typeof HTMLElement.prototype.showPopover === "function") {
@@ -66,6 +215,15 @@ if (typeof HTMLElement.prototype.showPopover === "function") {
   hotspots.addEventListener("focusout", () => queueMicrotask(updateTooltip));
   window.addEventListener("scroll", updateTooltip, {passive: true});
   new ResizeObserver(updateTooltip).observe(scene);
+  // New buttons (room change, inspected state, pins) and busy/ready flips re-evaluate the plates.
+  new MutationObserver(() => queueMicrotask(updateTooltip))
+    .observe(hotspots, {childList: true, attributes: true, attributeFilter: ["aria-disabled", "hidden"], subtree: true});
+}
+
+/** The engine's display name for a hotspot in the current room (its button label). */
+export function hotspotName(id) {
+  const button = [...hotspots.querySelectorAll(".hotspot")].find(b => b.dataset.target === id);
+  return button?.querySelector(".hotspot-label")?.textContent || "";
 }
 
 function place(button, box) {
@@ -112,6 +270,7 @@ async function enterStage(key, id) {
       if (stage === rendered) restoreFlat();
     });
     scene.classList.add("eye-level-room");
+    if (stagePaused) stage.pause?.();
   } catch {
     if (stageKey === key) restoreFlat();
   }
@@ -151,6 +310,7 @@ function buttonFor(action, item, box) {
   const label = document.createElement("span");
   label.className = "hotspot-label";
   label.textContent = item.name;
+  if (locked && item.locked_text) label.dataset.locked = item.locked_text;
   button.append(icon, label);
   place(button, box);
   return button;
@@ -195,6 +355,7 @@ export function showRoom(view) {
     previousItems = signature;
   }
   byId("deck").textContent = "Deck " + room.deck.map(n => String(n).padStart(2, "0")).join(" / ");
+  showDeck(room.deck);
   byId("room").textContent = room.name;
   byId("turn").textContent = view.turn;
   byId("present").hidden = !view.npcs_present.length;
@@ -251,6 +412,7 @@ export function clearRoom() {
   delete document.body.dataset.room;
   hotspots.replaceChildren();
   byId("deck").textContent = "Saved investigation";
+  showDeck([]);
   byId("room").textContent = "Save unavailable";
   byId("turn").textContent = "—";
   image.hidden = true;

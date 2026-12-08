@@ -69,7 +69,7 @@ def test_two_tabs_double_open_one_entry(browser, local_game, playwright):
         for page in (first, second):
             page.goto(local_game)
             page.locator("body[data-mode=ready]").wait_for()
-            page.locator(".masthead .journal-open").click()
+            page.locator(".hud-dock .journal-open").click()
 
             requests = []
             counts.append(requests)
@@ -111,7 +111,7 @@ def test_review_keeps_focus_on_related_evidence(browser, local_game, playwright,
     page.add_init_script(f"localStorage.setItem({SLOT!r}, {token!r})")
     page.goto(local_game)
     page.locator("body[data-mode=ready]").wait_for()
-    page.locator(".masthead .journal-open").click()
+    page.locator(".hud-dock .journal-open").click()
     hold_review_lock(page)
     link = page.get_by_role("link", name="Olivia's preliminary observations")
     try:
