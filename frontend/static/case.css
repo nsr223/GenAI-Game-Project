@@ -113,12 +113,20 @@
 .transcript:has(#reaction:not([hidden])) :is(#empty, #lines) { display: none; }
 #dialogue:has(#reaction:not([hidden])) #choices { display: none; }
 
-/* ---------- ending: the record card on dark maritime ink ----------------------------- */
-body:has(#ending:not([hidden])) {
-  background: radial-gradient(ellipse at 50% 30%, #18303a 0%, var(--ink-900) 70%) fixed, var(--ink-900);
+/* ---------- ending: the record card over the exterior painting ---------------------- */
+#ending {
+  isolation: isolate; min-height: 100dvh; display: grid; align-items: center;
+  padding: clamp(64px, 8vh, 92px) clamp(16px, 4vw, 48px);
 }
-#ending { min-height: 100dvh; display: grid; align-items: center; padding: 2rem 0; }
-#ending article {
+.ending-art, #ending::before {
+  position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.ending-art { z-index: -2; object-fit: cover; object-position: right center; }
+#ending::before {
+  content: ""; z-index: -1;
+  background: radial-gradient(ellipse at center, rgb(10 18 22 / .14) 25%, rgb(10 18 22 / .52) 100%);
+}
+#ending .ending-card {
   position: relative; width: min(40rem, 100%); margin-inline: auto; padding: clamp(1.4rem, 4vw, 3rem);
   border-radius: 6px; border-top: 4px solid var(--brass); color: var(--ink-text);
   background-color: var(--paper); background-image: var(--grain);
@@ -126,6 +134,7 @@ body:has(#ending:not([hidden])) {
 }
 #ending .eyebrow { color: var(--paper-brass); }
 #ending-title { margin: 4px 0 14px; color: var(--ink-text); font: 400 calc(44px * var(--ui-scale))/1.05 var(--display); letter-spacing: -.02em; }
+#ending-title:focus { outline: none; }
 #ending-text { margin: 0 0 18px; font: 400 calc(21px * var(--ui-scale))/1.5 var(--serif); white-space: pre-wrap; }
 #ending-counts {
   margin: 0 0 20px; padding-top: 12px; border-top: 1px solid var(--rule);

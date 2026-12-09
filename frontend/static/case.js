@@ -159,6 +159,9 @@ export function setupCase({journal, perform, canAct, sessionOnly}) {
         el("ending-recovery").append(el("recovery"), el("without-saving"));
         el("ending-text").textContent = result.ending;
         ending.dataset.outcome = result.outcome || ""; // audio.js picks the ending music
+        const art = ending.dataset.outcome === "substantiated" ? "ending_dawn" : "ending_storm";
+        const artUrl = `/static/art/scenes/${art}.webp`;
+        if (el("ending-art").getAttribute("src") !== artUrl) el("ending-art").src = artUrl;
         const counts = [[result.view.turn, "turn"], [result.journal.evidence.length, "entry"], [result.journal.statements.length, "statement"]];
         el("ending-counts").textContent = counts.map(([n, noun]) => n + " " +
           (n === 1 ? noun : noun === "entry" ? "entries" : noun + "s")).join(" · ");

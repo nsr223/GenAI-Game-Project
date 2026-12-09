@@ -106,7 +106,7 @@ function scheduleEvent() {
   const [lo, hi] = cfg.interval_s;
   eventTimer = setTimeout(() => {
     const room = document.body.dataset.room;
-    const quiet = humActive || !el("ending")?.hidden || !room;
+    const quiet = humActive || !el("title-screen")?.hidden || !el("ending")?.hidden || !room;
     if (!quiet) {
       const options = cfg.events.map(e => ({...e, weight: (e.rooms?.[room] ?? e.weight)})).filter(e => e.weight > 0);
       let pick = Math.random() * options.reduce((sum, e) => sum + e.weight, 0);
@@ -206,6 +206,7 @@ function watch(node, attributes, callback) {
 }
 
 function currentScreen() {
+  if (!el("title-screen").hidden) return "title";
   if (el("ending") && !el("ending").hidden) return el("ending").dataset.outcome === "substantiated" ? "ending" : "ending_wrong";
   if (el("case-file")?.open || el("decision")?.open) return "accusation";
   // The title theme opens every session and hands over to the investigation loop when it ends.
@@ -221,6 +222,7 @@ async function start() {
   master.gain.value = muted ? 0 : 1;
   master.connect(ctx.destination);
   [musicBus, ambienceBus, sfxBus] = [0, 1, 2].map(() => { const g = ctx.createGain(); g.connect(master); return g; });
+  ambienceBus.gain.value = el("title-screen").hidden ? 1 : 0;
   manifest = await fetch(base + "audio.json").then(r => r.json()).catch(() => null);
   if (!manifest) return;
   syncMusic();
@@ -250,9 +252,12 @@ button.append(tip);
 function showState() {
   tip.textContent = muted ? "Sound off" : "Sound on";
   button.setAttribute("aria-pressed", String(!muted));
+  el("title-sound").setAttribute("aria-pressed", String(!muted));
 }
 showState();
 button.onclick = toggle;
+el("title-sound").onclick = toggle;
+el("title-begin").addEventListener("click", start);
 const dock = document.querySelector(".hud-dock");
 if (dock) dock.prepend(button);
 else {
@@ -279,6 +284,10 @@ watch(el("dialogue"), ["open"], () => { if (el("dialogue").open) play("chair_scr
 watch(el("case-file"), ["open"], () => { if (el("case-file").open && currentTrack !== "accusation") play("accusation_open"); syncMusic(); });
 watch(el("decision"), ["open"], syncMusic);
 watch(el("ending"), ["hidden", "data-outcome"], syncMusic);
+watch(el("title-screen"), ["hidden"], () => {
+  if (ctx) ramp(ambienceBus.gain, el("title-screen").hidden ? 1 : 0, 0.3);
+  syncMusic();
+});
 watch(el("journal"), ["open"], () => { if (el("journal").open) play("journal_open"); });
 
 window.gameAudio = {play, music, toggle};

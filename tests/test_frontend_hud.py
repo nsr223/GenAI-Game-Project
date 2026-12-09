@@ -2,13 +2,16 @@
 full-bleed stage (Phase 1), the observation caption, nameplates and dialogue rail (Phase 2)."""
 from __future__ import annotations
 
+from copy import deepcopy
 from html.parser import HTMLParser
 from pathlib import Path
 import re
 
+from PIL import Image
 import pytest
 
-from tests.test_frontend_journal_tabs import local_game, playwright  # noqa: F401 (fixtures)
+from tests.test_frontend_accusation import KEY, accuse, bridge
+from tests.test_frontend_journal_tabs import enter_investigation, local_game, playwright  # noqa: F401 (fixtures)
 from tests.test_frontend_stage import (  # noqa: F401 (fixture)
     capture_errors,
     capture_external_requests,
@@ -44,6 +47,113 @@ def _parse():
     parser = _Elements()
     parser.feed((STATIC / "index.html").read_text())
     return parser.found
+
+
+@pytest.mark.parametrize("scene", ["title_storm", "ending_dawn", "ending_storm"])
+def test_exterior_art_is_local_and_optimized(scene):
+    path = STATIC / "art" / "scenes" / f"{scene}.webp"
+    assert 0 < path.stat().st_size < 450_000
+    with Image.open(path) as art:
+        assert art.format == "WEBP"
+        assert art.size == (1600, 900)
+        art.load()
+
+
+def test_fresh_title_pauses_the_stage_and_resumed_case_opens_directly(webgl_browser, local_game):
+    with webgl_browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="no-preference") as page:
+        page.add_init_script(
+            """window.__raf = 0;
+            const raf = window.requestAnimationFrame.bind(window);
+            window.requestAnimationFrame = cb => { window.__raf++; return raf(cb); };"""
+        )
+        errors = capture_errors(page)
+        external = capture_external_requests(page, local_game)
+        rate = "() => new Promise(resolve => { const n = window.__raf; setTimeout(() => resolve(window.__raf - n), 400); })"
+        page.goto(local_game)
+        title = page.locator("#title-screen")
+        title.wait_for()
+        assert title.bounding_box() == {"x": 0, "y": 0, "width": 1440, "height": 900}
+        assert page.locator(".hud").is_hidden()
+        assert page.locator(".title-art").evaluate("img => img.decode().then(() => img.naturalWidth)") == 1600
+        page.locator(".eye-level-room canvas").wait_for(timeout=15000)
+        assert page.evaluate(rate) == 0
+
+        page.keyboard.press("j")
+        page.keyboard.press("Escape")
+        assert not page.locator("dialog[open]").count()
+        page.locator("#title-sound").click()
+        assert page.locator("#title-sound").get_attribute("aria-pressed") == "false"
+        assert page.locator("#sound-toggle").get_attribute("aria-pressed") == "false"
+        duration = title.evaluate("""title => {
+            title.querySelector("#title-begin").click();
+            return title.getAnimations()[0].effect.getTiming().duration;
+        }""")
+        assert duration == 280
+        title.wait_for(state="hidden")
+        assert page.locator(".hud").is_visible()
+        assert page.evaluate("sessionStorage.getItem('hud.title-dismissed')") == "1"
+        assert page.evaluate(rate) > 0
+
+        page.reload()
+        page.locator("body[data-mode=ready]").wait_for()
+        assert title.is_hidden()
+        page.locator("#menu-open").click()
+        page.locator("#title-open").click()
+        title.wait_for()
+        page.emulate_media(reduced_motion="reduce")
+        assert title.evaluate("""title => {
+            title.querySelector("#title-begin").click();
+            return title.hidden && title.getAnimations().length === 0;
+        }""")
+        move(page, "crew_quarters")
+        page.evaluate("sessionStorage.clear()")
+        page.reload()
+        page.locator("body[data-mode=ready][data-room=crew_quarters]").wait_for()
+        assert int(page.locator("#turn").text_content()) > 0
+        assert title.is_hidden()
+        assert not errors
+        assert not external
+
+
+def _closed_save(content, outcome):
+    if outcome == "substantiated":
+        game = bridge(content, full=True)
+        target = content.rules["accusation"]["culprit"]
+    else:
+        content = deepcopy(content)
+        content.rules["accusation"]["allow_continue_after_failure"] = False
+        game = bridge(content)
+        target = "sarah_morgan"
+    result = accuse(content, pack_game(game, KEY), target)
+    assert result["outcome"] == outcome
+    return result["save"]
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1280, 720)])
+@pytest.mark.parametrize("outcome,art", [("substantiated", "ending_dawn"), ("inconclusive", "ending_storm")])
+def test_ending_art_fills_the_viewport(webgl_browser, local_game, content, width, height, outcome, art):
+    with webgl_browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce") as page:
+        errors = capture_errors(page)
+        external = capture_external_requests(page, local_game)
+        token = _closed_save(content, outcome)
+        page.add_init_script(f"localStorage.setItem({SLOT!r}, {token!r})")
+        page.goto(local_game)
+        ending = page.locator(f'#ending[data-outcome="{outcome}"]')
+        ending.wait_for()
+        image = ending.locator("#ending-art")
+        assert image.get_attribute("src") == f"/static/art/scenes/{art}.webp"
+        assert image.evaluate("img => img.decode().then(() => img.naturalWidth)") == 1600
+        assert image.bounding_box() == {"x": 0, "y": 0, "width": width, "height": height}
+        assert _inside(ending.locator(".ending-card").bounding_box(), width, height)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight")
+        assert page.locator("#title-screen").is_hidden()
+        ending.locator("#ending-new").click()
+        page.locator("#decision-confirm").click()
+        page.locator("body[data-mode=ready][data-room=cabin_player]").wait_for()
+        assert page.locator("#title-screen").is_hidden()
+        assert ending.is_hidden()
+        assert not errors
+        assert not external
 
 
 def _one(found, **match):
@@ -372,8 +482,7 @@ def test_prominent_character_and_clear_back_exit(webgl_browser, local_game, play
     with webgl_browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce") as page:
         errors = capture_errors(page)
         external = capture_external_requests(page, local_game)
-        page.goto(local_game)
-        page.locator("body[data-mode=ready][data-room=cabin_player]").wait_for()
+        enter_investigation(page, local_game)
         page.locator(".eye-level-room canvas").wait_for()
 
         door = page.locator(".eye-level-room [data-target=crew_quarters] .symbol")
@@ -410,8 +519,7 @@ def test_glowing_stairwell_opening_is_clickable(webgl_browser, local_game):
     with webgl_browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
         errors = capture_errors(page)
         external = capture_external_requests(page, local_game)
-        page.goto(local_game)
-        page.locator("body[data-mode=ready]").wait_for()
+        enter_investigation(page, local_game)
         move(page, "crew_quarters")
         move(page, "main_corridor")
         page.locator(".eye-level-room canvas").wait_for()

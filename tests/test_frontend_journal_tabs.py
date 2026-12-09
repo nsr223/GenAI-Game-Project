@@ -3,6 +3,7 @@
 import os
 import shutil
 import socket
+import sys
 from pathlib import Path
 from threading import Thread
 
@@ -31,7 +32,8 @@ def browser(playwright):
         executable = chrome if Path(chrome).is_file() else pw.chromium.executable_path
         if not Path(executable).is_file():
             pytest.skip("Chrome or Chromium required for the browser regression")
-        instance = pw.chromium.launch(executable_path=executable)
+        args = ["--use-gl=angle", "--use-angle=metal"] if sys.platform == "darwin" else []
+        instance = pw.chromium.launch(executable_path=executable, args=args)
         try:
             yield instance
         finally:
@@ -55,6 +57,14 @@ def local_game(playwright, monkeypatch):
             thread.join(timeout=10)
 
 
+def enter_investigation(page, base_url):
+    page.goto(base_url)
+    page.locator("body[data-mode=ready]").wait_for()
+    if page.locator("#title-screen").is_visible():
+        page.locator("#title-begin").click()
+        page.locator("#title-screen").wait_for(state="hidden")
+
+
 def hold_review_lock(page):
     page.evaluate("""slot => new Promise(acquired => {
         navigator.locks.request(slot, () =>
@@ -67,8 +77,7 @@ def test_two_tabs_double_open_one_entry(browser, local_game, playwright):
         first, second = context.new_page(), context.new_page()
         counts = []
         for page in (first, second):
-            page.goto(local_game)
-            page.locator("body[data-mode=ready]").wait_for()
+            enter_investigation(page, local_game)
             page.locator(".hud-dock .journal-open").click()
 
             requests = []
