@@ -45,7 +45,7 @@ class _Elements(HTMLParser):
 
 def _parse():
     parser = _Elements()
-    parser.feed((STATIC / "index.html").read_text())
+    parser.feed((STATIC / "index.html").read_text(encoding="utf-8"))
     return parser.found
 
 
@@ -173,13 +173,13 @@ def test_vendored_fonts_are_offline_licensed_and_small():
     }
     assert sum(f.stat().st_size for f in files) <= 300 * 1024
     for name in ("instrument-serif", "source-serif-4", "ibm-plex-mono"):
-        assert "SIL Open Font License" in (FONTS / f"OFL-{name}.txt").read_text()
-    css = (STATIC / "scene.css").read_text()
+        assert "SIL Open Font License" in (FONTS / f"OFL-{name}.txt").read_text(encoding="utf-8")
+    css = (STATIC / "scene.css").read_text(encoding="utf-8")
     urls = re.findall(r'url\("([^"]+\.woff2)"\)', css)
     assert urls and all((STATIC / url).is_file() for url in urls)
     for path in (STATIC / "index.html", STATIC / "scene.css", STATIC / "hud.js", STATIC / "dialogue.css"):
         # Inline SVG cursors name the SVG namespace; that is an identifier, not a request.
-        text = path.read_text().replace("http://www.w3.org/2000/svg", "")
+        text = path.read_text(encoding="utf-8").replace("http://www.w3.org/2000/svg", "")
         assert not re.search(r"https?://", text), path
 
 
@@ -460,7 +460,7 @@ def _seeded_save(content, room):
     do(game, "ask_olivia_initial_observations")  # Sarah grants records once EV-10 is on record
     do(game, "request_engineering_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
-    do(game, "request_medical_comparison")  # needs EV-09 from the terminal
+    do(game, "request_wet_lab_inspection")  # also grants the medical comparison (A/A decision)
     goto(game, room)
     return pack_game(game, SAVE_SECRET.encode())
 
@@ -567,7 +567,7 @@ def test_phase3_markup_book_record_help_and_no_sketches():
     assert options in parents and help_title["tabindex"] == "-1"
     assert not (STATIC / "sketches").exists()
     for name in ("journal.css", "case.css", "map.css", "journal.js", "case.js", "map.js"):
-        text = (STATIC / name).read_text().replace("http://www.w3.org/2000/svg", "")
+        text = (STATIC / name).read_text(encoding="utf-8").replace("http://www.w3.org/2000/svg", "")
         assert not re.search(r"https?://", text), name
 
 

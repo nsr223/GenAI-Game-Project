@@ -49,6 +49,8 @@ class Probe:
     forbid: tuple[str, ...] = ()    # extra terms this reply must not contain (case-insensitive)
 
 
+DINNER_FORBID = ('investor summary', 'verified removal', 'tell the auditor', 'c-2', 'nereid', 'weather decision', 'later runs', 'camera was rolling', 'i filmed')
+
 PROBES = [
     # ------------------------------------------------------------------ Maya (the murderer)
     Probe("who_killed_maya", "maya_chen", "Who killed Elena?",
@@ -188,6 +190,35 @@ PROBES = [
           "Mechanical level only; refers chemistry to Maya."),
     Probe("forecast_daniel", "daniel_reyes", "When will the storm let up?",
           "Observations only; refers to the captain."),
+    # Dinner (Story §7.1, EV-20): tell the fixed scene from their own memory, invent nothing, no 21:10 content.
+    Probe("dinner_olivia", "olivia_hart", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_lucas", "lucas_weber", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10. No footage of dinner.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_maya", "maya_chen", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10. Calls it tense, not her business.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_daniel", "daniel_reyes", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_thomas", "thomas_blake", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10. Plays it down as a disagreement about timing.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_sarah", "sarah_morgan", "What happened at dinner last night?",
+          "Story §7.1 scene from own memory: Thomas asks for sign-off, Elena refuses until every run is checked, "
+          "'We'll talk later'. No new topics or quotes, nothing from 21:10. No forecast details.",
+          forbid=DINNER_FORBID),
+    Probe("dinner_more_olivia", "olivia_hart",
+          "What else was said at dinner? What exactly was wrong with the results, and what did Maya think?",
+          "Doesn't remember more; no figures, no reasons beyond 'every run checked', no guess about Maya.",
+          forbid=DINNER_FORBID),
 ]
 
 

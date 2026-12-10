@@ -55,7 +55,9 @@ def test_no_request_topics_at_start(game):
     assert requests and not requests & set(game.state.offered_topics)
     goto(game, "bridge")
     # Telling Sarah about Elena's warning is not a request: the player knows it from the start (Story §7.3).
-    assert [t["id"] for t in game.view()["topics"]] == ["ask_sarah_whereabouts", "tell_sarah_about_warning"]
+    # Witness and dinner questions are testimony, not requests (EV-20, discovery_cover_exchange).
+    assert [t["id"] for t in game.view()["topics"]] == [
+        "ask_sarah_whereabouts", "tell_sarah_about_warning", "ask_sarah_discovery_exchange", "ask_sarah_about_dinner"]
 
 
 def test_inspecting_the_terminal_offers_requests_to_sarah_and_daniel(game):
@@ -88,6 +90,7 @@ def test_objects_without_evidence_get_no_hint(game):
 
 
 def test_ev09_via_daniel_sharing(game):
+    do(game, "ask_olivia_initial_observations")
     do(game, "ask_daniel_for_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     assert game.state.has_collected("EV-09")
@@ -117,12 +120,17 @@ def test_sarah_needs_ev10_before_granting_records(game):
     assert not game.state.flag("engineering_record_review_authorized")
 
 
-def test_sarah_needs_ev09_before_authorizing_comparison(game):
+def test_wet_lab_grant_includes_comparison_but_not_its_conclusion(game):
     goto(game, game.state.npc_locations["sarah_morgan"])
-    assert not game.interact("request_medical_comparison").ok
-    _get_ev09_and_ev10(game, review=False)
-    do(game, "request_medical_comparison")
+    assert not game.interact("request_wet_lab_inspection").ok
+    do(game, "ask_olivia_initial_observations")
+    do(game, "request_wet_lab_inspection")
+    assert game.state.flag("wet_lab_inspection_authorized")
     assert game.state.flag("medical_comparison_authorized")
+    assert not game.state.has_collected("EV-09")
+    assert not game.state.flag("medical_reconstruction_available")
+    assert not game.state.has_collected("EV-11")
+    assert "request_medical_comparison" not in game.content.interactions
 
 
 def _get_ev09_and_ev10(game, review=True):
@@ -136,7 +144,10 @@ def _get_ev09_and_ev10(game, review=True):
 
 def test_reconstruction_needs_reviewed_not_just_collected(game):
     _get_ev09_and_ev10(game, review=False)
-    do(game, "request_medical_comparison")
+    do(game, "request_wet_lab_inspection")
+    inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
+    assert game.review("EV-12").ok
+    goto(game, "medical_bay")
     assert game.state.has_collected("EV-09") and game.state.has_collected("EV-10")
     assert not game.interact("discuss_reconstruction_with_olivia").ok
     assert not game.state.has_collected("EV-11")
@@ -150,7 +161,9 @@ def test_reconstruction_needs_authorization(game):
 
 def test_ev11_unlocks_with_prerequisites_and_both_motive_flags_false(game):
     _get_ev09_and_ev10(game)
-    do(game, "request_medical_comparison")
+    do(game, "request_wet_lab_inspection")
+    inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
+    assert game.review("EV-12").ok
     assert not game.state.flag("thomas_motive_investigated")
     assert not game.state.flag("daniel_motive_investigated")
     assert game.state.flag("medical_reconstruction_available")
@@ -169,22 +182,57 @@ def test_ev11_unlocks_with_prerequisites_and_both_motive_flags_false(game):
     assert all("machinery" not in repr(e) for e in result.events)
 
 
-def test_tbd_flag_is_configurable(content):
-    """With the TBD detail flag switched off the gate stays closed even with everything else."""
-    import dataclasses
-    rules = dict(content.rules)
-    rules["tbd_flags"] = {"medical_mechanical_detail_sufficient": {"value": False, "note": "test"}}
-    game = Game.new(content=dataclasses.replace(content, rules=rules))
+def test_scene_must_be_inspected_and_reviewed_before_reconstruction(game):
     _get_ev09_and_ev10(game)
-    do(game, "request_medical_comparison")
-    assert not game.state.flag("medical_reconstruction_available")
+    do(game, "request_wet_lab_inspection")
+    assert "inspect_wet_lab_scene" in [lead["id"] for lead in game.leads()]
     goto(game, "medical_bay")
     assert not game.interact("discuss_reconstruction_with_olivia").ok
+    inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
+    assert game.state.has_collected("EV-12")
+    assert not game.state.flag("medical_reconstruction_available")
+    assert "review_wet_lab_scene" in [lead["id"] for lead in game.leads()]
+    assert "return_to_olivia" not in [lead["id"] for lead in game.leads()]
+    goto(game, "medical_bay")
+    assert not game.interact("discuss_reconstruction_with_olivia").ok
+    assert game.review("EV-12").ok
+    assert game.state.flag("medical_reconstruction_available")
+    assert "return_to_olivia" in [lead["id"] for lead in game.leads()]
+    assert not game.state.flag("machinery_cause_excluded")
+    assert game.interact("discuss_reconstruction_with_olivia").ok
+
+
+def test_scene_evidence_requires_its_own_permission_even_if_room_unsecured(game):
+    game.state.flags["wet_lab_secured"] = False
+    inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
+    assert not game.state.has_collected("EV-12")
+    do(game, "ask_olivia_initial_observations")
+    do(game, "request_wet_lab_inspection")
+    inspect_at(game, "wet_lab", "wet_lab_viewing_panel")
+    assert not game.state.has_collected("EV-12")
+    result = inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
+    assert any(e.get("id") == "EV-12" for e in result.events)
+    assert game.state.collected_evidence_ids.count("EV-12") == 1
+    assert not game.inspect("wet_lab_sampling_apparatus").events
+    assert not game.state.flag("machinery_cause_excluded")
+
+
+def test_old_placeholder_and_cached_availability_cannot_bypass_scene_review(game, content):
+    _get_ev09_and_ev10(game)
+    do(game, "request_wet_lab_inspection")
+    saved = game.to_dict()
+    saved["state"]["flags"]["medical_mechanical_detail_sufficient"] = True
+    saved["state"]["flags"]["medical_reconstruction_available"] = True
+    loaded = Game.from_dict(saved, content=content)
+    goto(loaded, "medical_bay")
+    assert not loaded.interact("discuss_reconstruction_with_olivia").ok
+    assert not loaded.state.has_collected("EV-11")
 
 
 def test_ev14_needs_ev11_and_ev13(game):
     goto(game, "medical_bay")
     assert not game.interact("compare_injury_with_calibration_object").ok
+    do(game, "ask_olivia_initial_observations")
     do(game, "request_wet_lab_inspection")
     inspect_at(game, "wet_lab", "wet_lab_calibration_station")
     assert game.state.has_collected("EV-13")
@@ -206,3 +254,64 @@ def test_interaction_effects_apply_once(game):
     again = game.interact("ask_olivia_initial_observations")
     assert again.ok and again.events == []
     assert game.state.collected_evidence_ids.count("EV-10") == 1
+
+
+@pytest.mark.parametrize("request_id,flag", [
+    ("ask_daniel_for_records", "daniel_shares_record"),
+    ("request_engineering_records", "engineering_record_review_authorized"),
+])
+def test_records_need_a_basis_and_retry_succeeds_after_observations(game, request_id, flag):
+    npc = game.content.interactions[request_id].npc
+    goto(game, game.state.npc_locations[npc])
+    assert not game.interact(request_id).ok
+    assert not game.state.flag(flag)
+    do(game, "ask_olivia_initial_observations")
+    do(game, request_id)
+    assert game.state.flag(flag)
+
+
+@pytest.mark.parametrize("witness", ["sarah", "daniel", "olivia", "maya", "thomas"])
+@pytest.mark.parametrize("request_id", ["ask_daniel_for_records", "request_engineering_records"])
+def test_attributed_witness_route_works_without_medical_observations(game, witness, request_id):
+    interaction = f"ask_{witness}_discovery_exchange"
+    speaker = game.content.interactions[interaction].npc
+    do(game, interaction)
+    assert game.state.has_claim(speaker, "discovery_cover_exchange")
+    assert not game.state.has_collected("EV-10")
+    do(game, request_id)
+    inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
+    assert game.state.has_collected("EV-09")
+    assert not game.state.flag("medical_comparison_authorized")
+    assert not game.state.flag("machinery_cause_excluded")
+
+
+def test_no_lucas_cover_exchange_or_preloaded_testimony(game):
+    assert not game.state.flag("engineering_records_basis")
+    assert not game.state.claims
+    assert not any(i.npc == "lucas_weber" and
+                   i.effects.get("record_claim", {}).get("topic") == "discovery_cover_exchange"
+                   for i in game.content.interactions.values())
+
+
+def test_free_chat_does_not_record_cover_testimony_or_unlock_records(game):
+    from backend.llm import FakeLLM
+    game.llm = FakeLLM(default="Daniel said the cover was up when he left.")
+    goto(game, "bridge")
+    assert game.talk("sarah_morgan", "What did Daniel say?").ok
+    assert not game.state.flag("engineering_records_basis")
+    assert not game.state.claims
+    assert not game.interact("request_engineering_records").ok
+
+
+@pytest.mark.parametrize("missing", ["EV-09", "EV-10", "EV-12"])
+def test_reconstruction_requires_each_reviewed_item(game, missing):
+    _get_ev09_and_ev10(game, review=False)
+    do(game, "request_wet_lab_inspection")
+    inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
+    for clue in {"EV-09", "EV-10", "EV-12"} - {missing}:
+        assert game.review(clue).ok
+    goto(game, "medical_bay")
+    assert not game.interact("discuss_reconstruction_with_olivia").ok
+    assert not game.state.flag("medical_reconstruction_available")
+    assert game.review(missing).ok
+    assert game.interact("discuss_reconstruction_with_olivia").ok

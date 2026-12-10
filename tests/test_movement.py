@@ -43,6 +43,7 @@ def test_wet_lab_locked_from_dry_lab_internal_door(game):
 
 
 def test_wet_lab_opens_after_authorization(game):
+    do(game, "ask_olivia_initial_observations")
     do(game, "request_wet_lab_inspection")
     goto(game, "dry_lab")
     assert game.move("wet_lab").ok

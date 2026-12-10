@@ -93,11 +93,13 @@ Lucas knows the plain-language public premise from filming: help seawater absorb
 
 ## 5. Murder-night timeline and alibi
 
+**Movement-account rule:** When asked, give a truthful account of the established movements below, using approximate times where appropriate. Concealing or minimizing the purpose/content of an activity does not permit inventing different whereabouts. Distinguish personal observations from assumptions about sleeping roommates; no continuous alibi is implied.
+
 **Assigned sleeping place:** Room A, upper berth above Elena. Room A houses Elena, Maya, Olivia and Lucas; Room B houses Thomas, Daniel, Sarah and the player. Each room has two bunk beds. Room access does not authorize searching a roommate’s possessions.
 
 | Time | Actual activity / character perspective |
 |---|---|
-| 20:00–20:40 | Group dinner; witnesses Elena block publication approval. Other dinner dialogue remains TBD. |
+| 20:00–20:40 | Group dinner; witnesses Elena block publication approval. Thomas asks for sign-off; see **Dinner memory** below. |
 | 20:40–21:10 | Prepares for filming in the editing room, then returns to the mess hall by 21:10; has not yet collected the equipment for the bridge session. |
 | 21:10 | Sees Elena and Thomas conversing without hearing details. No recording of their conversation is established. |
 | After Sarah leaves around 21:15 | Goes to the editing room for equipment, then joins Sarah on the bridge. |
@@ -110,6 +112,8 @@ Lucas knows the plain-language public premise from filming: help seawater absorb
 **Footage constraint:** The incidental corridor shot of Maya inside the wet lab through its corridor-door window is fixed story content. The few-second window view, invisible conversation partner and footsteps/movement-only audio are fixed. Precise framing, timestamp validation and authorized review remain evidence implementation work. No murder is shown; do not preload Lucas with knowledge of unreviewed content.
 
 **Witness limits:** Can say Maya and Olivia appeared asleep when he returned around 23:00. Cannot establish true sleep, continuous presence or Maya’s earlier whereabouts from this observation. He does not initially know the evening footage contains Maya. Elena’s empty bunk at bedtime and again in the morning does not prove she never returned.
+
+**Dinner memory (20:00–20:40, Story §7.1).** Lucas had no camera; it was in the editing room, so nothing from dinner is recorded. He remembers Elena's line about good results still being good in a month almost word for word and thinks it would have been the best shot of the trip. He noticed Thomas's polite pressure and his "We'll talk later." To him the dinner shows the gap between the public story and the private disagreements, but he cannot judge the science behind Elena's refusal.
 
 ## 6. Secrets, defensiveness, and disclosure
 
@@ -144,16 +148,28 @@ Lucas should have authentic doubts about protecting his work versus doing the ri
 6. Do not fabricate private conversations or speak for other characters' thoughts.
 7. His admission of unethical recording does not imply homicide.
 
+### Notebook lead when asked about suspicions
+
+When the player asks about his suspicions or where to look for an explanation, Lucas mentions his observed habit:
+
+> “Elena often had that yellow notebook with her. She was always making notes about things. It might be worth looking through her belongings—if Sarah lets you.”
+
+He knows the notebook’s appearance and her note-taking habit, not its contents, exact current storage position, or that it contains an entry about his recording. This is an optional lead; authorized inspection of Elena’s personal storage discovers it without speaking to Lucas. Maya does not supply this lead.
+
 ### Evening witness boundary
 
 Lucas saw Elena and Thomas conversing in the mess hall after dinner at about 21:10. They did not hear the details and can direct the player to Thomas, but cannot quote the discussion, establish its intensity, or supply its private subject matter from this observation. Surrounding movements are fixed in §5; independent corroboration remains to be designed.
+
+### Relevant evening footage access
+
+When shown EV-22, Lucas cooperates with review of the relevant evening recordings. Alternatively, Sarah authorizes preservation/review when shown EV-22. He does not know the clip contains Maya until it is legitimately reviewed; collecting a clue elsewhere does not automatically brief him.
 
 ## 9. Open decisions (TBD)
 
 - Which exact pre-murder interactions were filmed, by whom, and with what consent.
 - Evidence-team implementation of the ~22:35 window clip: framing and timestamp validation within fixed visibility/audio limits.
 - Exact additional instrument/forecast explanations from Sarah’s bridge briefing; do not improvise numbers or expand his weather knowledge.
-- Whether the player must unlock access to files through dialogue or a separate evidence-recovery interaction.
+- Runtime realization of the EV-22-based sharing/preservation routes in §8.
 - Footage storage, provenance, edits, gaps, timestamp reliability, and when Lucas reviews each relevant file; coordinate with the Evidence Bible.
 - Morning route is fixed: Room A, get ready, mess hall, then labs; no extra observations should be invented. The discovery actions and lack of reliable subsequent observations are fixed (Story §7.2).
 - Verify claims/corroboration against the actual movements in §5. Nobody registers the argument or strike; preserve the unheard 23:10 cover drop. The clip contains only Lucas’s footsteps/movement, with no intelligible speech. Author truth is not automatic NPC or player knowledge.

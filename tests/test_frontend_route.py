@@ -38,9 +38,9 @@ def test_action_sequence(client):
     assert refused["view"]["location"]["id"] == "main_corridor"
     # The locked door also reveals a question for the captain (topic discovery).
     assert refused["message"] == (locked["locked_text"] + "\nNew topic for Capt. Sarah Morgan · "
-                                  "Ask for a supervised inspection of the wet lab")
+                                  "Explain Olivia's need for scene details and request wet-lab inspection")
     assert {"type": "topic_offered", "npc": "sarah_morgan",
-            "label": "Ask for a supervised inspection of the wet lab"} in refused["events"]
+            "label": "Explain Olivia's need for scene details and request wet-lab inspection"} in refused["events"]
     moved = send(client, "move", refused["save"], "mess_hall")
     forged = send(client, "move", moved["save"], "wet_lab")
     assert forged["view"]["location"]["id"] == "mess_hall"

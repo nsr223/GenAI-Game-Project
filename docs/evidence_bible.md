@@ -214,7 +214,7 @@ These optional testimony leads do not require finding Elena’s notes first and 
 #### `EV-11` — Medical–technical reconstruction (FIXED mechanism; comparative evidence details TBD)
 - **Type / source:** Comparative finding assembled from Olivia's medical observations and verified apparatus behavior. Exclusion rests on the injury/mechanism mismatch, not an estimate proving death before 23:10.
 - **Location / interaction:** `medical_bay` / `medical_report_desk`; conversation with Olivia after relevant documents are available.
-- **Prerequisites:** `EV-09` and `EV-10` reviewed; sufficient authored medical/mechanical detail for comparison (TBD); appropriate authorization/cooperation (Section 6).
+- **Prerequisites:** `EV-09`, `EV-10` and `EV-12` reviewed, plus `medical_comparison_authorized`. Sarah’s approved wet-lab grant includes comparison permission; an explicit discussion with Olivia completes the reconstruction.
 - **Player receives:** Olivia compares the injury with what the apparatus physically did at 23:10. The documented malfunction **cannot account for Elena's fatal injury**; the apparent accident scene demands another explanation. The player need not establish whether death preceded that cycle.
 - **Supports:** `machinery_cause_excluded`, `accident_theory_disproved`.
 - **Does not prove:** Maya's identity or an exact time of death. Neither temporal plausibility nor proof of death before 23:10 is a prerequisite for this conclusion.
@@ -222,12 +222,13 @@ These optional testimony leads do not require finding Elena’s notes first and 
 - **Evidence-design TBD:** Specify the documented contact/reach observations and nearby surfaces that also exclude a cover-induced fall. Do not mark the reconstruction production-ready until that alternative is addressed. No exact time-of-death estimate, unique weapon identification, or full onboard autopsy is required.
 - **Olivia's presentation:** Give the conclusion simply by default. Supply detailed comparisons only when explicitly asked, using her Character Bible examples; concise dialogue must not withhold an available finding.
 
-#### `EV-12` — Sampling-apparatus scene inspection (PROPOSED)
-- **Type / source:** Supervised physical observation and incident photographs.
-- **Location / object:** `wet_lab` / `wet_lab_sampling_apparatus`, `wet_lab_workstation`.
+#### `EV-12` — Sampling-apparatus scene inspection (IMPLEMENTED observations)
+- **Type / source:** Authorized close physical observation; no photograph is required.
+- **Location / object:** `wet_lab` / `wet_lab_sampling_apparatus` (includes the surrounding scene).
 - **Access:** After Sarah grants `wet_lab_inspection_authorized`.
-- **Player receives:** The apparent accident scene has signs of disturbance; precise signs **TBD**.
-- **Supports:** `wet_lab_scene_requires_review`.
+- **Player receives:** Elena lies outside the cover’s swing; the long, straight lower edge has no visible blood or hair; dried blood drops remain at the calibration bench about 2 m from the body; the floor is a studded rubber anti-slip mat (World §3.2, Story §6.2). These are observations to compare with Olivia’s findings, not an automatic exclusion of the apparatus.
+- **Discovery boundary:** Inspecting the wet lab does not reveal the goggles at Elena’s dry-lab workstation. That separate-room descriptive detail remains outside this runtime clue; it is not required for EV-11.
+- **Supports:** `wet_lab_scene_observations_recorded`; review of EV-12 supplies the scene-evidence prerequisite for EV-11.
 - **Does not prove:** Which person disturbed the scene or that the apparatus could not cause the injuries.
 
 #### `EV-13` — Calibration-object discrepancy (FIXED weapon category; PROPOSED traces)
@@ -298,10 +299,10 @@ These optional testimony leads do not require finding Elena’s notes first and 
 
 ### 4.5 Support and optional clues
 
-#### `EV-20` — Dinner argument testimony (PROPOSED)
+#### `EV-20` — Dinner argument testimony (PROPOSED, scene drafted)
 - **Type / source:** Cross-checked recollections from participants.
 - **Location / interaction:** `mess_hall` or permitted NPC conversations.
-- **Player receives:** Elena refused to endorse publication during the 20:00–20:40 dinner. Exact other topics, wording, and participant reactions/recollections are **TBD** (Story §12); do not invent dialogue or import the separate 21:10 confrontation’s private content.
+- **Player receives:** At the 20:00–20:40 dinner Thomas asked Elena to endorse publication of the final results because the funding timeline needed it; she refused until every run had been checked (“If the results are as good as we say they are, they will still be good in a month”), and Thomas ended with “We'll talk later.” Full scene and each participant’s memory: Story §7.1 and each character file §5. Collected as a journal item through a topic button at any of the six NPCs. Do not add dialogue beyond the scene or import the separate 21:10 confrontation’s private content.
 - **Supports:** Context for Thomas's financial motive and general pressure.
 - **Does not prove:** The murderer's identity or the timing of the fatal confrontation.
 
@@ -617,7 +618,7 @@ id: medical_reconstruction_available
 all_of:
   - evidence_reviewed: EV-09
   - evidence_reviewed: EV-10
-  - medical_mechanical_detail_sufficient  # authored comparison requirements TBD
+  - evidence_reviewed: EV-12
   - medical_comparison_authorized
 
 on_completed_interaction:
@@ -628,7 +629,7 @@ on_completed_interaction:
     - machinery_cause_excluded
 ```
 
-`medical_mechanical_detail_sufficient` represents the authored injury/mechanism evidence needed for a defensible comparison, not completion of motive conversations. `medical_comparison_authorized` is a **proposed access flag**; the story reason for granting it is **TBD**. The event handler should check the prerequisite flags itself; a dialogue model cannot invent a shortcut.
+Reviewed EV-12 replaces the former `medical_mechanical_detail_sufficient` placeholder. Sarah grants `medical_comparison_authorized` together with wet-lab inspection after EV-10 and the player’s request explaining Olivia’s need for scene details; no separate permission request or motive confrontation is required. The event handler should check the prerequisite flags itself; a dialogue model cannot invent a shortcut.
 
 ### 10.3 Suggested game-state fields
 

@@ -266,7 +266,7 @@ No single clue should be sufficient by itself. Confession is optional; the evide
 | Time | Canonical event | People directly involved |
 |---|---|---|
 | **18:10** | Elena warns the player about M-17; promises to explain more the next day. | Elena, player |
-| **20:00–20:40** | Group dinner. Elena refuses to endorse publication of the final results. Other discussion details remain TBD. | Entire group |
+| **20:00–20:40** | Group dinner. Thomas asks Elena to endorse publication of the final results; she refuses. Full scene in §7.1. | Entire group, including the player |
 | **21:10** | Thomas confronts Elena in the mess hall after dinner over delaying publication; Lucas and Sarah see the conversation, not its details. | Thomas, Elena |
 | **21:50** | Elena confronts Daniel in his workshop about the previous ecological incident. | Elena, Daniel |
 | **22:15** | Daniel leaves after checking the worn cover support, leaving the cover raised and automatic operation restored without clearing the pending verification task. | Daniel |
@@ -283,7 +283,7 @@ These movements describe what really happened. Claimed accounts, disclosure cond
 
 | Time | Actual movements |
 |---|---|
-| 20:00–20:40 | Everyone attends dinner in the mess hall; nobody is on the bridge. The propulsion engine is on hold, while electrical and monitoring systems stay powered. Sarah has a direct connection to the bridge and receives notifications of unexpected monitored events. This is an intentional story simplification. Elena refuses to endorse publication. The remaining topics, wording, and individual reactions are **TBD**, so NPCs must not invent them when asked. |
+| 20:00–20:40 | Everyone attends dinner in the mess hall; nobody is on the bridge. The propulsion engine is on hold, while electrical and monitoring systems stay powered. Sarah has a direct connection to the bridge and receives notifications of unexpected monitored events. This is an intentional story simplification. Elena refuses to endorse publication. The full scene is fixed below (**Dinner scene**); NPCs must not add topics, quotes or reactions beyond it. |
 | 20:40–21:00 | Elena and Maya finish ordinary research work in the dry lab. Daniel cleans and organizes his workplace in the engineering workshop. Olivia finishes routine medical-bay tasks. The player reviews audit notes in Room B. Thomas stays in the mess hall. Sarah checks the bridge. Lucas goes to the editing room to prepare for filming; he collects the equipment after the later mess-hall visit. |
 | 21:00–21:10 | Elena returns to the mess hall for tea; Maya continues in the dry lab. Sarah briefly returns to the mess hall, where Lucas is also present. |
 | 21:10–21:25 | Thomas confronts Elena in the mess hall. Sarah and Lucas see the conversation without hearing its details or witnessing all of it. Sarah returns to the bridge around 21:15. Lucas then goes to the editing room for his equipment and joins Sarah on the bridge. |
@@ -291,6 +291,19 @@ These movements describe what really happened. Claimed accounts, disclosure cond
 | 21:25–21:45 | Elena resumes work in the dry lab, separately from Maya. Thomas returns to Room B, then comes back to the mess hall for a drink around 21:45. Olivia finishes in the medical bay and joins him. Daniel remains in the workshop. |
 | About 21:45–21:50 | Before leaving the dry lab, Elena tells Maya she is going to see Daniel in his workshop and proposes their private wet-lab meeting shortly after half past ten (22:35); Maya accepts. Maya finishes work and goes to Room A around 21:50. Passing the mess hall, Elena tells Olivia and Thomas she is going to speak to Daniel about an old report, without giving its contents. |
 | 21:50–22:00 | Elena confronts Daniel about C-2 in the workshop. The current apparatus fault is not discussed. |
+
+**Dinner scene (20:00–20:40, mess hall).** Author canon. Each character's own memory of it is in their character file §5; the player can collect it as `EV-20`.
+
+- **Seating:** One long table. Elena sits mid-table with Maya beside her and Thomas opposite. Olivia sits next to Thomas, Sarah at the end nearest the corridor door, Daniel and Lucas at the far end. The player sits next to Sarah and says nothing during the discussion. Lucas's camera is in the editing room; nothing at dinner is filmed or recorded.
+- **20:00–20:15, ordinary meal:** Sarah says exterior deck work stays suspended because of the storm and asks everyone to secure loose equipment in their work areas. She gives no forecast details. Small talk about the weather and the ship's motion.
+- **About 20:15, Thomas raises publication:** He says the funding timeline needs the final M-17 results signed off so publication can be prepared after the return to Galway, and asks Elena to confirm she will endorse them.
+- **Elena's refusal (mostly a monologue, a few minutes):** Calm and firm. She will not endorse publication of the final results. The complete dataset has not been reviewed, and she will not put her name to conclusions before every run has been checked properly: *"If the results are as good as we say they are, they will still be good in a month."* She names no runs, figures, documents or people, does not mention the investor summary or the auditor, and accuses no one.
+- **Thomas:** Stays outwardly polite. He argues that the early results are strong, that the staff and the project depend on momentum, and that a delay sends the wrong signal. He turns to Maya: *"Maya, you've worked with the data. You know what it can do."* Maya answers only, *"The analysis is Elena's. It's her call,"* and says nothing more. Thomas closes with *"Let's not do this over dinner. We'll talk later."*
+- **Sarah** ends the topic: *"That's enough for tonight."* Talk returns to the weather and the voyage home.
+- **Others:** Daniel eats quickly and stays out of the discussion. Olivia watches Elena, who looks tired. Lucas listens closely and regrets not having his camera.
+- **20:40:** The group disperses as described below.
+
+**Boundaries:** The dinner establishes only that Thomas wants sign-off soon and that Elena publicly refuses until every run is checked. It reveals nothing about the later M-17 runs, the investor summary's wording, C-2, Sarah's past decision, Nereid, Elena's later meetings, or the content of the 21:10 conversation. Nobody's behaviour at dinner points to the murderer: Maya's short deferral, Daniel's silence and Sarah's interruption are equally ordinary. NPCs recall only the scene above and their own memory of it; asked for more, they say they don't remember more.
 
 | Person | Actual movements after 22:00 |
 |---|---|
@@ -340,7 +353,15 @@ Daniel can report seeing Elena working in the dry lab during 22:05–22:15. If e
 
 ### 7.3 Opening briefing, access and player handoff
 
-The player arrives last, after the cover exchange and just after Sarah secures the scene. Sarah speaks outside the open wet-lab door, with the scene visible behind her. Olivia continues her examination after her initial assessment. Sarah explains only that Lucas saw Elena on the floor through the window and screamed, the others rushed over, and she opened the door and instructed everyone except Olivia to stay outside. She does **not** mention the cover, Daniel’s actions, suspicions, a cause of death or confirmed murder. Exact speech wording and presentation of Elena’s previous-evening warning remain TBD.
+The player arrives last, after the cover exchange and just after Sarah secures the scene. Sarah speaks outside the open wet-lab door, with the scene visible behind her. Olivia continues her examination after her initial assessment. Sarah explains only that Lucas saw Elena on the floor through the window and screamed, the others rushed over, and she opened the door and instructed everyone except Olivia to stay outside. She does **not** mention the cover, Daniel’s actions, suspicions, a cause of death or confirmed murder. The briefing wording is given below; presentation of Elena’s previous-evening warning is handled separately.
+
+**Opening dialogue:**
+
+> “Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. She’s examining Elena now. Please leave the scene undisturbed.”
+
+**Conditional audit response, only after the player recounts Elena’s warning (not automatically in the initial briefing):**
+
+> “If Elena raised concerns about the M-17 results, follow them up. You may examine the project records in the dry lab and Elena’s personal belongings in Room A. Bring me what you find. That permission doesn’t extend to anyone else’s belongings.”
 
 After the briefing there is a cut. Sarah returns to the bridge, restarts propulsion and resumes control. All six NPCs remain stationary during playable investigation: Sarah on the bridge, Olivia in the medical bay, Thomas in the mess hall, Lucas in the editing room, Daniel in the engineering workshop and Maya in the dry lab. Elena’s body remains in the wet lab with barrier tape marking the protected area. Player control begins in Room B, with access to their own belongings only.
 
@@ -489,7 +510,7 @@ The following details are deliberately not fixed in this initial Story Bible. Th
 
 These decisions also appear in the relevant Character Bible §9. Record consequential events here when resolved; place exact clues in the Evidence Bible and room/access details in the World Bible.
 
-- **Dinner conversation:** Beyond Elena’s refusal to endorse publication, define topics, wording, individual reactions, and what each participant can recall when asked. The 21:10 private confrontation is separate from dinner.
+- ~~**Dinner conversation**~~ — settled (team, 2026-12-02): full scene in §7.1, one memory per character in each character file §5. The 21:10 private confrontation stays separate from dinner.
 - **Daniel’s evidence:** Only past maintenance-check concealment is in scope; exact artifacts, hiding method and location belong in Evidence §12. No murder-night record tampering is established.
 - **Maya's negotiation artifacts:** Email, the offered code/drawings/parameters/test data, the adaptive controller, and the plain-language M-17 reference are fixed. Nereid Technologies is fixed. Define email dates/text, draft terms and revision identifier; Maya’s personal storage and Sarah’s EV-18-based authorization route are fixed. Track Maya's knowledge of Elena's preserved records separately. A completed transfer is not established.
 - **Thomas's financial stakes:** The roughly €8 million prospective round and Thomas’s lead-investor representative role are fixed. Define any clue-relevant commitments, plus whether he attempts to influence the auditor after the death and what evidence supports that encounter.

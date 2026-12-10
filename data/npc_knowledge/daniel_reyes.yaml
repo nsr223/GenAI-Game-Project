@@ -36,8 +36,19 @@ facts:
 
   - id: daniel_dinner
     text: >
-      At dinner last night (20:00-20:40, everyone in the mess hall) Elena refused to endorse publication
-      of the final results.
+      At dinner last night (20:00-20:40, mess hall, everyone there including the auditor) Elena
+      refused to endorse publication of the final M-17 results. Thomas had asked her to around
+      20:15, because the funding timeline needed it. She said the complete dataset had not been
+      reviewed and she would not put her name to conclusions before every run was checked: 'If the
+      results are as good as we say they are, they will still be good in a month.' Thomas stayed
+      polite, said the early results were strong and the project needed momentum, and asked Maya for
+      support; Maya only said 'The analysis is Elena's. It's her call.' Thomas closed with 'Let's
+      not do this over dinner. We'll talk later.' Sarah ended the topic with 'That's enough for
+      tonight.' Earlier in the meal Sarah had said exterior deck work stays suspended. You don't
+      remember anything else being said about it. You kept your head down and ate quickly;
+      scientific sign-off is not your department. You noticed Thomas's 'We'll talk later' and
+      assumed it would get unpleasant. You were privately relieved the discussion never touched
+      engineering or past trials; you keep that to yourself.
     unlock: always
 
   - id: daniel_elena_visit_2150

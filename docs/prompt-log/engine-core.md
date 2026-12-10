@@ -99,3 +99,32 @@ Caveat: personas and knowledge are still stubs, and each probe is a single sampl
 | "When I click the topic there is no natural response. I asked Sarah where she was last night." → "Draft them" | Cause: only Maya's statement was decided. The other five were `tbd: true` placeholders and, by design, not voiced, since the NPCs know nothing about their own evening yet and the model would dodge or invent an alibi. Drafted the five statements from each character file's §5 (actual movements, plus what §5–§6 let them play down: Daniel omits Elena's visit and the fault, Thomas plays down the argument). They are marked PROPOSED in `tbd_note` and stay in the TBD report for Pair B. |
 
 **Rule applied:** requests ("Tell Sarah about the warning") stay fixed text. NPC rule 8 forbids a character announcing a grant, so the model must not voice them.
+
+## Permission selection A/A (2026-12-02)
+
+User selection: “1. A / 2. A” — combine wet-lab inspection and medical-comparison permission, and require EV-10 or attributed cover testimony for engineering-record requests.
+
+Reason: resolve the two differences between the incoming finalize-investigation implementation and the approved story decisions. Implemented deterministic witness topics/claims and access gates, without making LLM text authoritative or adding new decisive evidence. No runtime persona/system prompt was changed. The EV-12 reconstruction-detail migration remains a separate task.
+
+
+## EV-12 runtime migration (2026-12-02)
+
+User requested implementation after reviewing the explanation of the scene-detail placeholder. Added the approved wet-lab observations as EV-12, required review before reconstruction and added inspect/review leads. No new narrative facts or runtime prompts were authored. Separate-room goggles are not disclosed by inspecting the wet lab. Tests cover permission, review, duplicate inspection, old saved flags and the complete accusation route.
+
+
+## 9. Follow-up: prototype integration (`feature/prototype-integration`, 2026-12-10)
+
+| Owner prompt (summary) | What was done |
+|---|---|
+| "Can you merge all branches so we have a final prototype for now?" | New branch off `dev`, `--no-ff` merges of `feature/engine-room-migration` (PR #20), `feature/chat-statements` and `feature/story-dinner` (PR #24, which carries Maik's `feature/finalize-investigation`). `dev` and `main` untouched; the PRs still need review and a human merge. |
+
+**Conflict rules applied:**
+- **Canon wins over stale IDs.** Room A/B replace the cabins everywhere. Erik's 3D `cabin_player` and `cabin_elena` rebuilds were removed, and his crew-quarters, corridor and stair scenes were kept.
+- **Newest approved decision wins.** Maik's A/A grants (13dca25, recorded in `story-evidence.md`) replace the older `dev` grants:
+  - wet-lab inspection needs EV-10 and also grants the comparison, so the separate comparison topic goes;
+  - engineering records need EV-10 or a witness claim;
+  - EV-12 review gates the reconstruction.
+  His two cabin stubs were dropped, because the Story §7.3 grants replace them.
+- **Discovery and grant are separate.** `dev`'s `offered_when` topic discovery was kept on his three grants and flagged `tbd: [offered_when]`.
+- **Knowledge.** Lennart's detailed dinner memories were merged into `dev`'s knowledge files: they replace Maya's short dinner line, and Olivia's and Lucas's evening facts no longer say "you don't go into the rest".
+- **Duplicates.** One `sarah_shown_recording` sets the knowledge flag and grants Maya's belongings.

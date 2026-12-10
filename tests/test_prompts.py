@@ -40,7 +40,9 @@ def unlock_ev11(game):
     do(game, "ask_olivia_initial_observations")
     do(game, "request_engineering_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
-    do(game, "request_medical_comparison")
+    do(game, "request_wet_lab_inspection")
+    inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
+    assert game.review("EV-12").ok
     game.review("EV-09")
     game.review("EV-10")
     do(game, "discuss_reconstruction_with_olivia")
@@ -73,6 +75,7 @@ def test_locked_fact_never_appears_in_any_prompt_before_unlock(game, gated_conte
 
 
 def test_presented_evidence_content_included_without_developer_fields(game, gated_content):
+    do(game, "ask_olivia_initial_observations")
     do(game, "ask_daniel_for_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     game.present_evidence("daniel_reyes", "EV-09")
@@ -87,6 +90,7 @@ def test_presented_evidence_content_included_without_developer_fields(game, gate
 
 
 def test_evidence_only_in_prompt_for_the_turn_it_is_presented(game):
+    do(game, "ask_olivia_initial_observations")
     do(game, "ask_daniel_for_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     game.present_evidence("daniel_reyes", "EV-09")
