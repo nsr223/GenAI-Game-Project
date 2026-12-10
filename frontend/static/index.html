@@ -23,6 +23,18 @@
   <script type="module" src="/static/hud.js"></script>
 </head>
 <body>
+  <section id="title-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading" aria-describedby="title-premise" hidden>
+    <img class="title-art" src="/static/art/scenes/title_storm.webp" alt="" loading="lazy">
+    <div class="title-copy">
+      <p class="eyebrow">RV Meridian · 53°N, 16°W · Mid-December</p>
+      <h1 id="title-heading">Beneath the Surface</h1>
+      <p id="title-premise"><span>Dr. Elena Fischer was found dead in the wet laboratory before dawn.</span> <span>Seven others are aboard, and the North Atlantic gale will not break for hours.</span></p>
+      <div class="title-actions">
+        <button id="title-begin" type="button">Begin investigation</button>
+        <button id="title-sound" type="button" aria-pressed="true">Sound</button>
+      </div>
+    </div>
+  </section>
   <header class="hud hud-top">
     <div class="hud-left">
       <div class="room-pill glass">
@@ -84,7 +96,8 @@
     <p id="arrival" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
   </main>
   <main id="ending" hidden aria-labelledby="ending-title">
-    <article>
+    <img id="ending-art" class="ending-art" alt="">
+    <article id="ending-body" class="ending-card">
       <p class="eyebrow">RV Meridian · Captain’s record</p>
       <h1 id="ending-title" tabindex="-1">Investigation closed</h1>
       <p id="ending-text"></p>
@@ -212,6 +225,7 @@
         </dl>
       </section>
       <hr>
+      <button type="button" class="menu-button" id="title-open">Title screen</button>
       <button type="button" class="menu-button" id="new-game" disabled>New investigation</button>
       <p class="fine" id="session-info"></p>
     </div>

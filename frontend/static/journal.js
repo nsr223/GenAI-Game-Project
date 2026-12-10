@@ -11,6 +11,49 @@ const SECTIONS = ["evidence", "statements", "leads", "compare"];
 const names = {evidence: "Evidence", statements: "Statements", leads: "Leads", compare: "Compare entries"};
 const EDITING = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
 const folded = matchMedia("(max-width: 760px), (max-height: 520px)");
+const evidencePlates = {
+  "EV-00": {
+    src: "/static/art/characters/elena_fischer.webp",
+    caption: "Dr. Elena Fischer · Lead Scientist",
+    alt: "Dr. Elena Fischer",
+    className: "archival-portrait"
+  },
+  "EV-09": {
+    src: "/static/art/evidence/ev_09.webp",
+    caption: "Apparatus retry trace",
+    alt: "A strip chart with a single sharp spike rising from a flat baseline"
+  },
+  "EV-11": {
+    src: "/static/art/evidence/ev_11.webp",
+    caption: "Cover arc vs. compact contact profile",
+    alt: "A broad hinged cover and its swing arc beside a small circular contact outline"
+  },
+  "EV-13": {
+    src: "/static/art/evidence/ev_13.webp",
+    caption: "2 kg stainless calibration reference mass",
+    alt: "A round steel calibration mass resting on a laboratory tray"
+  },
+  "EV-14": {
+    src: "/static/art/evidence/ev_13.webp",
+    caption: "Calibration mass profile comparison",
+    alt: "A squat cylindrical reference mass with a defined circular rim"
+  },
+  "EV-16": {
+    src: "/static/art/evidence/ev_16.webp",
+    caption: "Draft transfer dossier",
+    alt: "A slate folder containing a cylindrical mixer schematic and clipped sheets"
+  },
+  "EV-17": {
+    src: "/static/art/evidence/ev_17.webp",
+    caption: "Elena's preserved notebook",
+    alt: "An open field notebook with two scatter plots and circled data points"
+  },
+  "EV-18": {
+    src: "/static/art/evidence/ev_18.webp",
+    caption: "Corridor viewing-panel still",
+    alt: "Maya Chen in profile through the closed lab door’s small viewing panel"
+  }
+};
 // The current player projection only includes evidence IDs. Prefer the type when supplied.
 const sourceTypes = {
   "EV-00": "memory", "EV-09": "machine_log", "EV-10": "testimony", "EV-11": "analysis",
@@ -184,14 +227,14 @@ export function setupJournal({review, waiting, saving}) {
 
   function evidenceBody(e) {
     const body = node("div", undefined, "record-body");
-    if (e.id === "EV-00") {
-      const card = node("figure", undefined, "archival-portrait");
-      const img = document.createElement("img");
-      img.src = "/static/art/characters/elena_fischer.webp";
-      img.alt = "Dr. Elena Fischer";
+    if (Object.hasOwn(evidencePlates, e.id)) {
+      const {src, caption, alt, className = "archival-plate"} = evidencePlates[e.id];
+      const card = node("figure", undefined, className);
+      const img = node("img");
+      img.alt = alt;
       img.addEventListener("error", () => { card.hidden = true; });
-      const cap = node("figcaption", "Dr. Elena Fischer · Lead Scientist");
-      card.append(img, cap);
+      img.src = src;
+      card.append(img, node("figcaption", caption));
       body.append(card);
     }
     function field(label, content) {

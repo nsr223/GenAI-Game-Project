@@ -3,7 +3,7 @@ import {setupJournal} from "./journal.js";
 import {setupDialogue} from "./dialogue.js";
 import {createShipMapDialog} from "./map.js";
 import {clearRoom, hotspotName, loadLayout, showRoom, trackInspection} from "./scene.js";
-import {caption} from "./hud.js";
+import {caption, showFreshTitle} from "./hud.js";
 import {isSlotChange, openFallback, readSave, slot, StorageUnavailable, writeSave} from "./save-slot.js";
 
 const locks = navigator.locks;
@@ -145,6 +145,7 @@ function afterArrival(text) {
 }
 
 function render(result, save, writable, ownDialogue = false, keepObservation = false, reaction = false, acted = {}) {
+  if (!latest && acted.fresh && result.view.turn === 0 && !result.ending) showFreshTitle();
   latest = result;
   closed = Boolean(result.ending);
   if (result.case !== currentCase) caption.reset();
@@ -300,7 +301,7 @@ async function perform(intent = "sync", target, expected = displayed, button) {
         }
       }
       render(result, action === "resume" ? stored : result.save, writable, false, intent === "review",
-        action === "accuse", {action, target});
+        action === "accuse", {action, target, fresh: intent === "sync" && action === "new"});
       return;
     }
   };

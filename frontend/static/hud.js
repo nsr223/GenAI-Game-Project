@@ -7,6 +7,10 @@ import {refreshLabels, setReveal, setStagePaused} from "./scene.js";
 const el = id => document.getElementById(id);
 const root = document.documentElement;
 const options = el("options");
+const titleScreen = el("title-screen");
+const titleBegin = el("title-begin");
+const titleBackground = [document.querySelector(".hud"), el("investigation"), el("ending")];
+const titleSeenKey = "hud.title-dismissed";
 const pill = document.querySelector(".room-pill");
 const titleCard = document.querySelector(".title-card");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -21,6 +25,39 @@ function recall(key) {
 function editing(target) {
   return target instanceof Element && target.closest("input, textarea, select, [contenteditable]:not([contenteditable=false])");
 }
+
+// ---- opening screen ----------------------------------------------------------
+function showTitle() {
+  titleScreen.hidden = false;
+  for (const layer of titleBackground) layer.inert = true;
+  syncPause();
+  titleBegin.focus({preventScroll: true});
+}
+
+export function showFreshTitle() {
+  try { if (sessionStorage.getItem(titleSeenKey)) return; } catch { /* storage unavailable */ }
+  showTitle();
+}
+
+titleBegin.addEventListener("click", async () => {
+  if (titleScreen.classList.contains("leaving")) return;
+  titleScreen.classList.add("leaving");
+  if (!reducedMotion.matches) {
+    await titleScreen.animate({opacity: [1, 0]}, {duration: 280, easing: "ease", fill: "forwards"}).finished;
+  }
+  titleScreen.hidden = true;
+  for (const animation of titleScreen.getAnimations()) animation.cancel();
+  titleScreen.classList.remove("leaving");
+  try { sessionStorage.setItem(titleSeenKey, "1"); } catch { /* storage unavailable */ }
+  for (const layer of titleBackground) layer.inert = false;
+  syncPause();
+  el(el("ending").hidden ? "room" : "ending-title").focus({preventScroll: true});
+});
+
+// Keep in-game shortcuts from opening a dialog above the title. Native buttons still activate.
+document.addEventListener("keydown", event => {
+  if (!titleScreen.hidden) event.stopPropagation();
+}, {capture: true});
 
 // ---- segmented preferences: hotspot markers and text size -----------------
 function segmented(group, key, attribute, fallback) {
@@ -81,13 +118,14 @@ function openMenu(from = document.activeElement) {
 }
 function closeMenu() { if (options.open) options.close(); }
 options.addEventListener("close", () => {
-  if (document.querySelector("dialog[open]")) return;
+  if (!titleScreen.hidden || document.querySelector("dialog[open]")) return;
   const target = menuOpener?.isConnected && menuOpener.getClientRects().length ? menuOpener : el("room");
   target?.focus({preventScroll: true});
 });
 el("menu-open").addEventListener("click", event => openMenu(event.currentTarget));
 el("close-options").addEventListener("click", closeMenu);
 el("resume").addEventListener("click", closeMenu);
+el("title-open").addEventListener("click", () => { closeMenu(); showTitle(); });
 // A click on the drawer's backdrop (outside the panel) resumes play.
 options.addEventListener("click", event => { if (event.target === options) closeMenu(); });
 
@@ -140,8 +178,8 @@ window.addEventListener("blur", hideReveal);
 // ---- pause the WebGL stage while a full-screen dialog covers it -------------
 // Any open dialog also hides the room's nameplates and sets the layer hook for CSS.
 function syncPause() {
-  setStagePaused(Boolean(document.querySelector(PAUSING_DIALOGS)));
-  if (document.querySelector("dialog[open]")) hideReveal();
+  setStagePaused(!titleScreen.hidden || Boolean(document.querySelector(PAUSING_DIALOGS)));
+  if (!titleScreen.hidden || document.querySelector("dialog[open]")) hideReveal();
   refreshLabels();
   syncLayer();
 }
@@ -207,7 +245,8 @@ let captionOrigin;
 const dismissListeners = [];
 
 function syncLayer() {
-  document.body.dataset.layer = el("dialogue")?.open ? "talk" : el("observation").hidden ? "explore" : "inspect";
+  document.body.dataset.layer = !titleScreen.hidden ? "title" :
+    el("dialogue")?.open ? "talk" : el("observation").hidden ? "explore" : "inspect";
 }
 
 function renderNotes() {

@@ -11,7 +11,7 @@ from frontend.server import BAD_ACTION, BAD_SAVE, act
 from game import Game
 from tests.helpers import goto
 from tests.test_claims_accusation import play_full_chain
-from tests.test_frontend_journal_tabs import SAVE_SECRET, SLOT, browser, hold_review_lock, local_game, playwright
+from tests.test_frontend_journal_tabs import SAVE_SECRET, SLOT, browser, enter_investigation, hold_review_lock, local_game, playwright
 
 KEY = SAVE_SECRET.encode()
 
@@ -83,8 +83,7 @@ def test_simultaneous_confirmations_use_one_turn(browser, local_game, playwright
         first, second = context.new_page(), context.new_page()
         counts = []
         for page in (first, second):
-            page.goto(local_game)
-            page.locator("body[data-mode=ready]").wait_for()
+            enter_investigation(page, local_game)
             if page == first:
                 page.evaluate("([k,v]) => localStorage.setItem(k,v)", [SLOT, pack_game(bridge(content), KEY)])
                 page.reload()
@@ -119,8 +118,7 @@ def test_failed_reactions_match_with_a_populated_notebook(browser, local_game, p
     early.state.turn = full.state.turn
     screens = set()
     with browser.new_page(viewport={"width": 1280, "height": 720}) as page:
-        page.goto(local_game)
-        page.locator("body[data-mode=ready]").wait_for()
+        enter_investigation(page, local_game)
         for game in (early, full):
             for person in game.view()["suspects"]:
                 if game is full and person["id"] == content.rules["accusation"]["culprit"]:

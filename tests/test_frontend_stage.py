@@ -21,7 +21,7 @@ import uvicorn
 import yaml
 
 from frontend.server import app
-from tests.test_frontend_journal_tabs import local_game, playwright
+from tests.test_frontend_journal_tabs import enter_investigation, local_game, playwright
 from tools import build_room_3d as builder
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,8 +98,7 @@ def move(page, destination):
 
 
 def enter_room(page, base_url, destination):
-    page.goto(base_url)
-    page.locator("body[data-mode=ready]").wait_for()
+    enter_investigation(page, base_url)
     move(page, "crew_quarters")
     move(page, "main_corridor")
     move(page, destination)
@@ -750,8 +749,7 @@ def test_all_unlocked_3d_rooms_mount_and_hit_test(webgl_browser, local_game):
     with webgl_browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=1, reduced_motion="reduce") as page:
         errors = capture_errors(page)
         external = capture_external_requests(page, local_game)
-        page.goto(local_game)
-        page.locator("body[data-mode=ready]").wait_for()
+        enter_investigation(page, local_game)
 
         visited = set()
         for check_room, next_target in route:
@@ -783,8 +781,7 @@ def test_ship_map_traversal_and_dialog(webgl_browser, local_game, playwright):
     with webgl_browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
         errors = capture_errors(page)
         external = capture_external_requests(page, local_game)
-        page.goto(local_game)
-        page.locator("body[data-mode=ready]").wait_for()
+        enter_investigation(page, local_game)
         move(page, "crew_quarters")
         move(page, "main_corridor")
 
