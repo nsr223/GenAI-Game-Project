@@ -8,6 +8,7 @@ from backend.llm import FakeLLM
 from game import Game
 from game.content import Fact
 from game.prompts import build_npc_prompt, strip_tbd
+from game.state import Claim
 from tests.helpers import do, goto, inspect_at
 
 ALWAYS = "SENTINEL_OLIVIA_ALWAYS"
@@ -108,8 +109,10 @@ def test_strip_tbd():
 
 
 def test_tbd_claims_not_in_prompt(game):
-    do(game, "ask_daniel_whereabouts")  # Daniel's claimed account is still a TBD placeholder
-    assert game.state.claims[0].tbd
+    # No claim in the data is TBD right now, so record a placeholder the way a TBD topic would.
+    goto(game, "engineering_workshop")
+    game.state.claims.append(Claim(speaker="daniel_reyes", topic="whereabouts_critical_window",
+                                   text="[TBD] Daniel's account of the evening.", turn=1, tbd=True))
     game.talk("daniel_reyes", "Tell me again where you were.")
     assert "[TBD]" not in game.llm.last_system_prompt
     assert "account of the evening" not in game.llm.last_system_prompt

@@ -136,8 +136,10 @@ def act(body, key, content, *, endpoint="action", voice=None):
         if offered is None:
             return BAD_ACTION
         choice, engine_id = offered
-        extra.append(line("user", choice["label"]))
         result = game.interact(engine_id)
+        if not result.reply:
+            # A voiced statement already put the question into the conversation itself.
+            extra.append(line("user", choice["question"]))
     elif action == "talk":
         result = game.talk(target, message, present=present)
 
@@ -197,7 +199,7 @@ def talk(body: dict) -> dict:
 
 @app.api(name="topic", concurrency_limit=DIALOGUE_CONCURRENCY, concurrency_id="dialogue")
 def topic(body: dict) -> dict:
-    return act(body, app.state.key, app.state.content, endpoint="topic")
+    return act(body, app.state.key, app.state.content, endpoint="topic", voice=app.state.voice)
 
 
 @app.post("/action")

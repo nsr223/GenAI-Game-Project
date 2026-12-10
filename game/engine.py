@@ -17,6 +17,7 @@ from typing import Any, Iterable
 from .conditions import evaluate
 from .content import Content, Evidence, Interaction, load_content, mentioned_groups
 from .llm import LLMClient
+from .prompts import strip_tbd
 from .state import Claim, GameState
 
 log = logging.getLogger(__name__)
@@ -28,7 +29,7 @@ class ActionResult:
 
     ok       False if the action was not allowed / not valid (state unchanged except ``turn``)
     message  player-facing narration or system text
-    reply    NPC reply text (talk only)
+    reply    NPC reply text (talk, or a topic that records a fixed statement)
     outcome  accusation outcome: "substantiated" | "not_substantiated" | "inconclusive"
     events   player-safe events, e.g. {"type": "evidence_collected", "id": "EV-09", "name": ...}
     """
@@ -123,7 +124,8 @@ class Game:
             "npcs_present": [
                 {"id": n, "name": c.npcs[n].name, "role": c.npcs[n].role} for n in self.npcs_here()
             ],
-            "topics": [{"id": i.id, "label": i.label, "npc": i.npc} for i in self.available_topics()],
+            "topics": [{"id": i.id, "label": i.label, "question": i.question, "npc": i.npc}
+                       for i in self.available_topics()],
             "evidence": [
                 {"id": e, "name": c.evidence[e].name, "reviewed": s.has_reviewed(e)}
                 for e in s.collected_evidence_ids
@@ -229,7 +231,12 @@ class Game:
         return ActionResult(True, f"{ev.name}\n{ev.player_visible_summary}", events=events)
 
     def interact(self, interaction_id: str) -> ActionResult:
-        """Run a topic interaction (ask/request) with an NPC who is present."""
+        """Run a topic interaction (ask/request) with an NPC who is present.
+
+        The effects are deterministic. If the topic records a fixed (non-TBD) statement, the LLM
+        then voices that statement in the conversation (``reply``); the recorded wording stays
+        the engine's. Without an LLM, or if the call fails, ``message`` is ``result_text`` instead.
+        """
         if (blocked := self._begin()) is not None:
             return blocked
         inter = self.content.interactions.get(interaction_id)
@@ -241,7 +248,11 @@ class Game:
         events: list[dict] = []
         ok = self._run_interaction(inter, events)
         self._refresh_derived(events)
-        return ActionResult(ok, inter.result_text if ok else inter.blocked_text, events=events)
+        if not ok:
+            return ActionResult(False, inter.blocked_text, events=events)
+        statement = next((e["text"] for e in events if e["type"] == "claim_recorded" and e["text"]), "")
+        reply = self._voice_statement(inter, statement) if statement else None
+        return ActionResult(True, "" if reply else inter.result_text, reply=reply, events=events)
 
     def talk(self, npc_id: str, message: str, present: Iterable[str] = ()) -> ActionResult:
         """Say something to an NPC who is present, optionally presenting collected evidence.
@@ -382,18 +393,47 @@ class Game:
             s.personal_storage_search_authorized.append(storage)
         claim = inter.effects.get("record_claim")
         if claim and not s.has_claim(inter.npc, claim["topic"]):
+            tbd = bool(claim.get("tbd", False))
             s.claims.append(Claim(
                 speaker=inter.npc,
                 topic=claim["topic"],
                 text=claim.get("text", ""),
                 turn=s.turn,
-                tbd=bool(claim.get("tbd", False)),
+                tbd=tbd,
             ))
-            events.append({"type": "claim_recorded", "speaker": inter.npc, "topic": claim["topic"]})
+            # `text` is the fixed wording, or "" while the claim is still TBD.
+            text = "" if tbd else strip_tbd(claim.get("text", ""))
+            events.append({"type": "claim_recorded", "speaker": inter.npc, "topic": claim["topic"], "text": text})
         if inter.id not in s.completed_interactions:
             s.completed_interactions.append(inter.id)
             events.append({"type": "interaction_completed", "id": inter.id})
         return True
+
+    def _voice_statement(self, inter: Interaction, statement: str) -> str | None:
+        """Let the LLM say a statement the engine has just recorded, in the NPC's own voice.
+
+        The question and the reply join the conversation history like a normal exchange.
+        Returns None (and leaves the history unchanged) without an LLM or if the call fails.
+        """
+        if self.llm is None:
+            return None
+        from .prompts import build_npc_prompt
+
+        c, s = self.content, self.state
+        history = s.conversations.setdefault(inter.npc, [])
+        history.append({"role": "user", "content": inter.question or inter.label})
+        system_prompt = build_npc_prompt(c, s, inter.npc, statement=statement)
+        window = int(c.rules.get("prompts", {}).get("history_turns", 12))
+        try:
+            reply = (self.llm.chat(system_prompt, history[-window:]) or "").strip()
+        except Exception as exc:  # the statement is already recorded; only the voice is missing
+            log.warning("LLM call failed for %s: %s", inter.npc, exc)
+            reply = ""
+        if not reply:
+            history.pop()
+            return None
+        history.append({"role": "assistant", "content": reply})
+        return reply
 
     def _refresh_derived(self, events: list[dict]) -> None:
         """Re-evaluate derived flags (sticky) and active leads after every action."""
