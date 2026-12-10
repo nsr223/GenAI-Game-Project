@@ -110,10 +110,10 @@ def test_two_tabs_double_open_one_entry(browser, local_game, playwright):
 
 def test_review_keeps_focus_on_related_evidence(browser, local_game, playwright, content):
     game = Game.new(content=content)
+    do(game, "ask_olivia_initial_observations")  # Sarah grants records once EV-10 is on record
     do(game, "request_engineering_records")
-    do(game, "request_medical_comparison")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
-    do(game, "ask_olivia_initial_observations")
+    do(game, "request_medical_comparison")  # needs EV-09 from the terminal
     token = pack_game(game, SAVE_SECRET.encode())
 
     page = browser.new_page()
