@@ -36,10 +36,10 @@ def game(gated_content):
 
 
 def unlock_ev11(game):
-    for inter in ["request_engineering_records", "request_medical_comparison"]:
-        do(game, inter)
-    inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     do(game, "ask_olivia_initial_observations")
+    do(game, "request_engineering_records")
+    inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
+    do(game, "request_medical_comparison")
     game.review("EV-09")
     game.review("EV-10")
     do(game, "discuss_reconstruction_with_olivia")
@@ -72,7 +72,7 @@ def test_locked_fact_never_appears_in_any_prompt_before_unlock(game, gated_conte
 
 
 def test_presented_evidence_content_included_without_developer_fields(game, gated_content):
-    do(game, "request_engineering_records")
+    do(game, "ask_daniel_for_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     game.present_evidence("daniel_reyes", "EV-09")
     prompt = game.llm.last_system_prompt
@@ -86,7 +86,7 @@ def test_presented_evidence_content_included_without_developer_fields(game, gate
 
 
 def test_evidence_only_in_prompt_for_the_turn_it_is_presented(game):
-    do(game, "request_engineering_records")
+    do(game, "ask_daniel_for_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     game.present_evidence("daniel_reyes", "EV-09")
     game.talk("daniel_reyes", "Anything else?")

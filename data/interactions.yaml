@@ -53,12 +53,10 @@ interactions:
     effects:
       record_claim:
         topic: whereabouts_critical_window
-        text: "[TBD] Maya's account of where she was during the evening."
-        tbd: true
+        # Fixed false alibi, docs/characters/maya_chen.md §5 / canon.md.
+        text: "I was already in bed when Olivia came in. I did not leave the room again that night."
     result_text: Maya tells you where she says she was last night. You make a note of it.
     blocked_text: Maya doesn't answer.
-    tbd: [effects]
-    tbd_note: Maya's claimed alibi is TBD (Evidence §4.4 EV-19, docs/characters/maya_chen.md §9).
 
   - id: ask_daniel_whereabouts
     trigger: topic
@@ -176,13 +174,16 @@ interactions:
       any_of:
         - completed: ask_olivia_initial_observations
         - mentioned: {npc: sarah_morgan, about: medical}
-    requires: {}
+    # Team decision 2026-12-02 (EV-11 card): Sarah agrees once the 23:10 log puts a machine cause on record.
+    requires:
+      evidence_collected: EV-09
     effects:
       set_flags: [medical_comparison_authorized]
     result_text: Sarah authorizes Olivia to compare her findings with the technical records.
-    blocked_text: Sarah isn't ready to authorize that.
-    tbd: [npc, requires, offered_when]
-    tbd_note: medical_comparison_authorized is a proposed flag; who grants it and why is TBD (Evidence §10.2).
+    blocked_text: >
+      "On what basis? Bring me something that says what that apparatus actually did, then Olivia can check it."
+    tbd: [offered_when]
+    tbd_note: When this topic first appears is provisional (dev); the grant condition is a team decision.
 
   # ----------------------------------------------------------- Authorization stubs
   - id: request_wet_lab_inspection
@@ -210,18 +211,22 @@ interactions:
       any_of:
         - noticed: engineering_maintenance_terminal
         - mentioned: {npc: sarah_morgan, about: engineering_records}
-    requires: {}
+    # Team decision 2026-12-02 (EV-09 card): Sarah agrees once Olivia's first observations are on record.
+    requires:
+      evidence_collected: EV-10
     effects:
       set_flags: [engineering_record_review_authorized]
     result_text: Sarah authorizes you to review the relevant maintenance records.
-    blocked_text: Sarah refuses for now.
-    tbd: [requires, offered_when]
-    tbd_note: "Story reason TBD (Evidence §8.1: Sarah's permission or Daniel's cooperation)."
+    blocked_text: >
+      "Those are engineering records, not audit material. Give me a reason they matter to what happened."
+    tbd: [offered_when]
+    tbd_note: When this topic first appears is provisional (dev); the grant condition is a team decision.
 
   - id: ask_daniel_for_records
     trigger: topic
     label: Ask Daniel to show you the apparatus records
     npc: daniel_reyes
+    # Team decision 2026-12-02 (EV-09 card): asking is enough (supervised cooperation, Evidence §8.1).
     offered_when:
       any_of:
         - noticed: engineering_maintenance_terminal
@@ -229,10 +234,10 @@ interactions:
     requires: {}
     effects:
       set_flags: [daniel_shares_record]
-    result_text: Daniel agrees to show you the apparatus records on the maintenance terminal.
+    result_text: Daniel hesitates, then agrees to show you the apparatus records on the maintenance terminal.
     blocked_text: Daniel won't show you the records.
-    tbd: [requires, offered_when]
-    tbd_note: When Daniel cooperates is TBD (see docs/characters/daniel_reyes.md §6).
+    tbd: [offered_when]
+    tbd_note: When this topic first appears is provisional (dev); that asking is enough is a team decision.
 
   - id: request_shared_records_review
     trigger: topic
@@ -316,6 +321,41 @@ interactions:
     evidence: EV-09
     requires: {}
     effects:
-      set_flags: [daniel_motive_investigated]
+      set_flags: [daniel_motive_investigated, daniel_shown_cycle_log]
     result_text: You confront Daniel with the 23:10 cycle log.
     blocked_text: You show Daniel the log.
+
+  # ----------------------------------------------------------- Shown-flags (team decision 2026-12-02)
+  # An NPC learns from a piece of evidence only when the player shows it to them. These presentations
+  # set a shown-flag; the NPC's knowledge file gates the fact on that flag, not on the player owning it.
+  # Evidence that matters by possession alone (gates, derived flags) still uses evidence_collected.
+  - id: daniel_shown_medical_reconstruction
+    trigger: present
+    npc: daniel_reyes
+    evidence: EV-11
+    requires: {}
+    effects:
+      set_flags: [daniel_shown_reconstruction]
+    result_text: You tell Daniel what Olivia's comparison showed.
+    blocked_text: You show Daniel Olivia's findings.
+
+  - id: sarah_shown_elena_notes
+    trigger: present
+    npc: sarah_morgan
+    evidence: EV-17
+    requires: {}
+    effects:
+      set_flags: [sarah_shown_weather_note]
+    result_text: You show Sarah Elena's notebook, including the entry about her.
+    blocked_text: You show Sarah Elena's notebook.
+    tbd_note: Switch to EV-21 once it exists in data/evidence.yaml (it is an entry in the same notebook).
+
+  - id: sarah_shown_recording
+    trigger: present
+    npc: sarah_morgan
+    evidence: EV-18
+    requires: {}
+    effects:
+      set_flags: [sarah_shown_recording]
+    result_text: You show Sarah the clip from Lucas's camera.
+    blocked_text: You show Sarah the clip.

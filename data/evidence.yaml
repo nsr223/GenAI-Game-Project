@@ -216,7 +216,7 @@ evidence:
   - id: EV-18
     slug: partial_corridor_recording
     status: proposed
-    name: Partial corridor recording
+    name: Brief wet-lab window recording
     location_id: editing_room
     object_id: editing_workstation
     source_type: recording
@@ -227,21 +227,24 @@ evidence:
         - selected_media_access_granted
     prerequisites: {}
     player_visible_summary: >
-      [TBD, proposed] A partial view in Lucas's footage, with timestamp metadata, appears to show Maya
-      heading toward the laboratory area late that evening. It does not show what happened inside.
+      A few seconds of Lucas's footage from around 22:35, filmed in passing through the window in the wet
+      lab's corridor door. Maya is inside the wet lab, talking to someone outside the window's view. The
+      other person can't be seen, and the only sound is Lucas's own footsteps.
     questions:
       - Where did Maya say she was that evening?
     verified_facts: [maya_wet_lab_area_presence_supported]
-    not_established: [entry_door_established, murder_act_recorded, exact_time_of_death_proven]
+    not_established: [other_person_identified, conversation_content_known, entry_door_established,
+                      murder_act_recorded, exact_time_of_death_proven]
     linked_characters: [lucas_weber, maya_chen]
     linked_clues: [EV-19]
     locked_hint: >
       The footage on this workstation belongs to the documentary. Lucas could share it, or the captain
       could authorize access to selected material.
-    tbd: [object_id, access, player_visible_summary, locked_hint]
+    tbd: [object_id, access, locked_hint]
     tbd_note: >
-      Exact clip, field of view and time TBD; object is editing_workstation or media_drive_case; sharing
-      flow (Lucas shares vs Sarah authorizes) TBD (Evidence §4.4 EV-18). locked_hint is PROPOSED wording.
+      Clip content is fixed (Evidence §4.4 EV-18, Story §7.1). Still TBD: object (editing_workstation or
+      media_drive_case), sharing flow (Lucas shares vs Sarah authorizes), exact framing and timestamp
+      validation. locked_hint is PROPOSED wording.
 
   - id: EV-19
     slug: maya_contradictory_statement
@@ -257,13 +260,12 @@ evidence:
         - evidence_collected: EV-18
         - claim_recorded: {speaker: maya_chen, topic: whereabouts_critical_window}
     player_visible_summary: >
-      Maya's earlier account of where she was does not match Lucas's recording. [TBD: her claimed alibi is
-      not yet decided.]
+      Maya told you she was already in bed when Olivia came in and did not leave the room again that night.
+      Lucas's recording shows her inside the wet lab around 22:35.
     questions:
       - Why would Maya lie about where she was?
     verified_facts: [maya_alibi_contradicted]
     not_established: [maya_killed_elena]
     linked_characters: [maya_chen]
     linked_clues: [EV-18]
-    tbd: [player_visible_summary]
     tbd_note: Maya's precise claimed alibi is TBD across Story, Character and Evidence Bibles (Evidence §4.4 EV-19).
