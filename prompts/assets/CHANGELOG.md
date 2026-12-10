@@ -302,3 +302,39 @@ Completed both remaining P1 narrative illustration tracks in parallel (`gpt-imag
 | Solved ending dawn (`ending_dawn`) | [v1](scenes/ending_dawn/v1.md) | PIL guide + `swatch/v1.webp`, `gpt-image-2.6-sunburst`, `2048×1152`, quality high | [Master](scenes/ending_dawn/v1.webp), runtime `1600×900` (`251.7 KB`), [live](../../docs/prompt-log/game-visuals/img/35a-ending-dawn-1440.webp) | None: passed first try; pale winter dawn breaking behind steady vessel. |
 | Unsolved ending storm (`ending_storm`) | [v1](scenes/ending_storm/v1.md) | PIL guide + `swatch/v1.webp`, `gpt-image-2.6-sunburst`, `2048×1152`, quality high | [Master](scenes/ending_storm/v1.webp), runtime `1600×900` (`121.1 KB`), [live](../../docs/prompt-log/game-visuals/img/35a-ending-storm-1440.webp) | None: passed first try; heavy Atlantic fog swallowing ship & distant mast light. |
 | 6 Evidence inspection plates (`ev_09`, `ev_11`, `ev_13`/`EV-14`, `ev_16`, `ev_17`, `ev_18`) | [v1 prompts](evidence/) | PIL guides + `swatch/v1.webp` (+ `maya_chen.webp` for `EV-18`), `gpt-image-2.6-sunburst`, `1536×1024`, quality high | Runtime `600×400` (`29.6–58.1 KB` each), [contact sheet](../../docs/prompt-log/game-visuals/img/35b-evidence-plates-sheet.webp), [EV-18 detail](../../docs/prompt-log/game-visuals/img/35b-journal-ev18-1440.webp), [Compare spread](../../docs/prompt-log/game-visuals/img/35b-compare-ev13-ev11-1440.webp) | None: all 6 passed first try; `EV-18` keeps Maya alone in profile through the closed door panel (no Elena/body), `EV-13` keeps neutral lab equipment lighting, `EV-11` uses clean non-gore schematic geometry. |
+
+## Task 37 · Animated surface masks
+
+SAM 3 segmented local crops from the painted room albedos. Each crop was enlarged 2× for inference. The projected animation footprint selected the matching instance when SAM 3 returned several. Screen effects on the same display reuse the same segmentation. Masks are feathered three albedo pixels inward.
+
+| Room | SAM 3 text phrases and scores | Requests | Estimated cost |
+|---|---|---:|---:|
+| Bridge | Radar: `radar screen glass` 0.926. Weather: `blue weather display screen` returned none, `blue monitor screen` 0.570. | 3 | $0.015 |
+| Wet Lab | Left tank: `water inside glass tank` 0.505. Right tank: `water inside glass tank` returned none, `water surface in aquarium` 0.796 selected from 0.796 and 0.727. Monitor: `monitor screen glass` returned none, `black display screen` 0.546. | 5 | $0.025 |
+| Medical Bay | Terminal: `terminal screen glass` 0.668. | 1 | $0.005 |
+| Editing Room | Laptop: `laptop screen glass` 0.739. | 1 | $0.005 |
+| Engineering Workshop | Terminal: `terminal screen glass` returned none, `black display screen` 0.829. | 2 | $0.010 |
+| Dry Lab | Left and middle monitors: `blue display screen` 0.574 and 0.541. Right monitor: `computer screen glass` 0.641. | 3 | $0.015 |
+| **Total** | **11 surfaces, 15 animation slots** | **15** | **$0.075** |
+
+Every surface resolved with text prompts. The generator supports a projected box fallback. Replaying this run from the local cache made zero fal.ai requests. [SAM 3 endpoint](https://fal.ai/models/fal-ai/sam-3/image/api).
+
+## Task 38 · Window glass masks
+
+SAM 3 segmented local crops from the room albedos. The existing pane quad or porthole circle defined the search hint. The matching candidates were selected by overlap with that hint. The generated grayscale PNG transitions inward at the glass edge.
+
+| Room or pane | Phrase | Selected score | Other candidate scores |
+|---|---|---:|---|
+| Bridge, far left | `window glass` | 0.885 | 0.869 |
+| Bridge, center left | `window glass` | 0.887 | 0.888, 0.871, 0.721 |
+| Bridge, center right | `window glass` | 0.895 | 0.882, 0.881, 0.705 |
+| Bridge, far right | `window glass` | 0.884 | 0.870 |
+| Mess Hall | `porthole glass` | 0.780 | 0.715 |
+| Medical Bay | `porthole glass` | 0.664 | 0.750 |
+| Wet Lab | `porthole glass` | 0.742 | 0.590 |
+| Dry Lab | `porthole glass` | 0.686 | 0.616 |
+| Player cabin | `porthole glass` | 0.695 | 0.705 |
+| Elena’s cabin | `porthole glass` | 0.540 | 0.770 |
+| Upper Stairs | `porthole glass` | 0.695 | 0.590 |
+
+All eleven requests resolved with the first text phrase. The fallback sequence is `sea visible through window` and `window pane` for the Bridge panes, `sea inside porthole` and `round window glass` for portholes, then the geometry-derived box prompt. Estimated cost was **$0.055** for eleven requests at $0.005 each. Regeneration used the local cache and made zero paid requests. [SAM 3 pricing](https://fal.ai/models/fal-ai/sam-3/image)

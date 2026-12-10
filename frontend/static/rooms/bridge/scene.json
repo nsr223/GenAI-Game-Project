@@ -294,7 +294,17 @@
         -0.3036,
         -3.2172
       ],
-      "radius": 0.1354
+      "radius": 0.1354,
+      "mask": {
+        "src": "anim_mask.png",
+        "channel": 0,
+        "bounds_px": [
+          215,
+          552,
+          456,
+          690
+        ]
+      }
     },
     {
       "type": "weather_pulse",
@@ -326,7 +336,17 @@
           -0.4013,
           -4.8042
         ]
-      ]
+      ],
+      "mask": {
+        "src": "anim_mask.png",
+        "channel": 1,
+        "bounds_px": [
+          1047,
+          525,
+          1250,
+          613
+        ]
+      }
     },
     {
       "type": "status_led",
@@ -741,5 +761,9 @@
       -0.36274,
       -3.0
     ]
+  },
+  "window_mask": {
+    "src": "window_mask.png",
+    "channel": 0
   }
 }

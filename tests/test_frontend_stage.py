@@ -147,6 +147,34 @@ def test_no_hardcoded_room_ids_in_stage_or_builder():
         assert room_id not in builder_src
 
 
+def test_bounded_animation_masks_match_room_schema():
+    bounded = {"water_ripple", "radar_sweep", "weather_pulse", "diagnostic_trace", "screen_flicker"}
+    rooms = json.loads(ROOMS_JSON.read_text())
+    for room_id in BUILT_ROOMS:
+        room_dir = ROOMS_DIR / room_id
+        scene = json.loads((room_dir / "scene.json").read_text())
+        specs = rooms[room_id].get("animations", [])
+        animations = scene.get("animations", [])
+        used = set()
+        for spec, anim in zip(specs, animations, strict=True):
+            assert spec["type"] == anim["type"]
+            if anim["type"] not in bounded:
+                assert "mask" not in spec and "mask" not in anim
+                continue
+            ref = anim["mask"]
+            assert ref == spec["mask"]
+            src, channel = ref["src"], ref["channel"]
+            assert Path(src).name == src and src.endswith(".png")
+            assert type(channel) is int and 0 <= channel < 4
+            assert (src, channel) not in used
+            used.add((src, channel))
+            with Image.open(room_dir / src) as packed:
+                assert packed.format == "PNG"
+                assert packed.size == tuple(scene["size"])
+                assert channel < len(packed.getbands())
+                assert packed.getchannel(channel).getbbox() == tuple(ref["bounds_px"])
+
+
 @pytest.mark.parametrize("room_id", BUILT_ROOMS)
 def test_room_assets_and_yaml_ids_match(room_id):
     raw_yaml = yaml.safe_load(LOCATIONS_YAML.read_text())
@@ -290,7 +318,7 @@ def test_build_room_3d_deterministic_and_cached_offline(tmp_path):
                 "range": 5.2,
             }],
             "animations": [
-                {"type": "screen_flicker", "quad_px": [[320, 440], [480, 440], [480, 560], [320, 560]], "color": [0.4, 0.7, 0.8]},
+                {"type": "diagnostic_trace", "quad_px": [[320, 440], [480, 440], [480, 560], [320, 560]], "color": [0.4, 0.7, 0.8]},
                 {"type": "status_led", "px": [1500, 520], "radius_px": 8, "color": [1.0, 0.5, 0.2]},
             ],
             "people": {"npc_one": [0.0, 0.0, -3.0]},
@@ -338,7 +366,7 @@ def test_build_room_3d_deterministic_and_cached_offline(tmp_path):
     assert len(doc1["windows"]) == 1
     assert len(doc1["windows"][0]["quad"]) == 4 and len(doc1["windows"][0]["quad_uv"]) == 4
     assert len(doc1["animations"]) == 2
-    assert doc1["animations"][0]["type"] == "screen_flicker" and len(doc1["animations"][0]["quad"]) == 4
+    assert doc1["animations"][0]["type"] == "diagnostic_trace" and len(doc1["animations"][0]["quad"]) == 4
     assert doc1["animations"][1]["type"] == "status_led" and len(doc1["animations"][1]["pos"]) == 3
 
     # Second run with same inputs must make ZERO HTTP calls (even without fal_key) and be byte-identical.
@@ -554,6 +582,62 @@ def _canvas_patches_mean(page, *boxes) -> list[tuple[float, float, float]]:
     return [tuple(float(v) for v in _image_patch(image, box).mean(axis=(0, 1))) for box in boxes]
 
 
+def test_window_masks_match_room_schema():
+    rooms = json.loads(ROOMS_JSON.read_text())
+    for path in ROOMS_DIR.glob("*/scene.json"):
+        scene = json.loads(path.read_text())
+        if not (scene.get("windows") or scene.get("portholes")):
+            assert "window_mask" not in scene
+            continue
+        ref = scene["window_mask"]
+        assert ref == rooms[path.parent.name]["window_mask"]
+        assert ref == {"src": "window_mask.png", "channel": 0}
+        with Image.open(path.parent / ref["src"]) as image:
+            assert image.mode == "L"
+            assert image.size == tuple(scene["size"])
+            assert set(np.unique(np.asarray(image))) == {0, 127, 255}
+
+
+@pytest.mark.parametrize("mask_status", ["valid", "absent", "missing", "corrupt"])
+def test_glass_mask_preserves_frame_and_reveals_moving_sea(webgl_browser, local_game, mask_status):
+    with webgl_browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=1) as page:
+        errors = capture_errors(page)
+
+        def isolate_window(route):
+            response = route.fetch()
+            scene = response.json()
+            scene["animations"] = []
+            for light in scene["lights"]:
+                light["flicker"] = "steady"
+            if mask_status == "absent":
+                scene.pop("window_mask")
+            route.fulfill(response=response, json=scene)
+
+        page.route("**/mess_hall/scene.json", isolate_window)
+        if mask_status == "missing":
+            page.route("**/mess_hall/window_mask.png", lambda route: route.fulfill(status=404))
+        if mask_status == "corrupt":
+            page.route("**/mess_hall/window_mask.png", lambda route: route.fulfill(
+                status=200, content_type="image/png", body=b"invalid PNG"
+            ))
+        enter_room(page, f"{local_game}/?test-drift=0", "mess_hall")
+        page.locator(".eye-level-room canvas").wait_for(timeout=15000)
+        page.wait_for_timeout(400)
+        before = _canvas_image(page)
+        page.wait_for_timeout(650)
+        after = _canvas_image(page)
+
+        # Centered 1440×900 camera projects each painting pixel at 0.84375 scale.
+        def sample(x, y):
+            return (round(720 + (x - 1024) * 0.84375), round(450 + (y - 480) * 0.84375))
+
+        frame = sample(510, 205)  # 4 px beyond the glass edge after --grow 2
+        assert before.getpixel(frame) == after.getpixel(frame)
+        glass = (*sample(565, 225), *sample(630, 252))
+        assert np.asarray(ImageChops.difference(before.crop(glass), after.crop(glass))).mean() > 0.5
+        assert not errors
+
+
 def test_animated_porthole_waves_and_game_lightning_sync(webgl_browser, local_game):
     assert "game:lightning" in AUDIO_JS.read_text()
     assert "setTimeout" in AUDIO_JS.read_text() and "250" in AUDIO_JS.read_text()
@@ -625,6 +709,118 @@ def test_bridge_window_cutouts_and_instrument_animation(webgl_browser, local_gam
         for box in [(x0, 0.22, x1, 0.30) for x0, _, x1, _ in panes] + [console]:
             blue_delta = _image_patch(flash, box)[:, :, 2] - _image_patch(idle, box)[:, :, 2]
             assert blue_delta.mean() > 8, box
+        assert not errors
+        assert not external
+
+
+@pytest.mark.parametrize("packed_mask", ["valid", "corrupt", "missing"])
+def test_room_animation_respects_image_space_mask(webgl_browser, local_game, packed_mask):
+    room = "medical_bay"
+    with webgl_browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=1) as page:
+        errors = capture_errors(page)
+
+        def isolate_animation(route):
+            response = route.fetch()
+            scene = response.json()
+            scene["portholes"] = []
+            for light in scene["lights"]:
+                light["flicker"] = "steady"
+            trace = next(anim for anim in scene["animations"] if anim["type"] == "diagnostic_trace")
+            trace["mask"]["bounds_px"] = [900, 260, 1000, 340]
+            scene["animations"] = [trace]
+            route.fulfill(response=response, json=scene)
+
+        def serve_test_mask(route):
+            if packed_mask == "missing":
+                route.fulfill(status=404)
+                return
+            if packed_mask == "corrupt":
+                route.fulfill(status=200, content_type="image/png", body=b"invalid PNG")
+                return
+            # The trace samples green. Alpha is zero everywhere to catch premultiplication.
+            image = Image.new("RGBA", (2048, 960))
+            image.paste((0, 255, 0, 0), (900, 260, 1000, 340))
+            encoded = BytesIO()
+            image.save(encoded, format="PNG")
+            route.fulfill(content_type="image/png", body=encoded.getvalue())
+
+        page.route(f"**/{room}/scene.json", isolate_animation)
+        page.route(f"**/{room}/anim_mask.png", serve_test_mask)
+        enter_room(page, f"{local_game}/?test-drift=0", room)
+        page.locator(".eye-level-room canvas").wait_for(timeout=15000)
+        # Screenshots include the DOM room-entry veil (scene.css room-fade, 180 ms). Frames taken while it
+        # fades differ by 1-2 levels across the whole canvas, so let it finish before the first one.
+        page.wait_for_function(
+            "() => !document.getAnimations().some(a => a.animationName === 'room-fade' && a.playState !== 'finished')"
+        )
+        before = _canvas_image(page)
+        page.wait_for_timeout(650)
+        after = _canvas_image(page)
+
+        # The centered camera gives 0.84375 canvas pixels per albedo pixel at 1440×900.
+        # Both regions are within the original quad and lie near the mask's x=1000 edge.
+        def pixels_changed(left, right):
+            box = (
+                0.5 + (left - 1024) * 0.84375 / 1440,
+                0.5 + (263 - 480) * 0.84375 / 900,
+                0.5 + (right - 1024) * 0.84375 / 1440,
+                0.5 + (337 - 480) * 0.84375 / 900,
+            )
+            return np.count_nonzero(np.any(_image_patch(before, box) != _image_patch(after, box), axis=2))
+
+        assert pixels_changed(950, 995) > 25
+        if packed_mask == "valid":
+            assert pixels_changed(1005, 1050) == 0
+        else:
+            assert pixels_changed(1005, 1050) > 25
+        assert not errors
+
+
+@pytest.mark.parametrize("room, patches", [
+    ("mess_hall", {
+        "coffee steam": (0.85, 0.14, 0.925, 0.25),
+        "soup steam": (0.06, 0.215, 0.14, 0.33),
+        "sconce dust": (0.63, 0.235, 0.79, 0.455),
+    }),
+    ("editing_room", {
+        "laptop trace": (0.095, 0.483, 0.20, 0.545),
+        "lamp dust": (0.105, 0.318, 0.245, 0.458),
+    }),
+])
+@pytest.mark.parametrize("motion", ["no-preference", "reduce"])
+def test_atmospheric_room_animations_respect_reduced_motion(webgl_browser, local_game, room, patches, motion):
+    with webgl_browser.new_page(
+        viewport={"width": 1440, "height": 900}, device_scale_factor=1, reduced_motion=motion,
+    ) as page:
+        errors = capture_errors(page)
+        external = capture_external_requests(page, local_game)
+
+        def isolate_new_animations(route):
+            response = route.fetch()
+            scene = response.json()
+            for light in scene["lights"]:
+                light["flicker"] = "steady"
+            scene["animations"] = [
+                anim for anim in scene["animations"]
+                if anim["type"] in {"steam_wisp", "dust_motes", "diagnostic_trace"}
+            ]
+            route.fulfill(response=response, json=scene)
+
+        page.route(f"**/{room}/scene.json", isolate_new_animations)
+        enter_room(page, f"{local_game}/?test-drift=0", room)
+        canvas = page.locator(".eye-level-room canvas")
+        canvas.wait_for(timeout=15000)
+
+        shot_a = canvas.screenshot()
+        page.wait_for_timeout(650)
+        shot_b = canvas.screenshot()
+        if motion == "reduce":
+            assert shot_a == shot_b
+        else:
+            before, after = [Image.open(BytesIO(shot)).convert("RGB") for shot in (shot_a, shot_b)]
+            for label, box in patches.items():
+                delta = np.abs(_image_patch(after, box) - _image_patch(before, box))
+                assert (delta.max(axis=2) >= 5).sum() > 25, label
         assert not errors
         assert not external
 

@@ -178,5 +178,9 @@
       ]
     }
   },
-  "people": {}
+  "people": {},
+  "window_mask": {
+    "src": "window_mask.png",
+    "channel": 0
+  }
 }

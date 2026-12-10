@@ -57,16 +57,11 @@ Grounded in `frontend/static/{index.html,scene.css,dialogue.css,journal.css,case
 8. **Portrait thumbnails in Statements & Accusation picker (`journal.js`, `case.css:20-21`):**
    - Show each suspect's circular portrait beside their name in the Journal Statements list and the `#suspects` accusation radio cards so the climax feels dramatic and scannable.
 
-### D. Dedicated Animation & Realistic Storm Water Pass (Explicitly Deferred for Focused Later Work)
-9. **More realistic North Atlantic storm water on the Bridge (and portholes):**
-   - Upgrade `makeStormSeaMaterial()` in `stage.js` from 3 stylized sine-wave ribbons to layered perspective ocean swells, wind-torn whitecap foam patches, dark wave troughs, storm mist, and beaded rain streaks running down the glass.
-10. **Bespoke, restrained per-room object animations (designed carefully one room at a time):**
-    - *Mess Hall:* faint rising steam from the strapped coffee carafe; gentle swell-synced swing on the hanging mugs.
-    - *Wet Lab:* realistic bubbling & gentle roll-coupled liquid slosh inside the two experimental seawater tanks; subtle pump vibration / gauge tick.
-    - *Bridge:* richer radar contact sweep + compass/heading drift; subtle rain refraction across the 4 panoramic panes.
-    - *Editing Room:* slow timeline playhead / video-frame shimmer on Lucas's laptop; subtle warm dust motes in the amber desk lamp cone.
-    - *Engineering Workshop:* faint ballast shimmer on the overhead fluorescent strip; small gauge tick on the pump rig.
-    - *Medical Bay / Cabin / Quarters:* subtle lamp dust motes, gentle sconce warmth breathing, soft diagnostic trace on the medical terminal.
+### D. Dedicated Animation & Realistic Storm Water Pass — **DONE** (`feature/visuals-storm-animations`)
+9. **Realistic North Atlantic storm water on the Bridge (and all 7 hull portholes) — DONE:**
+   - Upgraded `makeStormSeaMaterial()` in `stage.js` from 3 stylized sine-wave ribbons to 5 perspective ocean swell octaves, dark wave troughs, wind-torn whitecap foam, storm mist, slow ship-roll tilt, drifting clouds, and separate diagonal gale rain + glass rain rivulets (`60.00 FPS` locked at `1440×900`).
+10. **Bespoke, restrained per-room object animations — DONE:**
+    - Upgraded `radar_sweep`, `weather_pulse`, and `water_ripple` (Wet Lab sloshing tanks + bubbles + caustics), and added schema-driven `steam_wisp` (Mess Hall coffee carafe & galley pots), `dust_motes` (warm lamp pools across 7 rooms), and `diagnostic_trace` (Medical Bay, Dry Lab, Editing Room laptop timeline, Engineering Workshop terminal).
 
 ---
 

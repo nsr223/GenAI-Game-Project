@@ -1,4 +1,5 @@
-import * as THREE from "three";
+const isMaskWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+const THREE = isMaskWorker ? null : await import("three");
 
 const ASSET_ROOT = new URL("./rooms/", import.meta.url);
 const DEFAULT_SIZE = [2048, 960];
@@ -163,6 +164,119 @@ async function decode16BitPng(buffer) {
   return { width, height, data: rgData };
 }
 
+const ATMOSPHERE_GLSL = `
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash21(i), hash21(i + vec2(1, 0)), f.x),
+               mix(hash21(i + vec2(0, 1)), hash21(i + vec2(1, 1)), f.x), f.y);
+  }
+
+  float cloudWash(vec2 p) {
+    mat2 octave = mat2(1.8, 0.9, -0.9, 1.8);
+    return noise(p) * 0.57 + noise(octave * p) * 0.29
+           + noise(octave * octave * p) * 0.14;
+  }
+
+  float shipRoll(float t) {
+    return 0.025 * sin(t * 0.62);
+  }
+`;
+
+const STORM_SEA_GLSL = `
+      ${ATMOSPHERE_GLSL}
+
+      vec3 stormSky(vec2 uv, float height, float t, float flash) {
+        vec2 drift = vec2(t * 0.16, t * 0.042);
+        float cloud = cloudWash(uv * vec2(3.2, 8.5) + drift);
+        float bank = noise(uv * vec2(1.25, 4.0) - drift * 0.36);
+        vec3 col = mix(vec3(0.157, 0.231, 0.286), vec3(0.051, 0.094, 0.133),
+                       smoothstep(0.0, 0.46, height));
+        col += vec3(0.14, 0.18, 0.22) * (cloud * 0.8 + bank * 0.2 - 0.47);
+        float fissures = smoothstep(0.38, 0.78, cloud + bank * 0.20);
+        return col + flash * vec3(0.54, 0.67, 0.86) * (0.50 + 0.46 * fissures);
+      }
+
+      vec3 stormSea(vec2 uv, float height, float t, float flash, float circular) {
+        float depth = 1.0 / max(-height + 0.045, 0.045);
+        float seaX = uv.x - mix(2.0, 0.5, circular);
+        vec2 water = vec2(seaX * 0.74, 1.0) * depth;
+        float breakUp = noise(water * vec2(0.85, 1.35) + vec2(t * 0.27, -t * 0.19));
+        float swell = 0.0;
+        vec2 slope = vec2(0.0);
+        vec2 direction = vec2(0.37, 0.93);
+        float amplitude = 0.58;
+        float frequency = 2.6;
+        for (int i = 0; i < 5; i++) {
+          float phase = dot(water, direction) * frequency + t * (1.7 + float(i) * 0.54)
+                        + breakUp * (2.05 + float(i) * 0.43);
+          // Fade wavelengths that project below a pixel near the horizon.
+          float weight = amplitude * (1.0 - smoothstep(0.8, 2.6, fwidth(phase)));
+          swell += sin(phase) * weight;
+          slope += cos(phase) * weight * direction;
+          direction = mat2(0.78, 0.626, -0.626, 0.78) * direction;
+          frequency *= 1.88;
+          amplitude *= 0.54;
+        }
+        float face = clamp(0.48 + 0.48 * dot(slope, vec2(-0.75, -1.0)) + swell * 0.28, 0.0, 1.0);
+        vec3 col = mix(vec3(0.035, 0.078, 0.114), vec3(0.090, 0.188, 0.243), face);
+        float sheen = pow(face, 2.5);
+        col += vec3(0.11, 0.15, 0.18) * sheen;
+        float flecks = noise(water * vec2(6.6, 12.5) + vec2(t * 0.72, t * 0.37));
+        float crest = smoothstep(0.48, 0.88, swell + (breakUp - 0.48) * 0.7);
+        float foam = crest * smoothstep(0.35, 0.79, flecks + breakUp * 0.29);
+        float spindrift = noise(vec2(water.x * 2.2, water.y * 11.0 - water.x * 3.5)
+                                + vec2(t * 1.8, t * 0.74));
+        float spray = smoothstep(0.72, 0.94, spindrift) * smoothstep(0.27, 0.57, swell);
+        col = mix(col, vec3(0.68, 0.77, 0.81), foam * 0.85 + spray * 0.28);
+        col += flash * vec3(0.38, 0.49, 0.64) * (0.45 + sheen * 0.65 + foam * 0.28);
+        vec3 mist = vec3(0.15, 0.225, 0.275) + flash * vec3(0.28, 0.36, 0.48);
+        return mix(col, mist, smoothstep(5.0, 21.0, depth) * (0.92 + 0.08 * breakUp));
+      }
+
+      vec3 stormColor(vec2 uv, float t, float flash, float circular) {
+        float horizon = mix(0.54, 0.63, circular)
+                        + (uv.x - mix(2.0, 0.5, circular)) * shipRoll(t);
+        float height = uv.y - horizon;
+        vec3 col;
+        if (height > 0.0) {
+          col = stormSky(uv, height, t, flash);
+        } else {
+          col = stormSea(uv, height, t, flash, circular);
+          col = mix(col, stormSky(uv, height, t, flash), smoothstep(-0.035, 0.0, height));
+        }
+
+        // Wind-driven rain outside the glass.
+        vec2 rain = vec2(uv.x * 32.0 - uv.y * 13.0, uv.y * 12.0 + t * 7.5);
+        vec2 cell = fract(rain);
+        float streak = (1.0 - smoothstep(0.028, 0.13, abs(cell.x - 0.5)))
+                     * smoothstep(0.0, 0.65, cell.y) * (1.0 - smoothstep(0.69, 1.0, cell.y))
+                     * smoothstep(0.62, 0.93, hash21(floor(rain)));
+
+        // Gravity pulls beaded trails down the pane at varying speeds.
+        float lane = floor(uv.x * 25.0);
+        float seed = hash21(vec2(lane, 4.7));
+        float run = uv.y * (3.0 + seed) + t * (0.18 + seed * 0.58) + seed * 9.0;
+        float track = fract(uv.x * 25.0) - mix(0.26, 0.73, seed)
+                      + 0.082 * sin(uv.y * 36.0 + seed * 12.0);
+        float tail = fract(run);
+        float bead = 1.0 - smoothstep(0.13, 1.0, length(vec2(track * 27.0, (tail - 0.23) * 26.0)));
+        float rivulet = (1.0 - smoothstep(0.011, 0.075, abs(track)))
+                        * smoothstep(0.22, 0.32, tail) * (1.0 - smoothstep(0.33, 0.83, tail));
+        float glass = (bead * 0.24 + rivulet * 0.087) * step(0.53, seed);
+        col += vec3(0.57, 0.71, 0.83) * (streak * (0.29 + flash * 0.24) + glass * (1.0 + flash));
+        col *= 1.0 - smoothstep(0.34, 0.52, length(uv - 0.5)) * 0.25 * circular;
+        return col;
+      }
+`;
+
 function makeStormSeaMaterial(circular = true) {
   return new THREE.ShaderMaterial({
     depthWrite: true,
@@ -186,100 +300,10 @@ function makeStormSeaMaterial(circular = true) {
       uniform float uLightning;
       uniform float uCircular;
 
-      float hash21(vec2 p) {
-        p = fract(p * vec2(123.34, 456.21));
-        p += dot(p, p + 45.32);
-        return fract(p.x * p.y);
-      }
 
-      float noise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        f = f * f * (3.0 - 2.0 * f);
-        float a = hash21(i);
-        float b = hash21(i + vec2(1.0, 0.0));
-        float c = hash21(i + vec2(0.0, 1.0));
-        float d = hash21(i + vec2(1.0, 1.0));
-        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-      }
-
-      float waveHeight(float x, float t, float freq, float amp, float speed, float phase) {
-        float w = sin(x * freq + t * speed + phase) * 0.65
-                + sin(x * freq * 1.9 - t * speed * 1.25 + phase * 1.7) * 0.35;
-        return amp * w;
-      }
-
+      ${STORM_SEA_GLSL}
       void main() {
-        vec2 uv = vUv;
-        float t = uTime;
-        float flash = clamp(uLightning, 0.0, 1.4);
-
-        // Storm sky gradient + painterly cloud wash
-        float cloud = noise(vec2(uv.x * 3.8 + t * 0.08, uv.y * 4.5 + t * 0.02)) * 0.6
-                    + noise(vec2(uv.x * 8.2 - t * 0.12, uv.y * 9.0)) * 0.4;
-        vec3 skyTop = vec3(0.075, 0.115, 0.165);
-        vec3 skyHorizon = vec3(0.165, 0.235, 0.305);
-        vec3 col = mix(skyHorizon, skyTop, smoothstep(0.32, 0.92, uv.y));
-        col += vec3(0.04, 0.055, 0.075) * (cloud - 0.5);
-
-        // Lightning illuminating storm clouds from behind
-        float boltBand = smoothstep(0.30, 0.92, cloud) * smoothstep(0.28, 0.85, uv.y);
-        col += vec3(0.68, 0.82, 1.0) * flash * (0.55 + 0.65 * boltBand);
-
-        // Layered rolling ink-and-wash waves
-        float hBack = 0.45 + waveHeight(uv.x, t, 8.5, 0.028, 1.05, 0.4);
-        float hMid = 0.36 + waveHeight(uv.x, t, 6.8, 0.042, 1.45, 2.1);
-        float hFront = 0.27 + waveHeight(uv.x, t, 5.4, 0.052, 1.85, 4.3);
-
-        vec3 seaDeep = vec3(0.075, 0.135, 0.185);
-        vec3 seaMid = vec3(0.125, 0.215, 0.285);
-        vec3 seaFront = vec3(0.095, 0.175, 0.235);
-        vec3 foamCol = vec3(0.86, 0.92, 0.95) + vec3(0.22, 0.28, 0.35) * flash;
-        vec3 inkCol = vec3(0.045, 0.075, 0.105);
-
-        if (uv.y < hBack) {
-          float crest = smoothstep(hBack - 0.022, hBack, uv.y);
-          float ink = smoothstep(0.012, 0.0, abs(uv.y - hBack));
-          col = mix(seaDeep, foamCol * 0.78, crest * 0.65);
-          col = mix(col, inkCol, ink * 0.45);
-        }
-        if (uv.y < hMid) {
-          float depthShade = smoothstep(0.0, hMid, uv.y);
-          vec3 body = mix(seaDeep, seaMid, depthShade);
-          float crest = smoothstep(hMid - 0.028, hMid, uv.y)
-                      * (0.55 + 0.45 * sin(uv.x * 16.0 + t * 2.2));
-          float ink = smoothstep(0.009, 0.0, abs(uv.y - hMid));
-          col = mix(body, foamCol * 0.90, clamp(crest, 0.0, 1.0) * 0.80);
-          col = mix(col, inkCol, ink * 0.55);
-        }
-        if (uv.y < hFront) {
-          float depthShade = smoothstep(0.0, hFront, uv.y);
-          vec3 body = mix(seaDeep * 0.85, seaFront, depthShade);
-          float crest = smoothstep(hFront - 0.035, hFront, uv.y)
-                      * (0.65 + 0.35 * cos(uv.x * 12.0 - t * 2.7));
-          float ink = smoothstep(0.008, 0.0, abs(uv.y - hFront));
-          col = mix(body, foamCol, clamp(crest, 0.0, 1.0) * 0.92);
-          col = mix(col, inkCol, ink * 0.60);
-        }
-
-        // Slanting ink-and-wash rain streaks across the glass
-        vec2 rUv = vec2(uv.x * 26.0 + uv.y * 10.5, uv.y * 12.0 + t * 5.2);
-        vec2 cell = floor(rUv);
-        vec2 local = fract(rUv);
-        float dropSeed = hash21(cell);
-        float streak = smoothstep(0.11, 0.02, abs(local.x - 0.5))
-                     * smoothstep(0.0, 0.3, local.y) * smoothstep(1.0, 0.5, local.y)
-                     * step(0.68, dropSeed);
-        col += vec3(0.55, 0.64, 0.72) * streak * (0.28 + 0.25 * flash);
-
-        // Subtle curved glass highlight + inner rim vignette
-        float rDist = length(uv - vec2(0.5));
-        float glassArc = smoothstep(0.42, 0.36, length(uv - vec2(0.33, 0.67)))
-                       * smoothstep(0.28, 0.38, length(uv - vec2(0.33, 0.67)));
-        col += vec3(0.22, 0.26, 0.30) * glassArc * 0.22 * uCircular;
-        col *= 1.0 - smoothstep(0.34, 0.52, rDist) * 0.25 * uCircular;
-
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(stormColor(vUv, uTime, clamp(uLightning, 0.0, 1.4), uCircular), 1.0);
       }
     `,
   });
@@ -289,23 +313,53 @@ function makeStormSeaMaterial(circular = true) {
 const LIGHT_SLOTS = [0, 1, 2, 3];
 const WINDOW_SLOTS = [0, 1, 2, 3];
 
-function makeAnimationMesh(cfg) {
-  const kinds = ["radar_sweep", "weather_pulse", "screen_flicker", "status_led", "water_ripple"];
+function makeAnimationMesh(cfg, mask, imgW, imgH, focalPx) {
+  const kinds = [
+    "radar_sweep", "weather_pulse", "screen_flicker", "status_led",
+    "water_ripple", "steam_wisp", "dust_motes", "diagnostic_trace",
+  ];
   const kind = kinds.indexOf(cfg.type);
   if (kind < 0) return null;
   const [x, y, z] = cfg.pos || [0, 0, 0];
   const r = cfg.radius || 0.01;
   const corners = cfg.quad || [[x - r, y + r, z], [x + r, y + r, z], [x + r, y - r, z], [x - r, y - r, z]];
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(corners.flat(), 3));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
+  let vertices = corners;
+  let uv = [0, 1, 1, 1, 1, 0, 0, 0];
+  const bounds = cfg.mask?.bounds_px;
+  if (mask && bounds?.length === 4) {
+    // Keep the original pattern scale while giving the image-space mask room to extend.
+    const pixels = corners.map(([cx, cy, cz]) => [
+      imgW * 0.5 + cx * focalPx / -cz,
+      imgH * 0.5 - cy * focalPx / -cz,
+    ]);
+    const left = Math.min(...pixels.map(([px]) => px));
+    const top = Math.min(...pixels.map(([, py]) => py));
+    const right = Math.max(...pixels.map(([px]) => px));
+    const bottom = Math.max(...pixels.map(([, py]) => py));
+    const margin = 3;
+    const footprint = [
+      [Math.min(left, bounds[0] - margin), Math.min(top, bounds[1] - margin)],
+      [Math.max(right, bounds[2] + margin), Math.min(top, bounds[1] - margin)],
+      [Math.max(right, bounds[2] + margin), Math.max(bottom, bounds[3] + margin)],
+      [Math.min(left, bounds[0] - margin), Math.max(bottom, bounds[3] + margin)],
+    ];
+    vertices = footprint.map(([px, py]) => unproject2D(px, py, corners[0][2], imgW, imgH, focalPx).toArray());
+    uv = footprint.flatMap(([px, py]) => [(px - left) / (right - left), (bottom - py) / (bottom - top)]);
+  }
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices.flat(), 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   geometry.setIndex([0, 2, 1, 0, 3, 2]);
   const material = new THREE.ShaderMaterial({
     transparent: true,
     depthTest: true,
     depthWrite: false,
-    blending: kind === 4 ? THREE.NormalBlending : THREE.AdditiveBlending,
+    blending: kind === 4 || kind === 5 ? THREE.NormalBlending : THREE.AdditiveBlending,
+    defines: mask ? { USE_ANIMATION_MASK: 1, MASK_CHANNEL: "rgba"[cfg.mask.channel] } : {},
     uniforms: {
+      uMask: { value: mask },
+      uImgSize: { value: new THREE.Vector2(imgW, imgH) },
+      uFocalPx: { value: focalPx },
       uTime: { value: 0 },
       uKind: { value: kind },
       uSpeed: { value: cfg.speed ?? 1 },
@@ -316,8 +370,14 @@ function makeAnimationMesh(cfg) {
     },
     vertexShader: `
       varying vec2 vUv;
+      #ifdef USE_ANIMATION_MASK
+        varying vec3 vWorldPos;
+      #endif
       void main() {
         vUv = uv;
+        #ifdef USE_ANIMATION_MASK
+          vWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
+        #endif
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
     `,
@@ -325,38 +385,102 @@ function makeAnimationMesh(cfg) {
       varying vec2 vUv;
       uniform float uTime, uKind, uSpeed, uOpacity, uPhase, uCircular;
       uniform vec3 uColor;
+      #ifdef USE_ANIMATION_MASK
+        varying vec3 vWorldPos;
+        uniform vec2 uImgSize;
+        uniform float uFocalPx;
+        uniform sampler2D uMask;
+      #endif
+      ${ATMOSPHERE_GLSL}
+
+      float radarEcho(vec2 p, vec2 target, float heading) {
+        float age = mod(heading - atan(target.y, target.x), 6.283185);
+        vec2 delta = p - target;
+        return exp(-dot(delta, delta) * 460.0 - age * 0.73);
+      }
+
       void main() {
         float t = uTime * uSpeed;
         vec2 p = (vUv - 0.5) * 2.0;
         float r = length(p);
         float edge = smoothstep(0.0, 0.06, min(min(vUv.x, 1.0-vUv.x), min(vUv.y, 1.0-vUv.y)));
+        #ifdef USE_ANIMATION_MASK
+          // The PNG starts at the top-left, so invert room-space Y.
+          vec2 imageUv = 0.5 + vWorldPos.xy * vec2(1.0, -1.0)
+                                * (uFocalPx / -vWorldPos.z) / uImgSize;
+          edge = texture2D(uMask, imageUv).MASK_CHANNEL;
+          if (edge <= 0.0) discard;
+        #endif
         float glow = 0.0;
         if (uKind < 0.5) {
-          float angle = mod(atan(p.y, p.x) - t * 0.65 + 6.283185, 6.283185);
-          float sweep = exp(-angle * 5.0) * 0.24;
-          float echo = exp(-dot(p-vec2(0.33, 0.26), p-vec2(0.33, 0.26))*650.0);
-          echo += 0.6 * exp(-dot(p-vec2(-0.4, -0.22), p-vec2(-0.4, -0.22))*850.0);
-          glow = (sweep + echo * (0.12 + 0.10*sin(t*0.65))) * (1.0-smoothstep(0.86, 0.98, r));
+          float heading = t * 1.15;
+          float age = mod(heading - atan(p.y, p.x), 6.283185);
+          float sweep = 0.49 * exp(-age * 3.8) + 0.20 * (1.0 - smoothstep(0.012, 0.047, age));
+          float rings = 1.0 - smoothstep(0.018, 0.10, abs(fract(r * 4.0 + 0.5) - 0.5));
+          float echoes = radarEcho(p, vec2(0.33, 0.26), heading)
+                         + radarEcho(p, vec2(-0.40, -0.22), heading)
+                         + radarEcho(p, vec2(0.16, -0.67), heading);
+          glow = (sweep + rings * 0.14 + echoes * 0.50) * (1.0 - smoothstep(0.87, 0.99, r));
         } else if (uKind < 1.5) {
-          float contour = sin(r * 24.0 + 0.7*sin(p.x*4.0) - t*0.65);
-          glow = pow(max(contour, 0.0), 12.0) * 0.13 * (0.7+0.3*sin(t*0.7));
+          vec2 low = p - vec2(0.18 * sin(t * 0.65), 0.12 * cos(t * 0.59));
+          float pressure = length(vec2(low.x * 0.82 + low.y * 0.22, low.y * 1.18))
+                           + 0.076 * sin(low.x * 7.0 + low.y * 4.2 + t);
+          float isobars = abs(fract(pressure * 4.7 - t * 0.28) - 0.5);
+          float core = exp(-14.0 * dot(low, low)) * (0.54 + 0.46 * sin(t * 2.4));
+          glow = (1.0 - smoothstep(0.04, 0.18, isobars)) * 0.30 + core * 0.31;
         } else if (uKind < 2.5) {
           float line = exp(-pow((fract(vUv.y-t*0.045)-0.5)*35.0, 2.0));
           glow = 0.075 * (1.0 + 0.04*sin(t*1.6)) + 0.025*line;
           glow *= 0.96 + 0.04*sin(vUv.y*420.0);
         } else if (uKind < 3.5) {
           glow = exp(-r*r*5.0) * (0.24 + 0.16*sin(t*1.8+uPhase));
-        } else {
-          float sheen = sin(p.x*15.0+t*0.5+sin(p.y*8.0-t*0.4)) * sin(p.y*13.0-t*0.6);
-          glow = pow(max(sheen, 0.0), 4.0)*0.12;
-          for (int i=0; i<3; i++) {
+        } else if (uKind < 4.5) {
+          float slosh = vUv.y - 0.78 - shipRoll(uTime) * 4.5 * p.x
+                        + 0.032 * sin(p.x * 6.0 + t * 1.6);
+          float sheen = exp(-abs(slosh) * 19.0) * noise(vec2(p.x * 4.5 + t * 0.5, 5.0));
+          float caustics = noise(vec2(p.x * 7.0 + p.y * 3.0 - t * 0.32, p.y * 9.0 + t * 0.23));
+          glow = sheen * 0.31 + smoothstep(0.54, 0.92, caustics) * 0.20;
+          for (int i = 0; i < 7; i++) {
             float seed = float(i);
-            vec2 bubble = vec2(0.19+seed*0.29+0.02*sin(t+seed), fract(t*0.055+seed*0.31));
-            float d = length(vUv-bubble);
-            glow += exp(-pow((d-0.009)*400.0, 2.0))*0.10;
+            float rise = fract(t * (0.12 + seed * 0.014) + seed * 0.187 + uPhase);
+            vec2 bubble = vec2(0.23 + mod(seed, 3.0) * 0.27 + 0.033 * sin(t * 1.5 + seed + rise * 7.0),
+                               rise * 0.78);
+            float d = length((vUv - bubble) * vec2(1.0, 0.66));
+            glow += (1.0 - smoothstep(0.005, 0.017, abs(d - 0.012))) * 0.31
+                    * smoothstep(0.0, 0.15, rise) * (1.0 - smoothstep(0.76, 1.0, rise));
           }
+        } else if (uKind < 5.5) {
+          float height = vUv.y;
+          float curl = sin(height * 7.0 - t * 1.6 + uPhase) * (0.05 + height * 0.20);
+          float spread = mix(0.11, 0.61, height);
+          float plume = 1.0 - smoothstep(spread * 0.16, spread, abs(p.x - curl));
+          float wisps = cloudWash(vec2(p.x * 3.4 - t * 0.22, height * 4.3 - t * 1.10 + uPhase));
+          edge = smoothstep(0.06, 0.24, height) * (1.0 - smoothstep(0.72, 0.94, height))
+               * (1.0 - smoothstep(0.65, 0.90, abs(p.x)));
+          glow = plume * smoothstep(0.20, 0.76, wisps) * (1.0 - smoothstep(0.22, 0.98, height)) * 0.74;
+        } else if (uKind < 6.5) {
+          for (int i = 0; i < 13; i++) {
+            vec2 seed = vec2(float(i), uPhase);
+            vec2 origin = vec2(hash21(seed), hash21(seed + 13.7));
+            float phase = origin.x * 6.283185;
+            vec2 drift = vec2(sin(t * 0.69 + phase), cos(t * 0.54 + phase * 1.29));
+            vec2 mote = 0.12 + origin * 0.76 + drift * vec2(0.12, 0.17);
+            float size = mix(0.008, 0.022, origin.y);
+            float fleck = 1.0 - smoothstep(size * 0.20, size * 1.45, length(vUv - mote));
+            glow += fleck * (0.51 + 0.35 * sin(t * 0.87 + phase));
+          }
+          edge = 1.0 - smoothstep(0.26, 0.90, r);
+        } else {
+          float x = vUv.x * 25.0 - t * 3.4;
+          float signal = sin(x) * 0.062 + sin(x * 2.27) * 0.036 + sin(x * 0.37) * 0.081;
+          float trace = 1.0 - smoothstep(0.012, 0.052, abs(vUv.y - 0.48 - signal));
+          float playhead = abs(vUv.x - fract(t * 0.22 + 0.19));
+          float cursor = 1.0 - smoothstep(0.013, 0.040, playhead);
+          glow = trace * 0.43 + cursor * 0.36;
         }
-        edge *= mix(1.0, 1.0-smoothstep(0.85, 1.0, r), uCircular);
+        #ifndef USE_ANIMATION_MASK
+          edge *= mix(1.0, 1.0-smoothstep(0.85, 1.0, r), uCircular);
+        #endif
         gl_FragColor = vec4(uColor, glow * edge * uOpacity);
       }
     `,
@@ -366,7 +490,7 @@ function makeAnimationMesh(cfg) {
   return mesh;
 }
 
-function makeRoomMeshMaterial(uniforms) {
+function makeRoomMeshMaterial(uniforms, seaPlanes) {
   return new THREE.ShaderMaterial({
     depthWrite: true,
     depthTest: true,
@@ -492,6 +616,37 @@ function makeRoomMeshMaterial(uniforms) {
         return uStormCol * gate * cone * att * ndl;
       }
 
+      ${seaPlanes ? `
+        uniform sampler2D uGlassMap;
+        uniform vec4 uGlassChannel;
+        uniform bool uUseGlassMask;
+        uniform float uSeaTime, uSeaFlash;
+        uniform vec3 uSeaCenter[${seaPlanes}];
+        uniform vec4 uSeaScale[${seaPlanes}];
+
+        ${STORM_SEA_GLSL}
+
+        vec3 windowSea(vec3 roomPoint) {
+          vec3 ray = roomPoint - cameraPosition;
+          vec2 local = vec2(0.0);
+          vec4 scale = vec4(1.0);
+          float nearest = 1e10;
+          for (int i = 0; i < ${seaPlanes}; i++) {
+            vec3 center = uSeaCenter[i];
+            vec2 onPlane = cameraPosition.xy + ray.xy * ((center.z - cameraPosition.z) / ray.z);
+            vec2 candidate = (onPlane - center.xy) * uSeaScale[i].xy;
+            float distanceToCenter = dot(candidate, candidate);
+            if (distanceToCenter < nearest) {
+              nearest = distanceToCenter;
+              local = candidate;
+              scale = uSeaScale[i];
+            }
+          }
+          // The projected sea extends past the original quad. Only the glass mask reveals it.
+          return stormColor((local + 0.5) * vec2(scale.z, 1.0), uSeaTime,
+                            clamp(uSeaFlash, 0.0, 1.4), scale.w);
+        }
+      ` : ""}
       float edgeSide(vec2 p, vec2 a, vec2 b) {
         vec2 e = b-a;
         vec2 d = p-a;
@@ -503,20 +658,35 @@ function makeRoomMeshMaterial(uniforms) {
         return all(greaterThanEqual(sides, vec4(0.0))) || all(lessThanEqual(sides, vec4(0.0)));
       }
 
+      // Reduced motion: no cutouts, the painting's own sea shows in every window.
+      uniform bool uPaintedWindows;
+
       void main() {
         vec3 P = vWorldPos;
-        ${WINDOW_SLOTS.map(i => `
-          if (uWCount > ${i}.5 && abs(P.z-uW${i}Pos.z) < 0.55
-              && insideQuad(vUv,uW${i}A,uW${i}B,uW${i}C,uW${i}D)) discard;
-        `).join("")}
-        if (uPCount > 0.5) {
-          if (length(P.xy - uP0Pos.xy) < uP0Rad * 0.96 && abs(P.z - uP0Pos.z) < 0.45) {
-            discard;
+        float glass = 0.0;
+        ${seaPlanes ? `
+        if (uUseGlassMask) {
+          glass = dot(texture2D(uGlassMap, vec2(vUv.x, 1.0 - vUv.y)), uGlassChannel);
+          if (glass >= 1.0) {
+            gl_FragColor = vec4(windowSea(P), 1.0);
+            return;
           }
-        }
-        if (uPCount > 1.5) {
-          if (length(P.xy - uP1Pos.xy) < uP1Rad * 0.96 && abs(P.z - uP1Pos.z) < 0.45) {
-            discard;
+        } else
+        ` : ""}
+        if (!uPaintedWindows) {
+          ${WINDOW_SLOTS.map(i => `
+            if (uWCount > ${i}.5 && abs(P.z-uW${i}Pos.z) < 0.55
+                && insideQuad(vUv,uW${i}A,uW${i}B,uW${i}C,uW${i}D)) discard;
+          `).join("")}
+          if (uPCount > 0.5) {
+            if (length(P.xy - uP0Pos.xy) < uP0Rad * 0.96 && abs(P.z - uP0Pos.z) < 0.45) {
+              discard;
+            }
+          }
+          if (uPCount > 1.5) {
+            if (length(P.xy - uP1Pos.xy) < uP1Rad * 0.96 && abs(P.z - uP1Pos.z) < 0.45) {
+              discard;
+            }
           }
         }
 
@@ -551,6 +721,7 @@ function makeRoomMeshMaterial(uniforms) {
         float sat = max(outCol.r, max(outCol.g, outCol.b)) - min(outCol.r, min(outCol.g, outCol.b));
         float vib = 0.22 * (1.0 - smoothstep(0.18, 0.58, sat));
         outCol = clamp(mix(vec3(luma), outCol, 1.0 + vib), 0.0, 1.0);
+        ${seaPlanes ? 'if (glass > 0.0) outCol = mix(outCol, windowSea(P), glass);' : ''}
         gl_FragColor = vec4(outCol, 1.0);
       }
     `,
@@ -600,6 +771,46 @@ function loadTexture(url) {
     const loader = new THREE.TextureLoader();
     loader.load(url, resolve, undefined, () => reject(new Error(`Failed loading ${url}`)));
   });
+}
+
+if (isMaskWorker) {
+  self.onmessage = async ({ data: { sources, dir } }) => {
+    const images = await Promise.all(sources.map(async src => {
+      try {
+        const response = await fetch(new URL(src, dir));
+        if (!response.ok) return null;
+        // Packed RGBA channels must survive even where alpha is zero.
+        return await createImageBitmap(await response.blob(), {
+          premultiplyAlpha: "none",
+          colorSpaceConversion: "none",
+        });
+      } catch {
+        return null;
+      }
+    }));
+    self.postMessage(images, images.filter(Boolean));
+  };
+}
+
+async function loadRoomMasks(sources, dir) {
+  if (!sources.length) return [];
+  // Fetch optional assets in a same-origin worker so a missing file does not log a page error.
+  let worker;
+  try {
+    worker = new Worker(import.meta.url, { type: "module" });
+    return await new Promise(resolve => {
+      worker.onmessage = ({ data }) => resolve(data);
+      worker.onerror = event => {
+        event.preventDefault();
+        resolve([]);
+      };
+      worker.postMessage({ sources, dir: dir.href });
+    });
+  } catch {
+    return [];
+  } finally {
+    worker?.terminate();
+  }
 }
 
 export async function renderStage(id, model, initialPeople = []) {
@@ -671,6 +882,7 @@ export async function renderStage(id, model, initialPeople = []) {
 
   const seaMeshes = [];
   const seaMats = [];
+  const seaScales = [];
   for (const port of portholes) {
     const geom = new THREE.PlaneGeometry(port.radius * 2.7, port.radius * 2.7);
     const mat = makeStormSeaMaterial(true);
@@ -680,6 +892,8 @@ export async function renderStage(id, model, initialPeople = []) {
     scene.add(quad);
     seaMeshes.push(quad);
     seaMats.push(mat);
+    const { width, height } = geom.parameters;
+    seaScales.push(new THREE.Vector4(1 / width, 1 / height, 1, 1));
   }
   if (windows.length) {
     const panes = windows.slice(0, WINDOW_SLOTS.length);
@@ -710,17 +924,13 @@ export async function renderStage(id, model, initialPeople = []) {
     scene.add(quad);
     seaMeshes.push(quad);
     seaMats.push(mat);
+    const { width, height } = geom.parameters;
+    seaScales.push(new THREE.Vector4(1 / width, 1 / height, panes.length, 0));
   }
 
   const animMeshes = [];
   const animMats = [];
-  for (const anim of animations) {
-    const mesh = makeAnimationMesh(anim);
-    if (!mesh) continue;
-    scene.add(mesh);
-    animMeshes.push(mesh);
-    animMats.push(mesh.material);
-  }
+  const maskTextures = new Map();
 
   let roomMesh;
   let roomGeom;
@@ -746,6 +956,10 @@ export async function renderStage(id, model, initialPeople = []) {
       mesh.geometry.dispose();
     }
     for (const mat of animMats) mat.dispose();
+    for (const texture of maskTextures.values()) {
+      texture?.dispose();
+      texture?.image.close();
+    }
     if (roomMesh) scene.remove(roomMesh);
     roomGeom?.dispose();
     roomMat?.dispose();
@@ -759,16 +973,49 @@ export async function renderStage(id, model, initialPeople = []) {
     const albedoUrl = new URL(model.albedo || "albedo.webp", dir).href;
     const depthUrl = new URL(model.depth || "depth.png", dir).href;
 
+    const maskSource = mask =>
+      typeof mask?.src === "string" && mask.src && Number.isInteger(mask.channel)
+        && mask.channel >= 0 && mask.channel < 4 ? mask.src : null;
+    const maskRefs = animations.map(({ mask }) => maskSource(mask));
+    const glassSource = seaMeshes.length ? maskSource(model.window_mask) : null;
+    const maskSources = [...new Set([...maskRefs, glassSource].filter(Boolean))];
+    const loadMasks = loadRoomMasks(maskSources, dir).then(images => {
+      images.forEach((bitmap, i) => {
+        if (!bitmap) return;
+        if (destroyed) {
+          bitmap.close();
+          return;
+        }
+        const texture = new THREE.Texture(bitmap);
+        texture.flipY = false;
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.generateMipmaps = false;
+        texture.needsUpdate = true;
+        maskTextures.set(maskSources[i], texture);
+      });
+    });
+
     const [loadedAlbedo, depthBuf] = await Promise.all([
       loadTexture(albedoUrl),
       fetch(depthUrl).then(res => {
         if (!res.ok) throw new Error(`HTTP ${res.status} loading ${depthUrl}`);
         return res.arrayBuffer();
       }),
+      loadMasks,
     ]);
     if (destroyed) {
       loadedAlbedo.dispose();
       return { attach() {}, update() {}, pause() {}, resume() {}, destroy };
+    }
+
+    for (const [i, anim] of animations.entries()) {
+      const mask = maskTextures.get(maskRefs[i]);
+      const mesh = makeAnimationMesh(anim, mask, imgW, imgH, focalPx);
+      if (!mesh) continue;
+      scene.add(mesh);
+      animMeshes.push(mesh);
+      animMats.push(mesh.material);
     }
 
     const decodedDepth = await decode16BitPng(depthBuf);
@@ -800,9 +1047,22 @@ export async function renderStage(id, model, initialPeople = []) {
     depthTex.generateMipmaps = false;
     depthTex.needsUpdate = true;
 
+    const glassTexture = maskTextures.get(glassSource);
+    const glassSize = glassTexture?.image;
+    const hasGlassMask = glassSize?.width === imgW && glassSize.height === imgH;
+    const glassChannel = new THREE.Vector4(0, 0, 0, 0);
+    if (hasGlassMask) glassChannel.setComponent(model.window_mask.channel, 1);
     const tint = lightSlots[0].ambient_tint || [0.98, 0.99, 1.02];
     const uniforms = {
       uAlbedoMap: { value: albedoTex },
+      uGlassMap: { value: hasGlassMask ? glassTexture : null },
+      uGlassChannel: { value: glassChannel },
+      uUseGlassMask: { value: false },
+      uPaintedWindows: { value: false },
+      uSeaTime: { value: 0 },
+      uSeaFlash: { value: 0 },
+      uSeaCenter: { value: seaMeshes.map(mesh => mesh.position) },
+      uSeaScale: { value: seaScales },
       uDepthMap: { value: depthTex },
       uDepthSize: { value: new THREE.Vector2(decodedDepth.width, decodedDepth.height) },
       uImgSize: { value: new THREE.Vector2(imgW, imgH) },
@@ -841,7 +1101,7 @@ export async function renderStage(id, model, initialPeople = []) {
     }
 
     roomGeom = new THREE.PlaneGeometry(1, 1, MESH_SEGMENTS_X, MESH_SEGMENTS_Y);
-    roomMat = makeRoomMeshMaterial(uniforms);
+    roomMat = makeRoomMeshMaterial(uniforms, hasGlassMask ? seaMeshes.length : 0);
     roomMesh = new THREE.Mesh(roomGeom, roomMat);
     roomMesh.frustumCulled = false;
     roomMesh.renderOrder = 1;
@@ -985,6 +1245,13 @@ export async function renderStage(id, model, initialPeople = []) {
           }
           flash = computeLightningFlash(tSec - flashStart);
         }
+
+        const useGlassMask = hasGlassMask && !isReduced;
+        uniforms.uUseGlassMask.value = useGlassMask;
+        uniforms.uPaintedWindows.value = isReduced;
+        uniforms.uSeaTime.value = isReduced ? 0 : tSec;
+        uniforms.uSeaFlash.value = flash;
+        for (const mesh of seaMeshes) mesh.visible = !useGlassMask && !isReduced;
 
         for (const mat of seaMats) {
           mat.uniforms.uTime.value = isReduced ? 0 : tSec;
