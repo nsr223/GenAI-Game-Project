@@ -170,7 +170,7 @@ For every room below, **initial access** means the baseline permission at the be
 | **Main NPC association** | Elena Fischer (before death); Daniel for equipment maintenance; Maya for experiments |
 | **Initial access** | Accessible for routine audit work before the death; **secured after the body is found** |
 
-**Purpose and appearance.** A practical seawater-processing laboratory with anti-slip flooring, stainless-steel benches, water lines, pumps, sample containers, and an industrial sampling apparatus. The air is humid; machinery noise and a faint chemical/metallic smell distinguish it from the dry lab.
+**Purpose and appearance.** A practical seawater-processing laboratory with a soft **studded rubber anti-slip mat** as flooring, stainless-steel benches, water lines, pumps, sample containers, and an industrial sampling apparatus. The air is humid; machinery noise and a faint chemical/metallic smell distinguish it from the dry lab.
 
 **Baseline interactable objects:**
 - `wet_lab_sampling_apparatus` — automated seawater sampling/filtration station with pump, rotary selector, collection weighing platform, and broad hinged metal service cover. Its worn support catch and pending verification task are author-facing facts; ordinary inspection does not automatically reveal them.
@@ -181,6 +181,8 @@ For every room below, **initial access** means the baseline permission at the be
 - `wet_lab_storage_cabinet` — supplies and protective equipment.
 - `wet_lab_door_main` and `lab_internal_door` — two possible access routes.
 - `wet_lab_viewing_panel` — small glazed panel in the main corridor door; permits the established discovery view. Lucas lacks entry authorization and cannot open this door; Sarah opens it after responding to his call.
+
+**Scene details (decided 2026-12-02, Evidence card EV-12):** Elena lies beside the sampling chamber but outside the service cover's swing. The cover's long, straight lower edge is clean. A few dried blood drops lie at the foot of the calibration bench, about 2 m from the body. The studded rubber mat cannot cause a head injury like Elena's and would leave a stud pattern. These details are visible on authorized close inspection, not through the door panel.
 
 **Scene boundary:** Barrier tape marks off Elena’s body, which remains in the wet lab during playable investigation. Authorized access permits closer inspection; an additional reference-mass inspection gate is an Evidence Bible TBD.
 
@@ -205,7 +207,7 @@ For every room below, **initial access** means the baseline permission at the be
 **Baseline interactable objects:**
 - `dry_lab_analysis_terminal` — review approved datasets and summaries.
 - `dry_lab_experiment_index` — catalog of experiments, including M-17.
-- `dry_lab_shared_workstation` — general research workspace.
+- `dry_lab_shared_workstation` — general research workspace. Elena's place there still holds her safety goggles, set down neatly, although she always wore them at the open apparatus (decided 2026-12-02, EV-12; a described detail, not its own evidence item).
 - `dry_lab_document_shelf` — protocols and printed reference material.
 - `lab_internal_door` — access toward wet lab, subject to the same route rules.
 - `dry_lab_viewing_panel` — small glazed panel in its corridor door; exact evidence-bearing sightlines remain to be checked.

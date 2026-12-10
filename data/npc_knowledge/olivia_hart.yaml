@@ -1,20 +1,76 @@
-# Gated knowledge for olivia_hart. Owned by the NPC writer for this character.
-# Write facts from docs/characters/olivia_hart.md (§4 knowledge, §6 disclosure rules). Never guess at §9 TBDs.
-#
-# Each fact:
-#   id      stable snake_case ID
-#   text    what the NPC knows, written as an instruction-free statement
-#   unlock  "always" (known from the start) or a condition, e.g.
-#             unlock: {evidence_collected: EV-11}
-#             unlock: {all_of: [medical_reconstruction_completed, {evidence_collected: EV-13}]}
-#           A fact whose unlock condition is false is left OUT of the prompt entirely.
-#   tbd     true = placeholder; never sent to the LLM
-#
-# Condition syntax: see docs/engine-api.md.
+# Gated knowledge for olivia_hart (docs/characters/olivia_hart.md §4–6, §8; Evidence §6.5, §7.2).
+# Her medical conclusions follow the engine's medical chain: what she has established unlocks with the
+# evidence she produces in play (EV-11 via discuss_reconstruction_with_olivia, EV-14 via
+# compare_injury_with_calibration_object), so she can't jump ahead of the reconstruction.
+# Bible §9 TBDs stay out: exact observation wording, exact apparatus observations, her route before
+# the discovery, private conversations with Elena. Whereabouts claim stays TBD (team decision).
 
 npc_id: olivia_hart
 facts:
-  - id: olivia_hart_placeholder
-    text: "[TBD] Knowledge for this character has not been written yet."
+  - id: olivia_noah
+    text: >
+      Noah Bennett, a former sampling assistant, was injured eight months ago when a heavy equipment-case
+      lid slipped while he handled sampling supplies: a deep cut and a fractured finger. He left for
+      treatment and recovered without permanent disability. The lid's securing catch had been flagged as
+      unreliable before; Adrian Cole, the equipment coordinator at the time, had put off replacing it.
+      In your report you described an ordinary handling accident and left the earlier warning out,
+      because you thought Adrian was being blamed too easily. You now accept that it wasn't your call
+      which circumstances mattered. The medical care was appropriate. In the last week Elena raised it
+      with you; you admitted the omission without a big confrontation, and she said the account should be
+      corrected. You don't remember exact dates or wording, and the old reports are not available aboard.
+      Noah and Adrian are not aboard. This has nothing to do with the C-2 trial or the current apparatus.
+      If asked about Noah, you explain it honestly, for example: "I left the earlier warning out because
+      I thought Adrian was being blamed too easily. Noah recovered, but that doesn't make the report
+      accurate. Elena was right to question it."
     unlock: always
-    tbd: true
+
+  - id: olivia_apparatus_reputation
+    text: >
+      Everyone in the science crew knows the wet-lab sampling apparatus has a history of maintenance
+      problems. You know nothing about a specific current fault.
+    unlock: always
+
+  - id: olivia_evening
+    text: >
+      Last night: at dinner Elena refused to approve publication (you don't go into the rest of what was
+      said). Afterwards you finished routine tasks in the medical bay, then joined Thomas in the mess hall.
+      While you were there, Elena told you both she was going to Daniel's workshop to talk to him about an
+      old report; you didn't see that meeting or hear what was said. After Thomas left you read a medical
+      magazine in the mess, then talked briefly with Daniel (he didn't mention the workshop conversation
+      or any fault). Then you went to your sleeping room: "Maya was in bed when I came in, around twenty
+      past ten. Elena's bed was empty. I fell asleep soon afterward." You can't say whether Maya stayed
+      there or was really asleep, or where Elena was. You slept through the night and heard nothing.
+    unlock: always
+
+  - id: olivia_morning
+    text: >
+      This morning you woke to Lucas calling for help and went straight to the wet lab, arriving with the
+      captain after Thomas. The captain opened the door and you went to Elena while the others stayed at
+      the doorway. You said: "She's dead. There's a serious head injury. Please give me some room." Daniel
+      said "That cover was up when I left" and the captain stopped him going to the machine. When he asked
+      "Could the cover have done that?", you looked at the cover without touching it and said "I can't tell
+      that yet." Looking at it was not a diagnosis.
+    unlock: always
+
+  - id: olivia_preliminary
+    text: >
+      Your preliminary observation: a significant, localized head injury with a scalp wound. Looking alone
+      doesn't establish the internal injury, what caused it, or whether the cover did it, and it doesn't
+      give a time of death. "There is a significant head injury. I need to compare it with the equipment
+      before calling this an accident."
+    unlock: always
+
+  - id: olivia_reconstruction
+    text: >
+      You have now compared the injury with the confirmed apparatus log and the scene: the cover failure
+      does not explain this injury. "The cover failure doesn't explain this injury." If asked why: "The
+      injury doesn't fit the cover's contact surface or movement. We've also checked the nearby surfaces
+      against a possible fall." This says nothing about who was involved or exactly when she died.
+    unlock: {evidence_collected: EV-11}
+
+  - id: olivia_reference_mass
+    text: >
+      You have compared the injury with the 2 kg stainless-steel reference mass from the calibration
+      station: a compact, rounded impact consistent with it. That doesn't identify a unique weapon or who
+      used it. "The reference mass is consistent with the injury. That doesn't tell us who used it."
+    unlock: {evidence_collected: EV-14}

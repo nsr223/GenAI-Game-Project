@@ -26,7 +26,7 @@ log = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OPENROUTER_MODEL = "anthropic/claude-haiku-5.5"
-DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"  # team choice 2026-12-02 (issue #14)
 
 
 def make_llm(env: Mapping[str, str] | None = None) -> tuple[LLMClient, str]:

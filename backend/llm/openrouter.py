@@ -9,7 +9,7 @@ import httpx
 
 from game.llm import LLMError
 
-from ._http import post_json
+from ._http import MAX_RETRY_WAIT, post_json
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
@@ -36,6 +36,7 @@ class OpenRouterClient:
         self.temperature = temperature
         self.max_tokens = max_tokens
         self.retries = retries
+        self.max_retry_wait = MAX_RETRY_WAIT  # tools may raise it (leak_probe, playthrough)
         self.backoff = backoff
         self._sleep = sleep
         self._api_key = api_key
@@ -52,6 +53,7 @@ class OpenRouterClient:
         data = post_json(
             self._http, OPENROUTER_URL, payload, headers,
             provider="OpenRouter", retries=self.retries, backoff=self.backoff, sleep=self._sleep,
+            max_wait=self.max_retry_wait,
         )
         if "error" in data:
             raise LLMError(f"OpenRouter error: {data['error']}")

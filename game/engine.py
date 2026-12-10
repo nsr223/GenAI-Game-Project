@@ -274,6 +274,8 @@ class Game:
             if not s.has_mentioned(npc_id, group):
                 s.mentions.setdefault(npc_id, []).append(group)
         for ev_id in present:
+            if not s.has_presented(npc_id, ev_id):
+                s.presented.setdefault(npc_id, []).append(ev_id)
             for inter in c.interactions.values():
                 if inter.trigger == "present" and inter.npc == npc_id and inter.evidence == ev_id:
                     ok = self._run_interaction(inter, events)

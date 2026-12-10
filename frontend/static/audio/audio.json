@@ -9,7 +9,38 @@
     "investigation": {
       "file": "music/investigation_loop.ogg",
       "loop": true,
-      "volume": 0.35
+      "volume": 0.35,
+      "zones": {
+        "labs": "music/investigation_labs.ogg",
+        "living": "music/investigation_living.ogg",
+        "bridge": "music/investigation_bridge.ogg",
+        "engine": "music/investigation_engine.ogg"
+      },
+      "rooms": {
+        "wet_lab": "labs",
+        "dry_lab": "labs",
+        "medical_bay": "labs",
+        "mess_hall": "living",
+        "crew_quarters": "living",
+        "editing_room": "living",
+        "cabin_player": "living",
+        "cabin_elena": "living",
+        "cabin_sarah": "living",
+        "cabin_daniel": "living",
+        "cabin_maya": "living",
+        "cabin_thomas": "living",
+        "cabin_olivia": "living",
+        "cabin_lucas": "living",
+        "bridge": "bridge",
+        "aft_work_deck": "bridge",
+        "engineering_workshop": "engine",
+        "engine_room": "engine",
+        "equipment_storage": "engine",
+        "lower_corridor": "engine",
+        "lower_stairs": "engine"
+      },
+      "crossfade_s": 3,
+      "_comment": "Area variations of the investigation theme (MusicGen-Melody, melody taken from this loop). All five versions loop in sync and crossfade when the player changes area; rooms not listed (corridors, stairs) play the original."
     },
     "accusation": {
       "file": "music/accusation.ogg",
@@ -34,12 +65,42 @@
       "ambience/storm_window.ogg"
     ],
     "rooms": {
-      "bridge": "ambience/bridge.ogg",
-      "wet_lab": "ambience/wet_lab.ogg",
+      "bridge": [
+        "ambience/bridge.ogg",
+        {
+          "file": "ambience/radar_ping.ogg",
+          "volume": 0.3
+        },
+        {
+          "file": "ambience/equipment_beeps.ogg",
+          "volume": 0.2
+        }
+      ],
+      "wet_lab": [
+        "ambience/wet_lab.ogg",
+        {
+          "file": "ambience/fluorescent_buzz.ogg",
+          "volume": 0.35
+        },
+        {
+          "file": "ambience/water_lapping.ogg",
+          "volume": 0.5
+        },
+        {
+          "file": "ambience/equipment_beeps.ogg",
+          "volume": 0.15
+        }
+      ],
       "dry_lab": "ambience/dry_lab.ogg",
       "mess_hall": "ambience/mess_hall.ogg",
       "medical_bay": "ambience/medical_bay.ogg",
-      "editing_room": "ambience/editing_room.ogg",
+      "editing_room": [
+        "ambience/editing_room.ogg",
+        {
+          "file": "ambience/equipment_beeps.ogg",
+          "volume": 0.15
+        }
+      ],
       "crew_quarters": "ambience/crew_quarters.ogg",
       "cabin_player": "ambience/crew_quarters.ogg",
       "cabin_elena": "ambience/crew_quarters.ogg",
@@ -49,12 +110,19 @@
       "cabin_thomas": "ambience/crew_quarters.ogg",
       "cabin_olivia": "ambience/crew_quarters.ogg",
       "cabin_lucas": "ambience/crew_quarters.ogg",
-      "engineering_workshop": "ambience/engineering_workshop.ogg",
+      "engineering_workshop": [
+        "ambience/engineering_workshop.ogg",
+        {
+          "file": "ambience/fluorescent_buzz.ogg",
+          "volume": 0.35
+        }
+      ],
       "engine_room": "ambience/engineering_workshop.ogg",
       "aft_work_deck": "ambience/aft_work_deck.ogg"
     },
     "_rooms_without_own_layer": "corridors, stairs, equipment storage and the lab door play the base layers only",
-    "volume": 0.6
+    "volume": 0.6,
+    "_layers": "A room may list several layers. The detail layers match the 3D stage (rooms.json): radar_ping loops once per radar_sweep turn (9.667 s), equipment_beeps once per status_led pulse (3.49 s), fluorescent_buzz where lights flicker as fluorescent_hum, water_lapping under the wet-lab water_ripple."
   },
   "sfx": {
     "move_room": {

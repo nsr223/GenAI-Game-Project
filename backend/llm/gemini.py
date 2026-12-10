@@ -10,7 +10,7 @@ import httpx
 
 from game.llm import LLMError
 
-from ._http import post_json
+from ._http import MAX_RETRY_WAIT, post_json
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
@@ -45,6 +45,7 @@ class GeminiClient:
         self.max_tokens = max_tokens
         self.thinking_level = thinking_level
         self.retries = retries
+        self.max_retry_wait = MAX_RETRY_WAIT  # tools may raise it (leak_probe, playthrough)
         self.backoff = backoff
         self._sleep = sleep
         self._api_key = api_key
@@ -65,10 +66,17 @@ class GeminiClient:
         }
         # Key goes in a header, not the URL, so it never ends up in logs of request URLs.
         headers = {"x-goog-api-key": self._api_key}
-        data = post_json(
-            self._http, GEMINI_URL.format(model=self.model), payload, headers,
-            provider="Gemini", retries=self.retries, backoff=self.backoff, sleep=self._sleep,
-        )
+        try:
+            data = self._post(payload, headers)
+        except LLMError as exc:
+            # Some models (e.g. gemini-3.8-flash) reject "minimal". Step up once to "low" and keep
+            # it for later calls instead of failing every turn.
+            if self.thinking_level != "minimal" or "Thinking level" not in str(exc):
+                raise
+            log.warning("%s does not support thinkingLevel=minimal; using 'low'", self.model)
+            self.thinking_level = "low"
+            generation_config["thinkingConfig"] = {"thinkingLevel": "low"}
+            data = self._post(payload, headers)
         candidates = data.get("candidates") or []
         if not candidates:
             raise LLMError(f"Gemini returned no candidates: {data.get('promptFeedback', data)}")
@@ -80,3 +88,10 @@ class GeminiClient:
             )
         parts = (candidates[0].get("content") or {}).get("parts") or []
         return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+
+    def _post(self, payload: dict, headers: dict) -> dict:
+        return post_json(
+            self._http, GEMINI_URL.format(model=self.model), payload, headers,
+            provider="Gemini", retries=self.retries, backoff=self.backoff, sleep=self._sleep,
+            max_wait=self.max_retry_wait,
+        )

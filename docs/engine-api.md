@@ -147,11 +147,11 @@ Each new topic emits one `topic_offered` event. The current discovery rules are 
 
 ## How NPC prompts are built
 
-`game/prompts.py → build_npc_prompt()` fills the active template (`rules.yaml → prompts`, currently `npc_template/v2.md` with `npc_rules/v3.md`) on **every** talk turn, in this order:
+`game/prompts.py → build_npc_prompt()` fills the active template (`rules.yaml → prompts`, currently `npc_template/v2.md` with `npc_rules/v5.md`) on **every** talk turn, in this order:
 
-1. **Rules:** `prompts/system/npc_rules/v3.md`. Spoiler-free, because every NPC receives it.
+1. **Rules:** `prompts/system/npc_rules/v5.md`. Spoiler-free, because every NPC receives it.
 2. **People aboard:** the eight people, names and roles only. Added after a live test where an NPC invented a "Captain Vance".
-3. **Persona:** `prompts/npc/<npc>/v1.md`, or a one-line stub if that file doesn't exist yet.
+3. **Persona:** the active `prompts/npc/<npc>/vN.md` from `npcs.yaml` (a one-line stub only if the file is missing).
 4. **What you know:** only facts from `data/npc_knowledge/<npc>.yaml` whose `unlock` condition is true **now**. Locked facts and `tbd: true` facts are left out of the prompt entirely.
 5. **What you already told the auditor:** this NPC's recorded claims (non-TBD).
 6. **Scene:** the current room and who else is present.
@@ -179,6 +179,7 @@ npc_present: olivia_hart     # NPC is in the player's room
 noticed: engineering_maintenance_terminal   # inspected this object / tried to enter this location
 mentioned: {npc: sarah_morgan, about: engineering_records}   # player's own words, keyword group
 completed: ask_olivia_initial_observations  # that interaction succeeded
+presented: {npc: maya_chen, evidence: EV-18}   # player has shown this evidence to this NPC
 ```
 The loader rejects unknown flags, evidence IDs, cabins, NPCs, world keys, keyword groups, noticed IDs, interaction IDs and claim topics that nothing records. Typos fail at startup, not mid-game.
 
@@ -221,11 +222,11 @@ claim (topic: ask Maya where she was) + EV-18 (inspect editing_workstation*) →
 
 | Variable | Default | Notes |
 |---|---|---|
-| `LLM_PROVIDER` | `openrouter` | `openrouter`, `gemini` or `fake` |
+| `LLM_PROVIDER` | `openrouter` | `openrouter`, `gemini` or `fake`. `.env.example` uses `gemini` (the team's key) |
 | `OPENROUTER_API_KEY` | none | Without it the app falls back to FakeLLM |
 | `OPENROUTER_MODEL` | `anthropic/claude-haiku-5.5` | Any OpenRouter model ID |
 | `GEMINI_API_KEY` | none | Sent as the `x-goog-api-key` header, never in the URL |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | Exists (checked 2026-11-20) but was overloaded (503) that day; `gemini-3.5-flash` worked |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Team choice 2026-12-02 (issue #14): ~1 s replies with thinking `minimal`, all NPC leak probes pass. Measured the same day on one probe: `gemini-3.5-flash` ~38 s, `gemini-3.8-flash` rejects `minimal` (the client steps up to `low`) and was overloaded (503) |
 | `GEMINI_THINKING_LEVEL` | `minimal` | Thinking tokens count against `LLM_MAX_TOKENS`; with the model default, replies were cut off. `gemini-3.7-flash` needs `low`. `none` = model default |
 | `LLM_TEMPERATURE` / `LLM_MAX_TOKENS` | `0.7` / `400` | |
 

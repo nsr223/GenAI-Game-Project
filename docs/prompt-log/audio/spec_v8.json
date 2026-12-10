@@ -1,0 +1,4 @@
+[
+ {"id": "water_lapping", "kind": "sfx", "version": 2, "seconds": 10, "seed": 1, "negative": "music, speech, rain, splashing, dripping, low quality",
+  "prompt": "Slow calm water sloshing back and forth in a large tank, low and gentle"}
+]
