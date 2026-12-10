@@ -457,10 +457,10 @@ RAF_RATE = "() => new Promise(r => { const n = window.__raf; setTimeout(() => r(
 def _seeded_save(content, room):
     """A mid-investigation save: Elena's warning (EV-00) plus two more entries and a lead."""
     game = Game.new(content=content)
+    do(game, "ask_olivia_initial_observations")  # Sarah grants records once EV-10 is on record
     do(game, "request_engineering_records")
-    do(game, "request_medical_comparison")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
-    do(game, "ask_olivia_initial_observations")
+    do(game, "request_medical_comparison")  # needs EV-09 from the terminal
     goto(game, room)
     return pack_game(game, SAVE_SECRET.encode())
 
