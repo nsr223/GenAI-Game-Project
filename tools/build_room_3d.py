@@ -64,7 +64,7 @@ class CachedSAM3:
         self.fal_key = fal_key
         self.api_calls = 0
 
-    def segment(self, jpeg_bytes: bytes, phrase: str) -> list[tuple[int, float | None, np.ndarray]]:
+    def segment(self, jpeg_bytes: bytes, phrase: str, *, size=SIZE, box=None) -> list[tuple[int, float | None, np.ndarray]]:
         """Return list of (instance_index, score, bool_mask[H, W]) for a phrase."""
         params = {
             "prompt": phrase,
@@ -76,6 +76,9 @@ class CachedSAM3:
             "include_scores": True,
             "include_boxes": True,
         }
+        if box is not None:
+            params.pop("prompt")
+            params["box_prompts"] = [dict(zip(("x_min", "y_min", "x_max", "y_max"), box))]
         identity = [SAM_URL, params, [sha256(jpeg_bytes).hexdigest()]]
         cache_path = self.cache_dir / (sha256(compact_json_bytes(identity)).hexdigest() + ".json")
 
@@ -115,7 +118,7 @@ class CachedSAM3:
             url = item["url"]
             encoded = url.split(",", 1)[1] if url.startswith("data:") else answer["downloads"][url]
             with Image.open(BytesIO(base64.b64decode(encoded))) as mask_im:
-                mask = np.asarray(mask_im.convert("L").resize(SIZE, Image.Resampling.NEAREST)) >= 128
+                mask = np.asarray(mask_im.convert("L").resize(size, Image.Resampling.NEAREST)) >= 128
             results.append((idx, scores[idx] if idx < len(scores) else None, mask))
         return results
 
@@ -601,21 +604,27 @@ def build_animations(animation_specs, pos_three, opacities, focal_px):
     points, pixels = _project_depth_samples(pos_three, opacities, focal_px)
     result = []
     for spec in animation_specs:
-        if spec["type"] not in {"radar_sweep", "weather_pulse", "screen_flicker", "status_led", "water_ripple"}:
+        if spec["type"] not in {
+            "radar_sweep", "weather_pulse", "screen_flicker", "status_led",
+            "water_ripple", "steam_wisp", "dust_motes", "diagnostic_trace",
+        }:
             raise ValueError(f"Unknown animation type: {spec['type']}")
         item = {"type": spec["type"], "speed": float(spec.get("speed", 1.0)),
                 "opacity": float(spec.get("opacity", 0.55))}
+        z_offset = float(spec.get("z_offset", 0.015))
         if "color" in spec:
             item["color"] = spec["color"]
         if "quad_px" in spec:
             inside, _ = _quad_masks(pixels, spec["quad_px"])
-            z = min(-0.3001, _region_depth(points, inside) + 0.015)
+            z = min(-0.3001, _region_depth(points, inside) + z_offset)
             item["quad"] = [_lift(p, z, focal_px) for p in spec["quad_px"]]
         else:
             nearby = np.linalg.norm(pixels - spec["px"], axis=1) <= 16
-            z = min(-0.3001, _region_depth(points, nearby) + 0.015)
+            z = min(-0.3001, _region_depth(points, nearby) + z_offset)
             item["pos"] = _lift(spec["px"], z, focal_px)
             item["radius"] = round(float(spec["radius_px"]) * -z / focal_px, 4)
+        if "mask" in spec:
+            item["mask"] = spec["mask"]
         result.append(item)
     return result
 
@@ -698,6 +707,9 @@ def build_room_3d(
         "hotspots": hotspots,
         "people": room_cfg.get("people", {}),
     }
+
+    if "window_mask" in room_cfg:
+        scene_doc["window_mask"] = room_cfg["window_mask"]
 
     scene_path = out_dir / "scene.json"
     scene_bytes = json_bytes(scene_doc)

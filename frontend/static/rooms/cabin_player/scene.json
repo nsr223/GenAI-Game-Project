@@ -48,7 +48,40 @@
     }
   ],
   "windows": [],
-  "animations": [],
+  "animations": [
+    {
+      "type": "dust_motes",
+      "speed": 0.63,
+      "opacity": 0.35,
+      "color": [
+        0.96,
+        0.79,
+        0.53
+      ],
+      "quad": [
+        [
+          -0.023,
+          0.1357,
+          -3.2745
+        ],
+        [
+          0.0898,
+          0.1357,
+          -3.2745
+        ],
+        [
+          0.2714,
+          -0.0251,
+          -3.2745
+        ],
+        [
+          -0.2088,
+          -0.0251,
+          -3.2745
+        ]
+      ]
+    }
+  ],
   "hotspots": {
     "player_desk": {
       "anchor": [
@@ -227,5 +260,9 @@
       ]
     }
   },
-  "people": {}
+  "people": {},
+  "window_mask": {
+    "src": "window_mask.png",
+    "channel": 0
+  }
 }

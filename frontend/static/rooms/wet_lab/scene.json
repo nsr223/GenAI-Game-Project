@@ -94,7 +94,17 @@
           -0.2136,
           -4.0854
         ]
-      ]
+      ],
+      "mask": {
+        "src": "anim_mask.png",
+        "channel": 0,
+        "bounds_px": [
+          381,
+          477,
+          524,
+          563
+        ]
+      }
     },
     {
       "type": "water_ripple",
@@ -126,7 +136,17 @@
           -0.215,
           -4.1117
         ]
-      ]
+      ],
+      "mask": {
+        "src": "anim_mask.png",
+        "channel": 1,
+        "bounds_px": [
+          548,
+          477,
+          676,
+          562
+        ]
+      }
     },
     {
       "type": "status_led",
@@ -174,7 +194,17 @@
           0.357,
           -5.8943
         ]
-      ]
+      ],
+      "mask": {
+        "src": "anim_mask.png",
+        "channel": 2,
+        "bounds_px": [
+          652,
+          305,
+          771,
+          386
+        ]
+      }
     }
   ],
   "hotspots": {
@@ -847,5 +877,9 @@
       ]
     }
   },
-  "people": {}
+  "people": {},
+  "window_mask": {
+    "src": "window_mask.png",
+    "channel": 0
+  }
 }

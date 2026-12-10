@@ -93,6 +93,99 @@
         0.09873,
         -3.35
       ]
+    },
+    "animations": [
+      {
+        "type": "steam_wisp",
+        "quad_px": [
+          [
+            1634,
+            135
+          ],
+          [
+            1741,
+            135
+          ],
+          [
+            1741,
+            236
+          ],
+          [
+            1634,
+            236
+          ]
+        ],
+        "color": [
+          0.78,
+          0.76,
+          0.68
+        ],
+        "opacity": 0.4,
+        "speed": 0.97,
+        "z_offset": 0.5226
+      },
+      {
+        "type": "steam_wisp",
+        "quad_px": [
+          [
+            277,
+            206
+          ],
+          [
+            407,
+            206
+          ],
+          [
+            407,
+            326
+          ],
+          [
+            277,
+            326
+          ]
+        ],
+        "color": [
+          0.78,
+          0.76,
+          0.68
+        ],
+        "opacity": 0.28,
+        "speed": 0.76,
+        "z_offset": 0.3026
+      },
+      {
+        "type": "dust_motes",
+        "quad_px": [
+          [
+            1328,
+            226
+          ],
+          [
+            1396,
+            226
+          ],
+          [
+            1490,
+            435
+          ],
+          [
+            1243,
+            435
+          ]
+        ],
+        "color": [
+          0.96,
+          0.79,
+          0.53
+        ],
+        "opacity": 0.39,
+        "speed": 0.63,
+        "z_offset": 0.3
+      }
+    ],
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
     }
   },
   "medical_bay": {
@@ -216,9 +309,91 @@
           0.74
         ],
         "speed": 0.8,
-        "opacity": 0.5
+        "opacity": 0.5,
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 0,
+          "bounds_px": [
+            893,
+            242,
+            1098,
+            343
+          ]
+        }
+      },
+      {
+        "type": "diagnostic_trace",
+        "quad_px": [
+          [
+            895,
+            252
+          ],
+          [
+            1100,
+            252
+          ],
+          [
+            1100,
+            347
+          ],
+          [
+            895,
+            346
+          ]
+        ],
+        "color": [
+          0.48,
+          0.74,
+          0.7
+        ],
+        "opacity": 0.46,
+        "speed": 0.84,
+        "z_offset": 0.08,
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 1,
+          "bounds_px": [
+            893,
+            242,
+            1098,
+            343
+          ]
+        }
+      },
+      {
+        "type": "dust_motes",
+        "quad_px": [
+          [
+            1340,
+            284
+          ],
+          [
+            1398,
+            284
+          ],
+          [
+            1500,
+            428
+          ],
+          [
+            1248,
+            408
+          ]
+        ],
+        "color": [
+          0.96,
+          0.79,
+          0.53
+        ],
+        "opacity": 0.39,
+        "speed": 0.63,
+        "z_offset": 0.3
       }
-    ]
+    ],
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
+    }
   },
   "bridge": {
     "objects": {
@@ -443,7 +618,17 @@
           338,
           628
         ],
-        "radius_px": 66
+        "radius_px": 66,
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 0,
+          "bounds_px": [
+            215,
+            552,
+            456,
+            690
+          ]
+        }
       },
       {
         "type": "weather_pulse",
@@ -471,7 +656,17 @@
             1047,
             611
           ]
-        ]
+        ],
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 1,
+          "bounds_px": [
+            1047,
+            525,
+            1250,
+            613
+          ]
+        }
       },
       {
         "type": "status_led",
@@ -503,7 +698,11 @@
         ],
         "radius_px": 8
       }
-    ]
+    ],
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
+    }
   },
   "wet_lab": {
     "objects": {
@@ -690,7 +889,17 @@
             381,
             562
           ]
-        ]
+        ],
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 0,
+          "bounds_px": [
+            381,
+            477,
+            524,
+            563
+          ]
+        }
       },
       {
         "type": "water_ripple",
@@ -718,7 +927,17 @@
             547,
             562
           ]
-        ]
+        ],
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 1,
+          "bounds_px": [
+            548,
+            477,
+            676,
+            562
+          ]
+        }
       },
       {
         "type": "status_led",
@@ -761,9 +980,23 @@
             652,
             385
           ]
-        ]
+        ],
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 2,
+          "bounds_px": [
+            652,
+            305,
+            771,
+            386
+          ]
+        }
       }
-    ]
+    ],
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
+    }
   },
   "dry_lab": {
     "objects": {
@@ -924,7 +1157,17 @@
             372,
             466
           ]
-        ]
+        ],
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 0,
+          "bounds_px": [
+            371,
+            356,
+            549,
+            466
+          ]
+        }
       },
       {
         "type": "screen_flicker",
@@ -952,7 +1195,17 @@
             579,
             463
           ]
-        ]
+        ],
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 1,
+          "bounds_px": [
+            578,
+            356,
+            755,
+            463
+          ]
+        }
       },
       {
         "type": "screen_flicker",
@@ -980,9 +1233,91 @@
             1484,
             474
           ]
-        ]
+        ],
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 2,
+          "bounds_px": [
+            1478,
+            367,
+            1631,
+            488
+          ]
+        }
+      },
+      {
+        "type": "diagnostic_trace",
+        "quad_px": [
+          [
+            581,
+            359
+          ],
+          [
+            752,
+            359
+          ],
+          [
+            752,
+            455
+          ],
+          [
+            581,
+            455
+          ]
+        ],
+        "color": [
+          0.48,
+          0.69,
+          0.89
+        ],
+        "opacity": 0.46,
+        "speed": 0.84,
+        "z_offset": 0.08,
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 3,
+          "bounds_px": [
+            578,
+            356,
+            755,
+            463
+          ]
+        }
+      },
+      {
+        "type": "dust_motes",
+        "quad_px": [
+          [
+            1514,
+            331
+          ],
+          [
+            1568,
+            331
+          ],
+          [
+            1641,
+            520
+          ],
+          [
+            1396,
+            510
+          ]
+        ],
+        "color": [
+          0.96,
+          0.79,
+          0.53
+        ],
+        "opacity": 0.39,
+        "speed": 0.63,
+        "z_offset": 0.3
       }
-    ]
+    ],
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
+    }
   },
   "crew_quarters": {
     "objects": {
@@ -1230,7 +1565,17 @@
             351,
             523
           ]
-        ]
+        ],
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 0,
+          "bounds_px": [
+            334,
+            387,
+            514,
+            521
+          ]
+        }
       },
       {
         "type": "status_led",
@@ -1246,6 +1591,74 @@
           506
         ],
         "radius_px": 7
+      },
+      {
+        "type": "diagnostic_trace",
+        "quad_px": [
+          [
+            344,
+            474
+          ],
+          [
+            503,
+            468
+          ],
+          [
+            510,
+            510
+          ],
+          [
+            350,
+            520
+          ]
+        ],
+        "color": [
+          0.61,
+          0.82,
+          0.85
+        ],
+        "opacity": 0.46,
+        "speed": 0.84,
+        "z_offset": 0.08,
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 1,
+          "bounds_px": [
+            334,
+            387,
+            514,
+            521
+          ]
+        }
+      },
+      {
+        "type": "dust_motes",
+        "quad_px": [
+          [
+            435,
+            305
+          ],
+          [
+            477,
+            305
+          ],
+          [
+            585,
+            446
+          ],
+          [
+            354,
+            424
+          ]
+        ],
+        "color": [
+          0.96,
+          0.79,
+          0.53
+        ],
+        "opacity": 0.39,
+        "speed": 0.63,
+        "z_offset": 0.3
       }
     ]
   },
@@ -1370,7 +1783,101 @@
             757,
             603
           ]
-        ]
+        ],
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 0,
+          "bounds_px": [
+            748,
+            482,
+            984,
+            605
+          ]
+        }
+      },
+      {
+        "type": "diagnostic_trace",
+        "quad_px": [
+          [
+            752,
+            485
+          ],
+          [
+            969,
+            487
+          ],
+          [
+            982,
+            599
+          ],
+          [
+            759,
+            598
+          ]
+        ],
+        "color": [
+          0.53,
+          0.74,
+          0.7
+        ],
+        "opacity": 0.46,
+        "speed": 0.84,
+        "z_offset": 0.08,
+        "mask": {
+          "src": "anim_mask.png",
+          "channel": 1,
+          "bounds_px": [
+            748,
+            482,
+            984,
+            605
+          ]
+        }
+      },
+      {
+        "type": "dust_motes",
+        "quad_px": [
+          [
+            1579,
+            280
+          ],
+          [
+            1635,
+            280
+          ],
+          [
+            1721,
+            455
+          ],
+          [
+            1482,
+            467
+          ]
+        ],
+        "color": [
+          0.96,
+          0.79,
+          0.53
+        ],
+        "opacity": 0.39,
+        "speed": 0.63,
+        "z_offset": 0.3
+      },
+      {
+        "type": "status_led",
+        "px": [
+          1499,
+          584
+        ],
+        "radius_px": 7,
+        "color": [
+          0.64,
+          0.85,
+          0.42
+        ],
+        "opacity": 0.56,
+        "speed": 0.7,
+        "z_offset": 0.09
       }
     ]
   },
@@ -1437,7 +1944,42 @@
         "range": 4.8
       }
     ],
-    "people": {}
+    "people": {},
+    "animations": [
+      {
+        "type": "dust_motes",
+        "quad_px": [
+          [
+            1013,
+            415
+          ],
+          [
+            1067,
+            415
+          ],
+          [
+            1154,
+            492
+          ],
+          [
+            924,
+            492
+          ]
+        ],
+        "color": [
+          0.96,
+          0.79,
+          0.53
+        ],
+        "opacity": 0.35,
+        "speed": 0.63,
+        "z_offset": 0.3
+      }
+    ],
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
+    }
   },
   "cabin_elena": {
     "objects": {
@@ -1513,7 +2055,42 @@
         "range": 4.8
       }
     ],
-    "people": {}
+    "people": {},
+    "animations": [
+      {
+        "type": "dust_motes",
+        "quad_px": [
+          [
+            684,
+            555
+          ],
+          [
+            731,
+            555
+          ],
+          [
+            789,
+            706
+          ],
+          [
+            567,
+            706
+          ]
+        ],
+        "color": [
+          0.96,
+          0.79,
+          0.53
+        ],
+        "opacity": 0.36,
+        "speed": 0.63,
+        "z_offset": 0.3
+      }
+    ],
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
+    }
   },
   "main_corridor": {
     "objects": {
@@ -1781,7 +2358,11 @@
       }
     ],
     "windows": [],
-    "people": {}
+    "people": {},
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
+    }
   },
   "lower_stairs": {
     "objects": {

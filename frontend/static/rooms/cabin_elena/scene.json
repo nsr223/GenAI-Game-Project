@@ -48,7 +48,40 @@
     }
   ],
   "windows": [],
-  "animations": [],
+  "animations": [
+    {
+      "type": "dust_motes",
+      "speed": 0.63,
+      "opacity": 0.36,
+      "color": [
+        0.96,
+        0.79,
+        0.53
+      ],
+      "quad": [
+        [
+          -0.7959,
+          -0.1756,
+          -3.6714
+        ],
+        [
+          -0.6859,
+          -0.1756,
+          -3.6714
+        ],
+        [
+          -0.5501,
+          -0.5291,
+          -3.6714
+        ],
+        [
+          -1.0698,
+          -0.5291,
+          -3.6714
+        ]
+      ]
+    }
+  ],
   "hotspots": {
     "cabin_desk_elena": {
       "anchor": [
@@ -403,5 +436,9 @@
       ]
     }
   },
-  "people": {}
+  "people": {},
+  "window_mask": {
+    "src": "window_mask.png",
+    "channel": 0
+  }
 }
