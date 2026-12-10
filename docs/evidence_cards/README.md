@@ -55,7 +55,7 @@ Never decide a TBD silently. Put it under *Open questions* on the card, and add 
 | EV-17 | Elena's preserved notes | Lennart | document | EV-00 ("explain tomorrow") | EV-15, 16, 06, 21, 22, 23 | draft |
 | EV-18 | Corridor recording | Lennart | recording | EV-22, Maya misdirection | EV-19, EV-16 (search) | draft |
 | EV-19 | Maya's contradictory statement | Lennart | contradiction | ask Maya where she was | second version vs EV-11/14 | draft |
-| EV-20 | Dinner argument testimony | Baran | testimony (free chat) | ask anyone about last night | Thomas (21:10, seen by Lucas/Sarah), EV-02/03 | draft |
+| EV-20 | Dinner argument testimony | Baran | testimony (journal, topic button) | ask anyone about dinner | Thomas (21:10, seen by Lucas/Sarah), EV-02/03 | drafted, team check |
 | EV-21 | Sarah's operational decision | Baran | document (notebook entry) + testimony | EV-17 | Thomas (pressure pattern), closes Sarah's thread | draft |
 | EV-22 | Lucas's unauthorized recording | Lennart | document | EV-17, Maya misdirection | EV-18 | draft |
 | EV-23 | Elena's Noah incident lead | Baran | document (notebook entry) | EV-17 | Olivia → EV-24 | draft |
@@ -66,8 +66,8 @@ EV-25 has been retired (Evidence §4).
 
 ## Decided (team, 2026-12-02)
 - [x] Maya's false alibi: fixed in Maik v3/v5.
-- [x] Engineering records (EV-08/09): Sarah grants them once EV-10 is on record; Daniel shows them when simply asked.
-- [x] `medical_comparison_authorized` (EV-11): Sarah grants it once the player has EV-09.
+- [x] Approved engineering-record policy (Sarah §8): EV-10 or attributed testimony about Daniel’s cover concern supports Daniel sharing records or Sarah authorizing if he refuses. Both runtime requests now check that basis; no mandatory refusal step is introduced.
+- [x] Approved medical-comparison policy (Sarah §8): included in Sarah’s wet-lab grant after EV-10 and explanation of Olivia’s need for scene details; no separate permission request. Implemented by the wet-lab request; the separate comparison-permission topic is removed.
 - [x] Dry-lab records (EV-01–05): behind Sarah's warning-based grant (Story §7.3). Evidence §4.1 to be aligned.
 - [x] Scene details (EV-12): rubber mat, blood drops at the calibration bench, goggles at Elena's place on the dry-lab shared workstation, Maya moved Elena about 2 m. Now in World §3.2/§3.3 and Story §6.2.
 - [x] EV-04: Thomas made all edits weeks ago; his 22:10 laptop work is unrelated.
@@ -80,18 +80,20 @@ EV-25 has been retired (Evidence §4).
 ## Still open
 **To draft (Claude), then the team checks:**
 - [ ] EV-02/03: M-17 values and investor text. A draft is on the cards.
-- [ ] EV-20: the full dinner scene, one memory per person, for Story §7.1 and all six knowledge files.
+- [x] EV-20: the full dinner scene, one memory per person, for Story §7.1 and all six knowledge files (#21; team check pending).
 - [ ] EV-26 card (discovery and cover exchange).
 - [ ] EV-17: exact wording of Elena's Nereid entry (draft on the card).
 
+**Additional approved decisions (remaining bible/content integration pending):**
+- [x] Wet-lab inspection: after EV-10, explain Olivia’s need for scene details to Sarah; no moving the body or operating the apparatus. See Sarah §8 for engineering, footage, reference-mass and audit-record scope.
+- [x] EV-10 Q2: Olivia shares preliminary observations when asked, without prior permission.
+
 **To decide:**
-- [ ] What makes Sarah authorize the wet-lab inspection (`request_wet_lab_inspection` is still a stub)?
-- [ ] EV-10 Q2: does Olivia share her observations freely, or because Sarah tells the crew to cooperate?
 - [ ] Did Maya know that Elena kept a notebook at all (Story §12)? She doesn't know its contents or location.
 
 **To build:**
 - [ ] Data: Room A/B storage instead of private cabins, the start position in Room B, Elena's and Maya's belongings grants, footage preservation requiring EV-22. **Separate PR after this one.**
-- [ ] `evidence.yaml`: transfer all agreed cards (EV-00–24), incl. the stale EV-10/11/13/16/17/18/19 entries Baran listed; replace `medical_mechanical_detail_sufficient` with `evidence_reviewed: EV-12`.
+- [ ] `evidence.yaml`: transfer all agreed cards (EV-00–24), incl. the stale EV-10/11/13/16/17/18/19 entries Baran listed. EV-12 collection/review and replacement of the scene-detail placeholder are implemented.
 - [ ] Shown-flag presentations for EV-06, EV-08 and EV-21 once those entries exist; then regate Daniel's and Sarah's facts on them.
 - [ ] `rules.yaml`: leads for EV-10 ("Find out exactly what the apparatus did"), EV-11 and EV-13; `reference_mass_lead`; Maya's confession epilogue (EV-19).
 - [ ] Knowledge files for Olivia, Lucas and Maya (incl. Baran's handoffs: dinner refusal, Noah).

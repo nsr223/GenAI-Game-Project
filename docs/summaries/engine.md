@@ -73,12 +73,13 @@ Also persist **NPC claims** (speaker, time, topic) so later contradictions can b
 | EV-16 | Draft Nereid agreement | Room A / personal_storage_maya; medium TBD | consent or Sarah’s grant after EV-18 |
 | EV-18 | Lucas's partial corridor recording | editing_room | Lucas shares or Sarah authorizes |
 | EV-19 | Maya's contradictory statement | conversation | persisted claim vs EV-18 |
-| EV-20, 24, 26 | Dinner, Noah and discovery testimony | conversation | optional |
+| EV-20 | Dinner testimony | topic button `ask_<npc>_about_dinner` at any of the six | optional |
+| EV-24, 26 | Noah and discovery testimony | conversation | optional |
 
 ## Key gate (Evidence §10.2)
 ```yaml
 medical_reconstruction_available:
-  all_of: [reviewed EV-09, reviewed EV-10, medical_mechanical_detail_sufficient, medical_comparison_authorized]
+  all_of: [reviewed EV-09, reviewed EV-10, reviewed EV-12, medical_comparison_authorized]
 on discuss_reconstruction_with_olivia:
   unlock: EV-11
   set: [medical_reconstruction_completed, machinery_cause_excluded]
@@ -102,8 +103,13 @@ When the player presents evidence, send the **evidence ID plus its verified cont
 - A restricted room can't be entered via conversation alone.
 
 ## Open decisions that affect the engine
-Ending/accusation flow · exact media/containers for Elena’s notes and EV-16 · Maya's post-contradiction response (EV-19 claim is fixed) · what authorizes the wet-lab and personal-storage searches · `medical_mechanical_detail_sufficient` content. **Stub these as config, don't invent canon.**
+Ending/accusation flow · exact media/containers for Elena’s notes and EV-16 · Maya's post-contradiction response (EV-19 claim is fixed) · what authorizes the wet-lab and personal-storage searches. **Stub these as config, don't invent canon.**
 
 **Design/runtime migration boundary:** The bibles now specify two shared rooms and personal-storage permissions. Existing runtime data/tests may still use eight `cabin_*` rooms and the old cabin-search flag; migrate those together in a separate engine/content change. Room entry never grants access to a roommate’s belongings.
 
 **Opening implementation:** Follow Story §7.3 / World §§5, 8: briefing before the Room B start, stationary NPC conversations separate from inspection grants, no cover-exchange preload. EV-18 now shows Maya inside the wet lab around 22:35, not walking toward it. Runtime content, claims and permission gates require a coordinated follow-up migration; these document changes do not implement them.
+
+
+**2026-12-02 decision handoff:** See `story-evidence.md` → “Approved dialogue and permissions update” and Sarah §8 for accepted access/ending rules, innocent truthful movement accounts, Lucas’s optional notebook lead and Maya’s revised claim. The A/A inspection/comparison and engineering-record gates are now implemented (see the integration comparison in `story-evidence.md`); other main-bible/content/prompt migrations remain pending.
+
+**EV-12 implemented:** authorized inspection of `wet_lab_sampling_apparatus` collects scene observations. Reviewing EV-09, EV-10 and EV-12 plus comparison permission enables the explicit Olivia discussion. No automatic scene-detail placeholder remains. Dry-lab goggles are not revealed by wet-lab inspection.

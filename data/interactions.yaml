@@ -134,7 +134,10 @@ interactions:
     label: Compare the injury with the apparatus record
     npc: olivia_hart
     offered_when: {completed: ask_olivia_initial_observations}
-    requires: medical_reconstruction_available
+    requires:
+      all_of:
+        - medical_reconstruction_available
+        - evidence_reviewed: EV-12
     effects:
       collect_evidence: [EV-11]
       set_flags: [medical_reconstruction_completed, machinery_cause_excluded]
@@ -166,78 +169,62 @@ interactions:
     tbd: [requires, offered_when]
     tbd_note: Access protocol for the EV-14 comparison is TBD (Evidence §4.3). offered_when is PROPOSED.
 
-  - id: request_medical_comparison
-    trigger: topic
-    label: Ask for a formal medical comparison to be authorized
-    npc: sarah_morgan
-    offered_when:
-      any_of:
-        - completed: ask_olivia_initial_observations
-        - mentioned: {npc: sarah_morgan, about: medical}
-    # Team decision 2026-12-02 (EV-11 card): Sarah agrees once the 23:10 log puts a machine cause on record.
-    requires:
-      evidence_collected: EV-09
-    effects:
-      set_flags: [medical_comparison_authorized]
-    result_text: Sarah authorizes Olivia to compare her findings with the technical records.
-    blocked_text: >
-      "On what basis? Bring me something that says what that apparatus actually did, then Olivia can check it."
-    tbd: [offered_when]
-    tbd_note: When this topic first appears is provisional (dev); the grant condition is a team decision.
-
-  # ----------------------------------------------------------- Authorization stubs
+  # ----------------------------------------------------------- Approved investigation access
+  # Access rules from finalize-investigation (Story §7.3, 2026-12-02 evening); discovery (offered_when) from dev.
   - id: request_wet_lab_inspection
     trigger: topic
-    label: Ask for a supervised inspection of the wet lab
+    label: Explain Olivia's need for scene details and request wet-lab inspection
     npc: sarah_morgan
     offered_when:
       any_of:
         - noticed: wet_lab             # tried the secured door
         - noticed: lab_internal_door   # looked at the inner door from the dry lab
+        - completed: ask_olivia_initial_observations
         - mentioned: {npc: sarah_morgan, about: wet_lab}
-    requires: {}
+    requires:
+      evidence_collected: EV-10
     effects:
-      set_flags: [wet_lab_inspection_authorized]
-    result_text: Sarah agrees to a supervised inspection of the wet lab. Look, don't touch.
-    blocked_text: Sarah refuses for now.
-    tbd: [requires, offered_when]
-    tbd_note: Story reason for granting wet-lab inspection is TBD (World §11).
+      set_flags: [wet_lab_inspection_authorized, medical_comparison_authorized]
+    result_text: >
+      Sarah authorizes close inspection and sharing the scene and equipment findings with Olivia for
+      comparison. Do not move Elena or operate the apparatus.
+    blocked_text: Ask Olivia about her initial observations first, so you can explain what she needs compared.
 
   - id: request_engineering_records
     trigger: topic
-    label: Ask to review the engineering maintenance records
+    label: Explain the need to review the engineering maintenance records
     npc: sarah_morgan
+    requires: engineering_records_basis
+    effects:
+      set_flags: [engineering_record_review_authorized]
+    result_text: Sarah authorizes review of the relevant maintenance and cycle records.
+    blocked_text: >
+      Sarah needs a basis for the request: Olivia's preliminary observations or a relevant witness account
+      from the discovery.
     offered_when:
       any_of:
         - noticed: engineering_maintenance_terminal
         - mentioned: {npc: sarah_morgan, about: engineering_records}
-    # Team decision 2026-12-02 (EV-09 card): Sarah agrees once Olivia's first observations are on record.
-    requires:
-      evidence_collected: EV-10
-    effects:
-      set_flags: [engineering_record_review_authorized]
-    result_text: Sarah authorizes you to review the relevant maintenance records.
-    blocked_text: >
-      "Those are engineering records, not audit material. Give me a reason they matter to what happened."
     tbd: [offered_when]
-    tbd_note: When this topic first appears is provisional (dev); the grant condition is a team decision.
+    tbd_note: When this topic first appears is provisional (dev).
 
   - id: ask_daniel_for_records
     trigger: topic
-    label: Ask Daniel to show you the apparatus records
+    label: Explain the need for the apparatus records and ask Daniel to share them
     npc: daniel_reyes
-    # Team decision 2026-12-02 (EV-09 card): asking is enough (supervised cooperation, Evidence §8.1).
     offered_when:
       any_of:
         - noticed: engineering_maintenance_terminal
         - mentioned: {npc: daniel_reyes, about: engineering_records}
-    requires: {}
+    requires: engineering_records_basis
     effects:
       set_flags: [daniel_shares_record]
-    result_text: Daniel hesitates, then agrees to show you the apparatus records on the maintenance terminal.
-    blocked_text: Daniel won't show you the records.
+    result_text: Daniel hesitates, then agrees to show you the relevant maintenance and cycle records.
+    blocked_text: >
+      Daniel declines without a specific basis. Ask Olivia about her observations or a witness about
+      what happened when Elena was found.
     tbd: [offered_when]
-    tbd_note: When this topic first appears is provisional (dev); that asking is enough is a team decision.
+    tbd_note: When this topic first appears is provisional (dev).
 
   - id: request_shared_records_review
     trigger: topic
@@ -359,3 +346,137 @@ interactions:
       set_flags: [sarah_shown_recording]
     result_text: You show Sarah the clip from Lucas's camera.
     blocked_text: You show Sarah the clip.
+
+  - id: ask_sarah_discovery_exchange
+    trigger: topic
+    label: Ask what happened when Elena was found
+    npc: sarah_morgan
+    requires: {}
+    effects:
+      record_claim:
+        topic: discovery_cover_exchange
+        text: >
+          Daniel said, "That cover was up when I left." I stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    result_text: >
+      Daniel said, "That cover was up when I left." I stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    blocked_text: The witness is not available here.
+
+  - id: ask_daniel_discovery_exchange
+    trigger: topic
+    label: Ask what happened when Elena was found
+    npc: daniel_reyes
+    requires: {}
+    effects:
+      record_claim:
+        topic: discovery_cover_exchange
+        text: >
+          That cover was up when I left. I started toward the apparatus, but Sarah stopped me before I touched it. I asked Olivia whether the cover could have done that; she said she could not tell yet.
+    result_text: >
+      That cover was up when I left. I started toward the apparatus, but Sarah stopped me before I touched it. I asked Olivia whether the cover could have done that; she said she could not tell yet.
+    blocked_text: The witness is not available here.
+
+  - id: ask_olivia_discovery_exchange
+    trigger: topic
+    label: Ask what happened when Elena was found
+    npc: olivia_hart
+    requires: {}
+    effects:
+      record_claim:
+        topic: discovery_cover_exchange
+        text: >
+          Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked me whether the cover could have caused the injury. I could not tell yet.
+    result_text: >
+      Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked me whether the cover could have caused the injury. I could not tell yet.
+    blocked_text: The witness is not available here.
+
+  - id: ask_maya_discovery_exchange
+    trigger: topic
+    label: Ask what happened when Elena was found
+    npc: maya_chen
+    requires: {}
+    effects:
+      record_claim:
+        topic: discovery_cover_exchange
+        text: >
+          Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    result_text: >
+      Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    blocked_text: The witness is not available here.
+
+  - id: ask_thomas_discovery_exchange
+    trigger: topic
+    label: Ask what happened when Elena was found
+    npc: thomas_blake
+    requires: {}
+    effects:
+      record_claim:
+        topic: discovery_cover_exchange
+        text: >
+          Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    result_text: >
+      Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    blocked_text: The witness is not available here.
+
+  # ----------------------------------------------------------- Dinner (EV-20, team decision 2026-12-02)
+  # Any of the six can give the dinner testimony; the first one asked puts EV-20 in the journal.
+  # What each person noticed lives in their knowledge file (`*_dinner`, Story §7.1).
+
+  - id: ask_olivia_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: olivia_hart
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Olivia tells you how they remember last night's dinner.
+    blocked_text: Olivia doesn't want to talk about dinner right now.
+
+  - id: ask_lucas_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: lucas_weber
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Lucas tells you how they remember last night's dinner.
+    blocked_text: Lucas doesn't want to talk about dinner right now.
+
+  - id: ask_maya_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: maya_chen
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Maya tells you how they remember last night's dinner.
+    blocked_text: Maya doesn't want to talk about dinner right now.
+
+  - id: ask_daniel_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: daniel_reyes
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Daniel tells you how they remember last night's dinner.
+    blocked_text: Daniel doesn't want to talk about dinner right now.
+
+  - id: ask_thomas_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: thomas_blake
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Thomas tells you how they remember last night's dinner.
+    blocked_text: Thomas doesn't want to talk about dinner right now.
+
+  - id: ask_sarah_about_dinner
+    trigger: topic
+    label: Ask what they noticed at dinner
+    npc: sarah_morgan
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Sarah tells you how they remember last night's dinner.
+    blocked_text: Sarah doesn't want to talk about dinner right now.

@@ -58,6 +58,7 @@ def test_claim_and_event_have_only_player_fields(content):
 def test_every_collected_entry_uses_player_projection(content):
     g = Game.new(content=content)
     play_full_chain(g)
+    do(g, "ask_sarah_about_dinner")  # EV-20 (dinner testimony) is outside the accusation chain
     result = send(content, "resume", pack_game(g, KEY))
     entries = result["journal"]["evidence"]
     assert {e["id"] for e in entries} == set(content.evidence)
@@ -77,7 +78,9 @@ def test_review_triggers_engine_lead_and_filters_event(content):
     do(g, "ask_olivia_initial_observations")
     do(g, "request_engineering_records")
     inspect_at(g, "engineering_workshop", "engineering_maintenance_terminal")
-    do(g, "request_medical_comparison")
+    do(g, "request_wet_lab_inspection")  # also authorizes Olivia's comparison
+    inspect_at(g, "wet_lab", "wet_lab_sampling_apparatus")
+    assert g.review("EV-12").ok
     first = send(content, "review", pack_game(g, KEY), "EV-09")
     second = send(content, "review", first["save"], "EV-10")
     lead = next(text for text in second["journal"]["leads"] if text.startswith("Return to Olivia"))

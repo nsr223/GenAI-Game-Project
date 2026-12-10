@@ -36,7 +36,7 @@ Noah Bennett and Adrian Cole are **backstory only**, not aboard.
 | Time | Event |
 |---|---|
 | 18:10 | Elena warns the player in the dry lab (backstory, not playable) |
-| 20:00–20:40 | Dinner; Elena refuses to endorse publication; remaining discussion TBD |
+| 20:00–20:40 | Dinner (player present, silent); Thomas asks for sign-off, Elena refuses until every run is checked, Thomas: “We'll talk later” (scene in Story §7.1) |
 | 21:10 | Thomas argues with Elena in the mess hall |
 | ~21:30–22:15 | Lucas documents Sarah’s bridge preparations; learns Wednesday’s severe-weather forecast |
 | 21:50 | Elena confronts Daniel in his workshop about C-2 |
@@ -62,7 +62,7 @@ The player arrives after the cover exchange, delayed by mild seasickness. Sarah 
 A substantiated accusation of Maya needs four flags:
 1. `maya_motive_established` (EV-16 + EV-17)
 2. `maya_alibi_contradicted` (EV-18 + EV-19)
-3. `machinery_cause_excluded` (EV-09 + EV-10 → EV-11)
+3. `machinery_cause_excluded` (reviewed EV-09 + EV-10 + EV-12, with permission and Olivia’s comparison → EV-11)
 4. `blunt_force_method_supported` (EV-13 + EV-14)
 
 Guessing Maya without that evidence is **not** a full win. Confession is optional.
@@ -78,3 +78,6 @@ Guessing Maya without that evidence is **not** a full win. Confession is optiona
 technical realization/access of Lucas’s fixed corridor shot · exact medium/presentation of Elena’s notes in her personal storage · physical trace on the reference mass · how the accusation/ending works. Full lists: Story §12, World §11, Evidence §12, each character §9.
 
 **Opening and permissions (Story §7.3):** Everyone except Lucas and Sarah is in bed at the call; different waking/reaction times explain direct-route arrivals. Maya deliberately avoids being first and never mentions why. Sarah’s briefing gives only the basic discovery/door-opening facts while Olivia continues examining Elena; no cover exchange or cause of death is disclosed. After the cut NPCs stay at fixed stations: Sarah/bridge, Olivia/medical bay, Thomas/mess, Lucas/editing room, Daniel/workshop, Maya/dry lab. Elena remains behind barrier tape in the wet lab. NPC conversations are available without search permission; no doorway-dialogue mechanic is needed. The player starts in Room B with access to their own belongings. Elena’s warning leads Sarah to authorize dry-lab investigation and Elena’s belongings. Owners may consent to searches; only Sarah may override refusal on serious evidence. EV-18 authorizes a search of Maya’s belongings for EV-16. Wet-lab permission permits close inspection; a separate reference-mass gate after EV-11 remains TBD. No other personal belongings currently hold evidence. Daniel does not tamper with murder-night records after discovery.
+
+
+**2026-12-02 dialogue/access handoff:** Story §7.3 now supplies the opening speech and conditional audit-grant response. Approved character/card changes are tracked in `story-evidence.md` → “Approved dialogue and permissions update”; broader main-bible and runtime reconciliation remains pending. No movements, solution or door-log evidence changed.

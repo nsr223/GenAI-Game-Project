@@ -78,3 +78,14 @@ Caveat: personas and knowledge are still stubs, and each probe is a single sampl
 | "It's strange that you can simply click on each [request] directly … only depending on the conversation. Make a plan first." | Plan approved, then **topic discovery**: `offered_when` per topic, built from three new deterministic conditions: `noticed` (inspected / tried a locked door), `mentioned` (keyword group in the *player's* message) and `completed`. Requests start hidden; whereabouts questions exist for all six suspects so Maya is not singled out. |
 
 **Design decision:** keywords instead of an LLM intent classifier. Evidence §7.4 requires discoveries to be deterministic. An extra classifier call per message would also halve the free Gemini quota (20 requests/day). Tests prove an NPC reply full of keywords offers nothing.
+
+## Permission selection A/A (2026-12-02)
+
+User selection: “1. A / 2. A” — combine wet-lab inspection and medical-comparison permission, and require EV-10 or attributed cover testimony for engineering-record requests.
+
+Reason: resolve the two differences between the incoming finalize-investigation implementation and the approved story decisions. Implemented deterministic witness topics/claims and access gates, without making LLM text authoritative or adding new decisive evidence. No runtime persona/system prompt was changed. The EV-12 reconstruction-detail migration remains a separate task.
+
+
+## EV-12 runtime migration (2026-12-02)
+
+User requested implementation after reviewing the explanation of the scene-detail placeholder. Added the approved wet-lab observations as EV-12, required review before reconstruction and added inspect/review leads. No new narrative facts or runtime prompts were authored. Separate-room goggles are not disclosed by inspecting the wet lab. Tests cover permission, review, duplicate inspection, old saved flags and the complete accusation route.

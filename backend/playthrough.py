@@ -71,8 +71,10 @@ def run(rec: Recorder) -> None:
     inspect_at(g, "engineering_workshop", "engineering_maintenance_terminal")
     rec.note("EV-09 collected (apparatus cycle log)")
     rec.say("daniel_reyes", "This log shows a cycle at 23:10. What does it mean?", present=("EV-09",))
-    rec.step("request_medical_comparison")
-    rec.step("request_wet_lab_inspection")
+    rec.step("request_wet_lab_inspection")  # also authorizes Olivia's comparison
+    inspect_at(g, "wet_lab", "wet_lab_sampling_apparatus")
+    rec.note("EV-12 collected (wet-lab scene observations)")
+    g.review("EV-12")
     g.review("EV-09")
     g.review("EV-10")
     rec.step("discuss_reconstruction_with_olivia")

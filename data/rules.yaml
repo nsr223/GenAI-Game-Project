@@ -33,21 +33,23 @@ initial_state:
     engine_room_escort_granted: false   # no route designed yet (World §4.1); keeps engine_room closed
   private_cabin_search_authorized: []
 
-# Flags whose authored content does not exist yet. Their value is configurable here so the
-# chain stays walkable; set to false once a real source is authored.
-tbd_flags:
-  medical_mechanical_detail_sufficient:
-    value: true
-    note: Required injury/mechanism detail for the EV-11 comparison is TBD (Evidence §6.4, §10.2).
-
 # Derived flags are re-evaluated after every action. Once true they stay true.
 derived_flags:
+  # Explicit, attributed testimony or Olivia's observations justify record requests.
+  engineering_records_basis:
+    any_of:
+      - evidence_collected: EV-10
+      - claim_recorded: {speaker: sarah_morgan, topic: discovery_cover_exchange}
+      - claim_recorded: {speaker: daniel_reyes, topic: discovery_cover_exchange}
+      - claim_recorded: {speaker: olivia_hart, topic: discovery_cover_exchange}
+      - claim_recorded: {speaker: maya_chen, topic: discovery_cover_exchange}
+      - claim_recorded: {speaker: thomas_blake, topic: discovery_cover_exchange}
   medical_reconstruction_available:
     # Evidence §10.2. The motive flags are deliberately NOT prerequisites (Evidence §6.1).
     all_of:
       - evidence_reviewed: EV-09
       - evidence_reviewed: EV-10
-      - medical_mechanical_detail_sufficient
+      - evidence_reviewed: EV-12
       - medical_comparison_authorized
   maya_motive_established:
     all_of:
@@ -64,6 +66,20 @@ leads:
     when:
       evidence_collected: EV-00
     text: Elena asked you to compare the original M-17 readings with the investor-facing results.
+  - id: inspect_wet_lab_scene
+    when:
+      all_of:
+        - wet_lab_inspection_authorized
+        - not:
+            evidence_collected: EV-12
+    text: Inspect the sampling apparatus and the surrounding scene in the wet lab for Olivia's comparison.
+  - id: review_wet_lab_scene
+    when:
+      all_of:
+        - evidence_collected: EV-12
+        - not:
+            evidence_reviewed: EV-12
+    text: Review your wet-lab scene observations before discussing the comparison with Olivia.
   - id: return_to_olivia
     # Evidence §6.5: explicit lead once the reconstruction gate opens.
     when:

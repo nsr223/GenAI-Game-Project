@@ -37,8 +37,17 @@ facts:
 
   - id: thomas_dinner
     text: >
-      At dinner last night (20:00-20:40, everyone in the mess hall) Elena refused to endorse publication
-      of the final results.
+      At dinner last night (20:00-20:40, mess hall, everyone there including the auditor) Elena
+      refused to endorse publication of the final M-17 results. You had asked her to around 20:15,
+      because the funding timeline needed it. She said the complete dataset had not been reviewed
+      and she would not put her name to conclusions before every run was checked: 'If the results
+      are as good as we say they are, they will still be good in a month.' You stayed polite, said
+      the early results were strong and the project needed momentum, and asked Maya for support; she
+      only said the analysis was Elena's call. You closed with 'Let's not do this over dinner. We'll
+      talk later.' Sarah ended the topic with 'That's enough for tonight.' Earlier in the meal Sarah
+      had said exterior deck work stays suspended. You don't remember anything else being said about
+      it. You felt publicly undermined, which you don't admit. You describe the dinner as an
+      ordinary scientific disagreement about timing and call Elena overly cautious.
     unlock: always
 
   - id: thomas_argument_2110
