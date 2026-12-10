@@ -11,6 +11,9 @@ The prompt contains, in this order (template: prompts/system/npc_template/vN.md)
   scene     current room and who else is present
   evidence  evidence presented this turn: ID, name and player-visible summary only. Developer
             fields (verified_facts, not_established, ...) and [TBD ...] markers are never included.
+  statement only on the turn a topic records a fixed statement: the instruction to say it now
+            (prompts/system/npc_statement/vN.md). That statement is left out of "claims" for
+            that turn, since the NPC hasn't said it yet.
 """
 
 from __future__ import annotations
@@ -71,12 +74,14 @@ def build_npc_prompt(
     state: GameState,
     npc_id: str,
     presented_ids: Iterable[str] = (),
+    statement: str | None = None,
 ) -> str:
     cfg = content.rules.get("prompts", {})
     npc = content.npcs[npc_id]
 
     facts = unlocked_facts(content, state, npc_id)
-    claims = [c.text for c in state.claims if c.speaker == npc_id and not c.tbd and c.text]
+    claims = [c.text for c in state.claims
+              if c.speaker == npc_id and not c.tbd and c.text and strip_tbd(c.text) != statement]
 
     loc = content.locations[state.location]
     others = [content.npcs[n].name for n in content.npcs if n != npc_id and state.npc_present(n)]
@@ -93,7 +98,7 @@ def build_npc_prompt(
         evidence_lines.append("React in character. You cannot change what this evidence shows.")
 
     template = Template(_read(content, cfg.get("npc_template", "prompts/system/npc_template/v1.md")))
-    return template.safe_substitute(
+    prompt = template.safe_substitute(
         rules=_read(content, cfg.get("npc_rules", "prompts/system/npc_rules/v1.md")),
         name=npc.name,
         cast=cast_list(content, npc_id),
@@ -102,4 +107,8 @@ def build_npc_prompt(
         claims="\n".join(f"- {t}" for t in claims) or NONE,
         scene=scene,
         evidence="\n".join(evidence_lines) or "None.",
-    ).strip() + "\n"
+    ).strip()
+    if statement:
+        say = Template(_read(content, cfg.get("npc_statement", "prompts/system/npc_statement/v1.md")))
+        prompt += "\n\n" + say.safe_substitute(statement=statement).strip()
+    return prompt + "\n"

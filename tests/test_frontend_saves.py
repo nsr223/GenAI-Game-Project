@@ -66,9 +66,10 @@ def test_repeated_dialogue_saves_preserve_investigation(content, npc_count):
     do(baseline, "ask_olivia_initial_observations")
     do(baseline, "request_engineering_records")
     inspect_at(baseline, "engineering_workshop", "engineering_maintenance_terminal")
-    do(baseline, "request_medical_comparison")
+    do(baseline, "request_wet_lab_inspection")
     do(baseline, "ask_maya_whereabouts")
-    for evidence in ("EV-09", "EV-10"):
+    inspect_at(baseline, "wet_lab", "wet_lab_sampling_apparatus")  # EV-12 gates the reconstruction
+    for evidence in ("EV-09", "EV-10", "EV-12"):
         baseline.review(evidence)
     trimmed = Game.from_dict(baseline.to_dict(), content=content, llm=llm)
     npcs = ["olivia_hart", *(npc for npc in content.npcs if npc != "olivia_hart")][:npc_count]

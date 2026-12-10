@@ -12,15 +12,16 @@ def game(content):
 
 
 def test_start_state(game):
-    assert game.state.location == "cabin_player"
+    assert game.state.location == "sleeping_room_b"  # Story §7.3
     assert game.state.collected_evidence_ids == ["EV-00"]
     assert game.state.flag("wet_lab_secured")
+    assert game.state.personal_storage_search_authorized == ["personal_storage_player"]
 
 
 def test_non_adjacent_move_fails(game):
     result = game.move("bridge")
     assert not result.ok
-    assert game.state.location == "cabin_player"
+    assert game.state.location == "sleeping_room_b"
 
 
 def test_unknown_location_fails(game):
@@ -42,25 +43,28 @@ def test_wet_lab_locked_from_dry_lab_internal_door(game):
 
 
 def test_wet_lab_opens_after_authorization(game):
+    do(game, "ask_olivia_initial_observations")
     do(game, "request_wet_lab_inspection")
     goto(game, "dry_lab")
     assert game.move("wet_lab").ok
     assert game.move("main_corridor").ok
 
 
-def test_other_cabins_locked_own_cabin_open(game):
+def test_crew_quarters_lead_to_two_shared_sleeping_rooms(game):
+    # World §2.3 / §3.6: no private cabins.
     goto(game, "crew_quarters")
-    for cabin in ["cabin_elena", "cabin_maya", "cabin_sarah", "cabin_thomas"]:
-        assert not game.move(cabin).ok, cabin
-    assert game.move("cabin_player").ok
+    assert {e["id"] for e in game.view()["exits"]} == {"main_corridor", "sleeping_room_a", "sleeping_room_b"}
+    result = game.move("sleeping_room_a")
+    assert not result.ok and "Room A" in result.message
+    assert game.move("sleeping_room_b").ok  # the player's own room
 
 
-def test_elena_cabin_opens_only_after_authorization(game):
+def test_room_a_opens_after_telling_sarah_about_the_warning(game):
     goto(game, "crew_quarters")
-    assert not game.move("cabin_elena").ok
-    do(game, "request_cabin_elena_search")
-    goto(game, "cabin_elena")
-    assert game.state.location == "cabin_elena"
+    assert not game.move("sleeping_room_a").ok
+    do(game, "tell_sarah_about_warning")
+    goto(game, "sleeping_room_a")
+    assert game.state.location == "sleeping_room_a"
 
 
 def test_aft_deck_closed_by_storm_and_engine_room_locked(game):
@@ -83,4 +87,4 @@ def test_view_has_no_internal_flags(game):
     text = repr(view)
     for flag in game.state.flags:
         assert flag not in text
-    assert "maya_chen" not in repr(view["topics"])  # Maya isn't in the player's cabin
+    assert "maya_chen" not in repr(view["topics"])  # Maya isn't in the player's sleeping room

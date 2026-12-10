@@ -14,4 +14,15 @@ Looks are PROPOSED, not canon. Replace a file with the approved version when it 
 | `characters/sarah_morgan.webp`, `thomas_blake.webp` | `prompts/assets/characters/<id>/v1.webp` | Transparent production sprites; differ from the concept sheet looks |
 | `characters/maya_chen.webp`, `daniel_reyes`, `olivia_hart`, `lucas_weber` | Figures of `prompts/assets/concepts/people/v2.webp` | Paper background removed automatically |
 
-No art yet: `cabin_player` (start room), corridors and stairs, the other cabins.
+Shared sleeping rooms (World §3.6) replaced the eight cabins:
+- **Room B** (`static/rooms/sleeping_room_b/`, the start room) shows the former player-cabin painting as a
+  **flat** placeholder. Its bunk bed matches bunk 2 (Daniel above the player) and the desk; bunk 1
+  (Sarah above Thomas) is out of frame, so their berths and belongings sit in a row along the floor in
+  `scenes.json`. The old 3D bundle (`rooms.json` entry, `albedo.webp`, `depth.png`, `scene.json`) was
+  removed because it had no hotspots for the new objects; it is in git history under
+  `frontend/static/rooms/cabin_player/`. Erik's later 3D rebuilds of `cabin_player` and `cabin_elena` (dev, PRs
+  #25–28) were removed in the prototype merge for the same reason and are in history too. Rebuild Room B (and
+  Room A) in 3D with two bunk beds each.
+- **Crew quarters** art still shows eight cabin doors; only the left and right foreground doors are mapped
+  (Room B and Room A).
+- No art yet: Room A.

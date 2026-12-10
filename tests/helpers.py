@@ -8,10 +8,7 @@ from game import Game
 ASK = {
     "request_engineering_records": "Could I look at the maintenance records?",
     "ask_daniel_for_records": "Can you show me the apparatus log?",
-    "request_medical_comparison": "I need a proper medical examination of her injuries.",
     "request_wet_lab_inspection": "May I inspect the wet lab?",
-    "request_shared_records_review": "I need to see the shared project records.",
-    "request_cabin_elena_search": "Could we preserve Elena's notes in her cabin?",
     "ask_lucas_for_footage": "Did you film anything last night?",
     "request_media_preservation": "Lucas may have footage from last night.",
 }

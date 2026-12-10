@@ -22,6 +22,9 @@ def test_handlers_walk_move_inspect_talk_present_accuse(app):
     saved, log, *_ = app.do_talk(saved, log, "thomas_blake", "Hello.", [])
     saved, log, *_ = app.do_talk(saved, log, "thomas_blake", "Remember this?", ["EV-00"])
     saved, log, *_ = app.do_review(saved, log, "EV-00")
+    for target in ["main_corridor", "medical_bay"]:
+        saved, log, *_ = app.do_move(saved, log, target)
+    saved, log, *_ = app.do_topic(saved, log, "ask_olivia_initial_observations")
     for target in ["main_corridor", "upper_stairs", "bridge"]:
         saved, log, *_ = app.do_move(saved, log, target)
     saved, log, *_ = app.do_talk(saved, log, "sarah_morgan", "May I inspect the wet lab?", [])

@@ -102,7 +102,7 @@ Maya can explain alkalinity enhancement in detail: prepared sodium-hydroxide sol
 
 | Time | Actual activity / character perspective |
 |---|---|
-| 20:00–20:40 | Group dinner; Elena refuses publication approval. Other dinner dialogue remains TBD. |
+| 20:00–20:40 | Group dinner; Elena refuses publication approval. Thomas asks for sign-off; see **Dinner memory** below. |
 | 20:40–about 21:50 | Works in the dry lab. Before Elena leaves around 21:45, Elena says she is going to Daniel’s workshop and proposes their private wet-lab meeting shortly after half past ten (22:35). Maya accepts, finishes her work, and goes to Room A. |
 | About 21:50–22:30 | In Room A; Olivia sees her in the lower bunk around 22:20. Waits until Olivia is asleep, then leaves quietly around 22:30. |
 | About 22:30–22:35 | Takes the main corridor toward the wet lab for the meeting. Lucas’s incidental recording is author knowledge, not automatically hers. |
@@ -114,6 +114,8 @@ Maya can explain alkalinity enhancement in detail: prepared sodium-hydroxide sol
 | Shortly after 06:50 next morning | Arrives last among the suspects, shortly after Daniel, before the public cover remark and exchange. Wakes in Room A at Lucas’s call and takes a direct route to the wet lab; waking/reaction time explains the delay. |
 
 **Fixed false alibi:** “I was already in bed when Olivia came in. I did not leave the room again that night.” Olivia’s ~22:20 sighting and Lucas’s ~23:00 sighting support only those moments, not continuous presence. Lucas sees apparent sleep; Maya is awake. His ~22:35 footage contradicts her claim. Persist the claim before confrontation. Any fallback explanation or further admission requires authored disclosure rules; do not invent another fixed alibi.
+
+**Dinner memory (20:00–20:40, Story §7.1).** Maya remembers Thomas trying to pull her in and answering only that the analysis was Elena's call. She wanted no part of their dispute. She remembers Elena's line that good results would still be good in a month. Privately, the evening reminded her that Elena alone decides what happens to research Maya considers largely her own; she shows none of this. Asked, she describes the dinner as tense but not her business.
 
 ## 6. Deception strategy and disclosure
 
@@ -165,6 +167,14 @@ Before leaving the dry lab for Daniel’s workshop around 21:45, Elena proposed 
 Maya wants Elena to retract the threat. As Elena turns away, Maya feels dismissed; anger and panic become a deliberate, impulsive strike to hurt and stop her. She has no coherent murder plan or certainty that silencing Elena removes the evidence. After the collapse she hopes the future-tense report has not been sent; she does not know what Elena preserved or shared. Improvised staging exploits only the equipment’s general reputation to buy time and avert suspicion, not knowledge of the later cycle.
 
 Privately she remembers Elena acknowledging her credit but fixates on the threat: “She said I deserved credit. Then she told me she was going to destroy the only opportunity I had.” Grief, guilt, and fear coexist with this rationalization; her belief that she had no acceptable future is not an objective justification. Initially she conceals the meeting. If evidence forces admission of it, she minimizes: “We argued about my future. She thought I was moving too quickly.” Admission of the reporting threat or attack follows authored evidence-response thresholds, not automatic disclosure; those thresholds remain TBD.
+
+### Revised meeting account after EV-18
+
+Before confrontation, preserve the fixed claim that she did not leave Room A. Only after being shown EV-18 and asked about the meeting does she say:
+
+> “Fine. I met Elena. We argued about my research, and I left. She was alive when I left.”
+
+Record this as her revised claim (`whereabouts_revised`), not objective truth. It admits the concealed meeting; the claim that Elena was alive when she left remains unverified. EV-11/14 support the physical method and exclusion of the apparatus, but do not by themselves disprove that last claim. She does not invent a replacement location, confess the attack or automatically admit the reporting threat. The broader main-bible proof wording remains pending review.
 
 ### Suspicion about Lucas’s filming
 

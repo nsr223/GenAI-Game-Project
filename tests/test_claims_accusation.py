@@ -24,14 +24,14 @@ def _get_ev18(game):
 def play_full_chain(game, skip_ev14=False):
     """Collect every essential clue through the real data and rules (no flag shortcuts)."""
     # Machinery excluded (EV-09 + EV-10 -> EV-11)
-    # Team decision 2026-12-02: Sarah grants the records after EV-10, the comparison after EV-09.
+    # EV-10 supports the record request and the combined inspection/comparison grant.
     do(game, "ask_olivia_initial_observations")
     do(game, "request_engineering_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
-    do(game, "request_medical_comparison")
     do(game, "request_wet_lab_inspection")
-    do(game, "request_shared_records_review")
-    do(game, "request_cabin_elena_search")
+    do(game, "tell_sarah_about_warning")  # Story §7.3: dry lab + Elena's belongings
+    inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
+    assert game.review("EV-12").ok
     game.review("EV-09")
     game.review("EV-10")
     do(game, "discuss_reconstruction_with_olivia")
@@ -40,10 +40,8 @@ def play_full_chain(game, skip_ev14=False):
     if not skip_ev14:
         do(game, "compare_injury_with_calibration_object")
         game.review("EV-14")
-    # Motive (EV-16 + EV-17)
-    inspect_at(game, "dry_lab", "dry_lab_shared_workstation")
-    inspect_at(game, "cabin_elena", "cabin_desk_elena")
-    game.review("EV-16")
+    # Elena's notes (EV-17) in her belongings in Room A
+    inspect_at(game, "sleeping_room_a", "personal_storage_elena")
     game.review("EV-17")
     # False alibi (claim + EV-18 -> EV-19)
     do(game, "ask_maya_whereabouts")
@@ -51,6 +49,11 @@ def play_full_chain(game, skip_ev14=False):
     goto(game, "dry_lab")
     assert game.present_evidence("maya_chen", "EV-18").ok
     game.review("EV-19")
+    # Showing Sarah EV-18 authorizes searching Maya's belongings (EV-16, Story §7.3)
+    goto(game, "bridge")
+    assert game.present_evidence("sarah_morgan", "EV-18").ok
+    inspect_at(game, "sleeping_room_a", "personal_storage_maya")
+    game.review("EV-16")
 
 
 def test_maya_claim_is_persisted_with_speaker_turn_topic(game):
@@ -82,6 +85,7 @@ def test_cannot_present_uncollected_evidence(game):
 
 
 def test_presenting_cycle_log_to_daniel_sets_motive_flag(game):
+    do(game, "ask_olivia_initial_observations")
     do(game, "ask_daniel_for_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     assert not game.state.flag("daniel_motive_investigated")
@@ -138,6 +142,7 @@ def test_full_walkthrough_reaches_substantiated_accusation(game):
 
 def test_save_and_load_round_trip(game, content):
     do(game, "ask_maya_whereabouts")
+    do(game, "ask_olivia_initial_observations")
     do(game, "request_wet_lab_inspection")
     saved = json.loads(json.dumps(game.to_dict()))
     loaded = Game.from_dict(saved, content=content)

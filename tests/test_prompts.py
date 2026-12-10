@@ -8,6 +8,7 @@ from backend.llm import FakeLLM
 from game import Game
 from game.content import Fact
 from game.prompts import build_npc_prompt, strip_tbd
+from game.state import Claim
 from tests.helpers import do, goto, inspect_at
 
 ALWAYS = "SENTINEL_OLIVIA_ALWAYS"
@@ -39,7 +40,9 @@ def unlock_ev11(game):
     do(game, "ask_olivia_initial_observations")
     do(game, "request_engineering_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
-    do(game, "request_medical_comparison")
+    do(game, "request_wet_lab_inspection")
+    inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
+    assert game.review("EV-12").ok
     game.review("EV-09")
     game.review("EV-10")
     do(game, "discuss_reconstruction_with_olivia")
@@ -72,6 +75,7 @@ def test_locked_fact_never_appears_in_any_prompt_before_unlock(game, gated_conte
 
 
 def test_presented_evidence_content_included_without_developer_fields(game, gated_content):
+    do(game, "ask_olivia_initial_observations")
     do(game, "ask_daniel_for_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     game.present_evidence("daniel_reyes", "EV-09")
@@ -86,6 +90,7 @@ def test_presented_evidence_content_included_without_developer_fields(game, gate
 
 
 def test_evidence_only_in_prompt_for_the_turn_it_is_presented(game):
+    do(game, "ask_olivia_initial_observations")
     do(game, "ask_daniel_for_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     game.present_evidence("daniel_reyes", "EV-09")
@@ -108,9 +113,13 @@ def test_strip_tbd():
 
 
 def test_tbd_claims_not_in_prompt(game):
-    do(game, "ask_maya_whereabouts")
-    game.talk("maya_chen", "Tell me again where you were.")
+    # No claim in the data is TBD right now, so record a placeholder the way a TBD topic would.
+    goto(game, "engineering_workshop")
+    game.state.claims.append(Claim(speaker="daniel_reyes", topic="whereabouts_critical_window",
+                                   text="[TBD] Daniel's account of the evening.", turn=1, tbd=True))
+    game.talk("daniel_reyes", "Tell me again where you were.")
     assert "[TBD]" not in game.llm.last_system_prompt
+    assert "account of the evening" not in game.llm.last_system_prompt
 
 
 @pytest.mark.parametrize("spoiler", ["22:45", "reference mass", "Nereid", "calibration", "Maya killed", "murderer"])

@@ -113,7 +113,7 @@ def test_review_keeps_focus_on_related_evidence(browser, local_game, playwright,
     do(game, "ask_olivia_initial_observations")  # Sarah grants records once EV-10 is on record
     do(game, "request_engineering_records")
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
-    do(game, "request_medical_comparison")  # needs EV-09 from the terminal
+    do(game, "request_wet_lab_inspection")  # also grants the medical comparison (A/A decision)
     token = pack_game(game, SAVE_SECRET.encode())
 
     page = browser.new_page()

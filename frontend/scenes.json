@@ -1,18 +1,16 @@
 {
-  "cabin_player": {
-    "image": "/static/rooms/cabin_player/fallback.webp",
-    "player_desk": [
-      36,
-      49,
-      29,
-      34
-    ],
-    "crew_quarters": [
-      86,
-      6,
-      11,
-      92
-    ]
+  "sleeping_room_b": {
+    "image": "/static/rooms/sleeping_room_b/fallback.webp",
+    "berth_daniel": [3, 19, 27, 21],
+    "berth_player": [3, 47, 27, 27],
+    "player_desk": [36, 47, 29, 9],
+    "personal_storage_player": [37.5, 57, 13.5, 23],
+    "personal_storage_daniel": [51.5, 57, 12.5, 22],
+    "berth_sarah": [34, 86, 9, 10],
+    "berth_thomas": [45, 86, 9, 10],
+    "personal_storage_sarah": [56, 86, 9, 10],
+    "personal_storage_thomas": [67, 86, 9, 10],
+    "crew_quarters": [86, 6, 11, 92]
   },
   "mess_hall": {
     "image": "/static/rooms/mess_hall/fallback.webp",
@@ -241,60 +239,9 @@
   },
   "crew_quarters": {
     "image": "/static/rooms/crew_quarters/fallback.webp",
-    "cabin_player": [
-      0.0,
-      31.7,
-      7.1,
-      67.4
-    ],
-    "cabin_elena": [
-      10.4,
-      36.4,
-      6.3,
-      57.4
-    ],
-    "cabin_sarah": [
-      18.7,
-      39.3,
-      4.7,
-      45.5
-    ],
-    "cabin_daniel": [
-      25.1,
-      41.7,
-      4.5,
-      36.5
-    ],
-    "cabin_maya": [
-      92.7,
-      31.6,
-      7.3,
-      67.4
-    ],
-    "cabin_thomas": [
-      83.3,
-      36.0,
-      6.4,
-      58.1
-    ],
-    "cabin_olivia": [
-      76.2,
-      39.2,
-      5.1,
-      45.7
-    ],
-    "cabin_lucas": [
-      70.4,
-      41.7,
-      4.5,
-      36.8
-    ],
-    "main_corridor": [
-      42,
-      86,
-      16,
-      10
-    ]
+    "sleeping_room_b": [1, 11, 10, 85],
+    "sleeping_room_a": [89, 12, 9, 85],
+    "main_corridor": [42, 86, 16, 10]
   },
   "editing_room": {
     "image": "/static/rooms/editing_room/fallback.webp",

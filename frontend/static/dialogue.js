@@ -1,3 +1,4 @@
+import {formatted, plain} from "./format.js";
 import {slot} from "./save-slot.js";
 
 const el = id => document.getElementById(id);
@@ -44,7 +45,7 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
 
   function tell(text) {
     const line = document.createElement("p");
-    line.textContent = text;
+    line.textContent = plain(text);
     el("spoken").append(line);
   }
 
@@ -65,7 +66,9 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     }
     const text = document.createElement("p");
     text.dir = "auto";
-    text.textContent = content;
+    // The player's own words stay exactly as typed; replies may carry **bold** / *italic*.
+    if (role === "user") text.textContent = content;
+    else text.append(...formatted(content));
     item.append(text);
     el("lines").append(item);
     el("empty").hidden = true;
@@ -200,7 +203,7 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     let outgoing;
     if (endpoint === "topic") {
       data.topic = option.id;
-      outgoing = option.label;
+      outgoing = option.question || option.label;
     } else {
       data.message = message;
       data.present = option ? [option.id] : [];

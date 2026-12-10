@@ -30,7 +30,9 @@ def offered_topics(view):
     # The engine's interaction IDs can describe undiscovered clues. The signed
     # snapshot fixes the order of the offered actions for this particular menu.
     return [
-        ({"id": f"option-{index}", "label": player_text(topic["label"]), "npc": topic["npc"]}, topic["id"])
+        ({"id": f"option-{index}", "label": player_text(topic["label"]),
+          # What the player says in the chat; the button shows the label.
+          "question": player_text(topic.get("question") or topic["label"]), "npc": topic["npc"]}, topic["id"])
         for index, topic in enumerate(view["topics"])
     ]
 

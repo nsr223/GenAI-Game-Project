@@ -7,7 +7,7 @@ from frontend.journal import player_text
 from frontend.saves import pack_game
 from frontend.server import act
 from game import Game
-from tests.helpers import do, inspect_at
+from tests.helpers import do, goto, inspect_at
 from tests.test_claims_accusation import play_full_chain
 
 KEY = b"journal-fixture-only".ljust(32, b".")
@@ -58,6 +58,8 @@ def test_claim_and_event_have_only_player_fields(content):
 def test_every_collected_entry_uses_player_projection(content):
     g = Game.new(content=content)
     play_full_chain(g)
+    goto(g, g.state.npc_locations["olivia_hart"])
+    do(g, "ask_olivia_about_dinner")  # EV-20 is optional testimony
     result = send(content, "resume", pack_game(g, KEY))
     entries = result["journal"]["evidence"]
     assert {e["id"] for e in entries} == set(content.evidence)
@@ -77,7 +79,9 @@ def test_review_triggers_engine_lead_and_filters_event(content):
     do(g, "ask_olivia_initial_observations")
     do(g, "request_engineering_records")
     inspect_at(g, "engineering_workshop", "engineering_maintenance_terminal")
-    do(g, "request_medical_comparison")
+    do(g, "request_wet_lab_inspection")  # also grants the medical comparison (A/A decision)
+    inspect_at(g, "wet_lab", "wet_lab_sampling_apparatus")
+    g.review("EV-12")
     first = send(content, "review", pack_game(g, KEY), "EV-09")
     second = send(content, "review", first["save"], "EV-10")
     lead = next(text for text in second["journal"]["leads"] if text.startswith("Return to Olivia"))

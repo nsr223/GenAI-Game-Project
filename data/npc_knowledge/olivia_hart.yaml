@@ -30,10 +30,25 @@ facts:
       problems. You know nothing about a specific current fault.
     unlock: always
 
+  - id: olivia_dinner
+    text: >
+      At dinner last night (20:00-20:40, mess hall, everyone there including the auditor) Elena
+      refused to endorse publication of the final M-17 results. Thomas had asked her to around
+      20:15, because the funding timeline needed it. She said the complete dataset had not been
+      reviewed and she would not put her name to conclusions before every run was checked: 'If the
+      results are as good as we say they are, they will still be good in a month.' Thomas stayed
+      polite, said the early results were strong and the project needed momentum, and asked Maya for
+      support; Maya only said 'The analysis is Elena's. It's her call.' Thomas closed with 'Let's
+      not do this over dinner. We'll talk later.' Sarah ended the topic with 'That's enough for
+      tonight.' Earlier in the meal Sarah had said exterior deck work stays suspended. You don't
+      remember anything else being said about it. You noticed Elena looked tired and strained but
+      spoke firmly, and that Thomas kept smiling while clearly irritated. You read nothing into
+      Maya's short answer and don't speculate about motives.
+    unlock: always
+
   - id: olivia_evening
     text: >
-      Last night: at dinner Elena refused to approve publication (you don't go into the rest of what was
-      said). Afterwards you finished routine tasks in the medical bay, then joined Thomas in the mess hall.
+      Last night after dinner (your memory of dinner itself is a separate fact): you finished routine tasks in the medical bay, then joined Thomas in the mess hall.
       While you were there, Elena told you both she was going to Daniel's workshop to talk to him about an
       old report; you didn't see that meeting or hear what was said. After Thomas left you read a medical
       magazine in the mess, then talked briefly with Daniel (he didn't mention the workshop conversation

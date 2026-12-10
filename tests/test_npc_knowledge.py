@@ -15,7 +15,7 @@ NPCS = ["maya_chen", "daniel_reyes", "thomas_blake", "sarah_morgan", "olivia_har
 
 
 def _version(path: str) -> int:
-    return int(re.search(r"/v(\d+)\.md$", path).group(1))
+    return int(re.search(r"[/\\]v(\d+)\.md$", path).group(1))
 
 
 @pytest.mark.parametrize("npc_id", NPCS)

@@ -4,10 +4,10 @@ from game.conditions import ConditionError, evaluate, iter_references
 
 
 class Ctx:
-    def __init__(self, flags=(), collected=(), reviewed=(), claims=(), cabins=(), world=None, present=(),
+    def __init__(self, flags=(), collected=(), reviewed=(), claims=(), storages=(), world=None, present=(),
                  noticed=(), mentions=(), completed=(), presented=()):
         self.flags, self.collected, self.reviewed = set(flags), set(collected), set(reviewed)
-        self.claims, self.cabins, self.world, self.present = set(claims), set(cabins), world or {}, set(present)
+        self.claims, self.storages, self.world, self.present = set(claims), set(storages), world or {}, set(present)
         self.noticed, self.mentions, self.completed = set(noticed), set(mentions), set(completed)
         self.presented = set(presented)
 
@@ -15,7 +15,7 @@ class Ctx:
     def has_collected(self, e): return e in self.collected
     def has_reviewed(self, e): return e in self.reviewed
     def has_claim(self, s, t): return (s, t) in self.claims
-    def cabin_authorized(self, c): return c in self.cabins
+    def search_authorized(self, s): return s in self.storages
     def world_value(self, k): return self.world.get(k)
     def npc_present(self, n): return n in self.present
     def has_noticed(self, x): return x in self.noticed
@@ -56,13 +56,14 @@ def test_flags_and_groups():
 def test_leaf_conditions():
     ctx = Ctx(
         collected={"EV-09"}, reviewed={"EV-10"}, claims={("maya_chen", "t")},
-        cabins={"cabin_elena"}, world={"weather": "severe"}, present={"olivia_hart"},
+        storages={"personal_storage_elena"}, world={"weather": "severe"}, present={"olivia_hart"},
     )
     assert evaluate({"evidence_collected": "EV-09"}, ctx)
     assert not evaluate({"evidence_reviewed": "EV-09"}, ctx)
     assert evaluate({"evidence_reviewed": "EV-10"}, ctx)
     assert evaluate({"claim_recorded": {"speaker": "maya_chen", "topic": "t"}}, ctx)
-    assert evaluate({"cabin_authorized": "cabin_elena"}, ctx)
+    assert evaluate({"search_authorized": "personal_storage_elena"}, ctx)
+    assert not evaluate({"search_authorized": "personal_storage_maya"}, ctx)
     assert evaluate({"world_equals": {"weather": "severe"}}, ctx)
     assert evaluate({"npc_present": "olivia_hart"}, ctx)
 
@@ -77,8 +78,8 @@ def test_malformed_conditions_raise():
 
 
 def test_iter_references():
-    refs = set(iter_references({"all_of": ["f", {"evidence_reviewed": "EV-09"}, {"not": {"cabin_authorized": "c"}}]}))
-    assert refs == {("flag", "f"), ("evidence", "EV-09"), ("cabin", "c")}
+    refs = set(iter_references({"all_of": ["f", {"evidence_reviewed": "EV-09"}, {"not": {"search_authorized": "s"}}]}))
+    assert refs == {("flag", "f"), ("evidence", "EV-09"), ("storage", "s")}
 
 
 def test_presented_condition():
