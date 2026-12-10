@@ -12,6 +12,61 @@ let stageRoom;
 let currentPeople = [];
 let fallbackBoxes = [];
 const scene = hotspots.parentElement;
+const inspected = new Set();
+let investigation;
+let hovered;
+let tooltip;
+
+export function trackInspection(caseId, objectId) {
+  if (caseId !== investigation) {
+    inspected.clear();
+    investigation = caseId;
+  }
+  if (objectId) inspected.add(objectId);
+  for (const button of hotspots.querySelectorAll(".inspect")) {
+    if (button.dataset.target) button.classList.toggle("inspected", inspected.has(button.dataset.target));
+  }
+}
+
+function updateTooltip() {
+  const focused = hotspots.querySelector(":focus-visible");
+  const trigger = (focused || hovered)?.closest(".hotspot:not(.stage-edge), .stage-pin");
+  const next = scene.classList.contains("eye-level-room") && hotspots.contains(trigger) &&
+    trigger.getAttribute("aria-disabled") !== "true" &&
+    trigger.querySelector(".hotspot-label, .stage-pin-label");
+  if (tooltip !== next) {
+    tooltip?.hidePopover();
+    tooltip = next || undefined;
+    if (tooltip) {
+      tooltip.setAttribute("popover", "manual");
+      tooltip.showPopover();
+    }
+  }
+  if (!tooltip) return;
+  const bounds = hotspots.getBoundingClientRect();
+  const anchor = (trigger.querySelector(".symbol") || trigger).getBoundingClientRect();
+  tooltip.style.maxWidth = Math.max(0, bounds.width - 12) + "px";
+  const {width, height} = tooltip.getBoundingClientRect();
+  const x = anchor.left + (anchor.width - width) / 2;
+  const below = anchor.bottom + 7;
+  const y = below + height > bounds.bottom - 6 ? anchor.top - height - 7 : below;
+  tooltip.style.left = Math.max(bounds.left + 6, Math.min(x, bounds.right - width - 6)) + "px";
+  tooltip.style.top = Math.max(bounds.top + 6, Math.min(y, bounds.bottom - height - 6)) + "px";
+}
+
+if (typeof HTMLElement.prototype.showPopover === "function") {
+  hotspots.addEventListener("pointerover", event => {
+    const target = event.target.closest("button");
+    if (hovered === target) return;
+    hovered = target;
+    updateTooltip();
+  });
+  hotspots.addEventListener("pointerleave", () => { hovered = null; updateTooltip(); });
+  hotspots.addEventListener("focusin", updateTooltip);
+  hotspots.addEventListener("focusout", () => queueMicrotask(updateTooltip));
+  window.addEventListener("scroll", updateTooltip, {passive: true});
+  new ResizeObserver(updateTooltip).observe(scene);
+}
 
 function place(button, box) {
   ["left", "top", "width", "height"].forEach((key, i) => button.style[key] = box[i] + "%");
@@ -19,6 +74,7 @@ function place(button, box) {
 
 function restoreFlat() {
   scene.classList.remove("eye-level-room");
+  updateTooltip();
   stage?.destroy();
   stage = undefined;
   stageRoom = undefined;
@@ -83,6 +139,7 @@ function buttonFor(action, item, box) {
   const symbol = locked ? "locked" : action;
   button.type = "button";
   button.className = "hotspot " + action + (locked ? " locked" : "");
+  button.classList.toggle("inspected", action === "inspect" && inspected.has(item.id));
   button.dataset.action = action;
   button.dataset.target = item.id;
   const verb = locked ? "Locked exit" : action === "move" ? "Exit to" : "Inspect";
@@ -117,6 +174,12 @@ export function showRoom(view) {
   if (changed) {
     stageKey = undefined;
     if (stage) restoreFlat();
+    if (locationId) {
+      const veil = scene.querySelector(".scene-veil");
+      const fade = veil.cloneNode();
+      fade.classList.add("fading");
+      veil.replaceWith(fade);
+    }
   }
   if (itemsChanged) {
     fallbackBoxes = items.map(([, item], i) => mapped ? custom[item.id] : autoPosition(i, items.length));
@@ -179,6 +242,7 @@ export function showRoom(view) {
 }
 
 export function clearRoom() {
+  trackInspection(undefined);
   stageKey = undefined;
   if (stage) restoreFlat();
   locationId = undefined;

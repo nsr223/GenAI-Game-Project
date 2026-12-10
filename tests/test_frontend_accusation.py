@@ -88,7 +88,7 @@ def test_simultaneous_confirmations_use_one_turn(browser, local_game, playwright
             if page == first:
                 page.evaluate("([k,v]) => localStorage.setItem(k,v)", [SLOT, pack_game(bridge(content), KEY)])
                 page.reload()
-            page.locator("[data-npc=sarah_morgan]").click()
+            page.locator("#people [data-npc=sarah_morgan]").click()
             page.locator("#present-case").click()
             page.get_by_role("radio", name="Capt. Sarah Morgan", exact=True).check()
             page.locator("#case-next").click()
@@ -128,7 +128,7 @@ def test_failed_reactions_match_with_a_populated_notebook(browser, local_game, p
                 page.evaluate("([k,v]) => { localStorage.setItem(k,v); sessionStorage.clear(); }",
                               [SLOT, pack_game(game, KEY)])
                 page.reload()
-                page.locator("[data-npc=sarah_morgan]").click()
+                page.locator("#people [data-npc=sarah_morgan]").click()
                 page.locator("#present-case").click()
                 page.get_by_role("radio", name=person["name"], exact=True).check()
                 page.locator("#case-next").click()

@@ -1,7 +1,8 @@
 import {setupCase} from "./case.js";
 import {setupJournal} from "./journal.js";
 import {setupDialogue} from "./dialogue.js";
-import {clearRoom, loadLayout, showRoom} from "./scene.js";
+import {createShipMapDialog} from "./map.js";
+import {clearRoom, loadLayout, showRoom, trackInspection} from "./scene.js";
 import {isSlotChange, openFallback, readSave, slot, StorageUnavailable, writeSave} from "./save-slot.js";
 
 const locks = navigator.locks;
@@ -52,6 +53,10 @@ const journal = setupJournal({
 let closed = false;
 let latest;
 const caseFile = setupCase({journal, perform, canAct: () => mode === "ready", sessionOnly: () => sessionOnly});
+const shipMap = createShipMapDialog({
+  onMove: id => { if (!closed && mode === "ready") perform("move", id); }
+});
+document.getElementById("ship-map-open")?.addEventListener("click", () => shipMap.open());
 
 function status(next, text) {
   mode = next;
@@ -123,18 +128,20 @@ async function request(action, save, target) {
   return result;
 }
 
-function render(result, save, writable, ownDialogue = false, keepObservation = false, reaction = false) {
+function render(result, save, writable, ownDialogue = false, keepObservation = false, reaction = false, inspectedTarget) {
   latest = result;
   closed = Boolean(result.ending);
   currentCase = result.case;
   displayed = save;
   const recoveryFocused = document.activeElement === recovery || document.activeElement === withoutSaving;
+  trackInspection(result.case, inspectedTarget);
   showRoom(result.view);
   lastObservation = ownDialogue || keepObservation ? lastObservation : result.message || defaultMessage;
   status(writable ? "ready" : "readonly", writable ? lastObservation : elsewhere);
   dialogue.update(result, writable && !closed, ownDialogue);
   caseFile.update(result, writable, reaction);
   journal.update(result);
+  shipMap.update(result.view, {canMove: writable && !closed});
   // audio.js reacts to new evidence, statements and leads in result.events.
   document.dispatchEvent(new CustomEvent("game:result", {detail: result}));
   if (writable && !closed && recoveryFocused) room.focus({preventScroll: true});
@@ -241,6 +248,7 @@ async function perform(intent = "sync", target, expected = displayed, button) {
           dialogue.leave();
           journal.clear();
           caseFile.dismiss();
+          shipMap.update(null);
           clearRoom();
         }
         const next = {invalid_save: "invalid", save_limit: "limit"}[result.error] || "error";
@@ -261,7 +269,8 @@ async function perform(intent = "sync", target, expected = displayed, button) {
           writeSave(result.save);
         }
       }
-      render(result, action === "resume" ? stored : result.save, writable, false, intent === "review", action === "accuse");
+      render(result, action === "resume" ? stored : result.save, writable, false, intent === "review",
+        action === "accuse", action === "inspect" ? target : undefined);
       return;
     }
   };
@@ -319,6 +328,12 @@ function synchronize() {
 
 document.addEventListener("keydown", event => {
   if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+  if ((event.key === "m" || event.key === "M") && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || document.querySelector("dialog[open]")) return;
+    event.preventDefault();
+    shipMap.open();
+  }
 });
 scene.addEventListener("click", event => {
   const button = event.target.closest(".hotspot");

@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102e33">
+  <meta name="theme-color" content="#111c21">
   <title>Beneath the Surface · RV Meridian</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/static/scene.css">
   <link rel="stylesheet" href="/static/dialogue.css">
   <link rel="stylesheet" href="/static/journal.css">
   <link rel="stylesheet" href="/static/case.css">
+  <link rel="stylesheet" href="/static/map.css">
   <script type="importmap">
   {
     "imports": {
@@ -24,6 +25,7 @@
   <header class="masthead">
     <div class="brand"><span class="mark" aria-hidden="true">≋</span>Beneath the Surface</div>
     <div class="vessel-tools"><span class="vessel">RV Meridian</span>
+      <button id="ship-map-open" type="button" aria-haspopup="dialog" aria-controls="ship-map-dialog" aria-keyshortcuts="M">Ship Map</button>
       <button class="journal-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="J" disabled>Journal</button>
       <details id="game-menu"><summary>Menu</summary><button type="button" id="new-game" disabled>New investigation</button></details>
     </div>
@@ -44,6 +46,7 @@
           <img id="room-image" alt="" hidden>
           <div class="bulkhead" aria-hidden="true"></div>
           <div id="hotspots"></div>
+          <div class="scene-veil" aria-hidden="true"></div>
           <span id="elapsed" aria-hidden="true" hidden></span>
         </div>
         <div class="legend" aria-label="Scene symbols">

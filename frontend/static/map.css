@@ -1,0 +1,231 @@
+.ship-map {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  container-type: inline-size;
+  isolation: isolate;
+  color: #183337;
+  background: #f3efe2;
+  font-family: var(--sans, system-ui, sans-serif);
+}
+
+.ship-map-img, .ship-map-routes {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ship-map-routes polyline {
+  fill: none;
+  stroke: #f2bf75;
+  stroke-width: 1.5px;
+  stroke-dasharray: 4px 3px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 1px #183337);
+}
+
+.ship-map-deck, .ship-map-context, .ship-map-current, .ship-map-station,
+.ship-map .ship-map-exit {
+  position: absolute;
+  left: var(--map-x);
+  top: var(--map-y);
+  transform: translate(-50%, -50%);
+}
+
+.ship-map-deck {
+  transform: translateY(-50%);
+  max-width: none;
+  white-space: nowrap;
+  color: #183337;
+  font: 700 clamp(8px, 1.13cqw, 14px)/1.13 var(--mono, monospace);
+  text-transform: uppercase;
+}
+
+.ship-map-context, .ship-map-current, .ship-map-exit {
+  box-sizing: border-box;
+  font-size: clamp(9px, 1.12cqw, 14px);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.ship-map-context {
+  max-width: 14cqw;
+  padding: .2em .38em;
+  border-radius: 2px;
+  color: #e2e5df;
+  background: #253639e8;
+  pointer-events: none;
+}
+
+.ship-map .hotspot.ship-map-exit, .ship-map-cabins .hotspot.ship-map-exit {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  min-height: 21px;
+  padding: .28em .45em;
+  border: 1px solid #bc9058;
+  border-radius: 3px;
+  background: #183337;
+  color: #f3efe2;
+  box-shadow: 0 1px 3px #111c2177;
+  font: 650 clamp(9px, 1.12cqw, 14px)/1.1 var(--sans, system-ui, sans-serif);
+  overflow-wrap: normal;
+  z-index: 1;
+}
+
+.ship-map .hotspot.ship-map-exit {
+  width: max-content;
+  max-width: 12cqw;
+}
+
+.ship-map .hotspot.ship-map-exit.locked,
+.ship-map-cabins .hotspot.ship-map-exit.locked {
+  background: #503e2b;
+  color: #ffebc5;
+}
+
+.ship-map .ship-map-exit:focus-visible, .ship-map-dialog button:focus-visible {
+  outline: 3px solid #bc9058;
+  outline-offset: 3px;
+  z-index: 3;
+}
+
+.ship-map-dialog .ship-map-exit:disabled {
+  opacity: .7;
+  cursor: default;
+}
+
+.ship-map-icon {
+  flex: none;
+  color: #f3c98d;
+}
+
+.ship-map-current {
+  z-index: 2;
+  width: max-content;
+  max-width: 11cqw;
+  padding: .24em .42em;
+  color: #111c21;
+  background: #f1c78d;
+  border: 1px solid #735126;
+  border-radius: 3px;
+  font-size: clamp(8px, 1.02cqw, 13px);
+  font-weight: 750;
+  pointer-events: none;
+}
+
+.ship-map-current::before {
+  content: "";
+  display: inline-block;
+  width: .56em;
+  height: .56em;
+  margin-right: .4em;
+  vertical-align: .08em;
+  border-radius: 50%;
+  background: #735126;
+  animation: ship-map-beacon 2s ease-out infinite;
+}
+
+@keyframes ship-map-beacon {
+  from { box-shadow: 0 0 0 0 #735126b3; }
+  to { box-shadow: 0 0 0 .45em #73512600; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ship-map-current::before { animation: none; }
+}
+
+.ship-map-station {
+  --badge-size: clamp(12px, 2.1cqw, 28px);
+  width: var(--badge-size);
+  height: var(--badge-size);
+  border: 1px solid #bc9058;
+  border-radius: 50%;
+  background: #183337;
+  overflow: hidden;
+}
+
+.ship-map-station img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 27%;
+}
+
+.ship-map-dialog {
+  box-sizing: border-box;
+  width: min(1120px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid #bc9058;
+  border-radius: 5px;
+  background: #111c21;
+  color: #f3efe2;
+}
+
+.ship-map-dialog::backdrop { background: #111c21ce; }
+
+.ship-map-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #111c21;
+}
+
+.ship-map-header h2 { margin: 0; }
+
+.ship-map-close {
+  padding: .35em .75em;
+  border: 1px solid #bc9058;
+  border-radius: 3px;
+  color: #f3efe2;
+  background: #183337;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ship-map-content { overflow-x: auto; }
+
+.ship-map-content .ship-map { min-width: 900px; }
+
+.ship-map-cabins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.ship-map-cabins .hotspot.ship-map-exit {
+  position: static;
+  min-height: 36px;
+  font-size: 13px;
+}
+
+@container (max-width: 650px) {
+  .ship-map .ship-map-icon { display: none; }
+  .ship-map .ship-map-exit.locked .ship-map-icon {
+    display: block;
+    font-size: .75em;
+  }
+}
+
+.ship-map-current-room {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}

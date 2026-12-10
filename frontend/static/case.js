@@ -1,4 +1,13 @@
 const el = id => document.getElementById(id);
+// Public cast roles for the current name-and-ID-only suspect projection.
+const suspectRoles = {
+  maya_chen: "Research scientist",
+  daniel_reyes: "Chief engineer",
+  thomas_blake: "Investor representative",
+  sarah_morgan: "Captain",
+  olivia_hart: "Medic",
+  lucas_weber: "Documentary filmmaker",
+};
 
 export function setupCase({journal, perform, canAct, sessionOnly}) {
   const file = el("case-file"), decision = el("decision"), ending = el("ending");
@@ -48,7 +57,25 @@ export function setupCase({journal, perform, canAct, sessionOnly}) {
       radio.type = "radio";
       radio.name = "suspect";
       radio.onchange = () => { chosen = person; el("case-next").disabled = false; };
-      label.append(radio, document.createTextNode(person.name));
+      radio.setAttribute("aria-label", person.name);
+      const face = document.createElement("img");
+      face.className = "suspect-portrait";
+      face.alt = "";
+      face.src = "/static/art/characters/" + encodeURIComponent(person.id) + ".webp";
+      face.addEventListener("error", () => { face.hidden = true; });
+      const details = document.createElement("span");
+      const name = document.createElement("strong");
+      name.textContent = person.name;
+      details.append(name);
+      const role = person.role || suspectRoles[person.id];
+      if (role) {
+        const subtitle = document.createElement("small");
+        subtitle.id = "suspect-role-" + person.id;
+        subtitle.textContent = role;
+        radio.setAttribute("aria-describedby", subtitle.id);
+        details.append(subtitle);
+      }
+      label.append(radio, face, details);
       return label;
     }));
     el("case-next").disabled = true;
