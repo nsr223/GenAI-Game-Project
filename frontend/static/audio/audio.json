@@ -102,14 +102,8 @@
         }
       ],
       "crew_quarters": "ambience/crew_quarters.ogg",
-      "cabin_player": "ambience/crew_quarters.ogg",
-      "cabin_elena": "ambience/crew_quarters.ogg",
-      "cabin_sarah": "ambience/crew_quarters.ogg",
-      "cabin_daniel": "ambience/crew_quarters.ogg",
-      "cabin_maya": "ambience/crew_quarters.ogg",
-      "cabin_thomas": "ambience/crew_quarters.ogg",
-      "cabin_olivia": "ambience/crew_quarters.ogg",
-      "cabin_lucas": "ambience/crew_quarters.ogg",
+      "sleeping_room_a": "ambience/crew_quarters.ogg",
+      "sleeping_room_b": "ambience/crew_quarters.ogg",
       "engineering_workshop": [
         "ambience/engineering_workshop.ogg",
         {

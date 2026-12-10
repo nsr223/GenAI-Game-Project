@@ -83,16 +83,18 @@ def run(rec: Recorder) -> None:
     inspect_at(g, "wet_lab", "wet_lab_calibration_station")
     rec.step("compare_injury_with_calibration_object")
     rec.say("olivia_hart", "What about the reference mass?")
-    rec.step("request_shared_records_review")
-    rec.step("request_cabin_elena_search")
-    inspect_at(g, "dry_lab", "dry_lab_shared_workstation")
-    inspect_at(g, "cabin_elena", "cabin_desk_elena")
-    rec.note("EV-16 and EV-17 collected")
+    # Story §7.3: the warning opens the dry lab and Elena's belongings; the clip opens Maya's.
+    rec.step("tell_sarah_about_warning")
+    inspect_at(g, "sleeping_room_a", "personal_storage_elena")
+    rec.note("EV-17 collected (Elena's belongings, Room A)")
     rec.step("ask_lucas_for_footage")
     inspect_at(g, "editing_room", "editing_workstation")
     rec.note("EV-18 collected")
     rec.say("lucas_weber", "Anything else on your mind about last night?")
     rec.say("lucas_weber", "This is from your camera. What does it show?", present=("EV-18",))
+    rec.say("sarah_morgan", "Maya told me she never left her room. Look at this.", present=("EV-18",))
+    inspect_at(g, "sleeping_room_a", "personal_storage_maya")
+    rec.note("EV-16 collected (Maya's belongings, after Sarah saw the clip)")
 
     rec.lines += ["## 4. Confronting Maya", ""]
     rec.say("maya_chen", "You said you never left your room. Explain this recording.", present=("EV-18",))
@@ -103,7 +105,6 @@ def run(rec: Recorder) -> None:
 
     rec.lines += ["## 5. The captain and the accusation", ""]
     rec.say("sarah_morgan", "Elena wrote about you in her notebook too.", present=("EV-17",))
-    rec.say("sarah_morgan", "Maya told me she never left her room. Look at this.", present=("EV-18",))
     for ev in ("EV-14", "EV-16", "EV-17", "EV-18", "EV-19"):
         if g.state.has_collected(ev):
             g.review(ev)

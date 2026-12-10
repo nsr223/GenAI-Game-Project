@@ -149,7 +149,7 @@ def test_ending_art_fills_the_viewport(webgl_browser, local_game, content, width
         assert page.locator("#title-screen").is_hidden()
         ending.locator("#ending-new").click()
         page.locator("#decision-confirm").click()
-        page.locator("body[data-mode=ready][data-room=cabin_player]").wait_for()
+        page.locator("body[data-mode=ready][data-room=sleeping_room_b]").wait_for()
         assert page.locator("#title-screen").is_hidden()
         assert ending.is_hidden()
         assert not errors

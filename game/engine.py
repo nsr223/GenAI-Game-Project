@@ -377,9 +377,9 @@ class Game:
         # Flags are internal: they are set here but never reported in player-facing events.
         for flag in inter.effects.get("set_flags", []):
             s.flags[flag] = True
-        cabin = inter.effects.get("authorize_cabin")
-        if cabin and cabin not in s.private_cabin_search_authorized:
-            s.private_cabin_search_authorized.append(cabin)
+        storage = inter.effects.get("authorize_search")
+        if storage and storage not in s.personal_storage_search_authorized:
+            s.personal_storage_search_authorized.append(storage)
         claim = inter.effects.get("record_claim")
         if claim and not s.has_claim(inter.npc, claim["topic"]):
             s.claims.append(Claim(

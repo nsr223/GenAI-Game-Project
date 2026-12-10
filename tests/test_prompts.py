@@ -108,9 +108,11 @@ def test_strip_tbd():
 
 
 def test_tbd_claims_not_in_prompt(game):
-    do(game, "ask_maya_whereabouts")
-    game.talk("maya_chen", "Tell me again where you were.")
+    do(game, "ask_daniel_whereabouts")  # Daniel's claimed account is still a TBD placeholder
+    assert game.state.claims[0].tbd
+    game.talk("daniel_reyes", "Tell me again where you were.")
     assert "[TBD]" not in game.llm.last_system_prompt
+    assert "account of the evening" not in game.llm.last_system_prompt
 
 
 @pytest.mark.parametrize("spoiler", ["22:45", "reference mass", "Nereid", "calibration", "Maya killed", "murderer"])

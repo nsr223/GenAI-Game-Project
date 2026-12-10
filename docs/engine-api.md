@@ -138,6 +138,19 @@ A topic appears in `view()["topics"]` only after its `offered_when` condition ha
 
 Each new topic emits one `topic_offered` event. The current discovery rules are PROPOSED (`tbd: [offered_when]`).
 
+### Sleeping rooms and searches
+
+There are no private cabins (World §3.6). `crew_quarters` leads to two shared sleeping rooms, and the player starts in `sleeping_room_b` (Story §7.3).
+
+- Every occupant has a `berth_<name>` and a `personal_storage_<name>`. Storage objects are marked `private: true`.
+- Searching personal storage needs `search_authorized: personal_storage_<name>`. The engine keeps the list in `personal_storage_search_authorized` (World §5.2). The player's own storage is on it from the start.
+- **Room access never grants storage.** Entering Room A does not let the player search a roommate's belongings.
+- **Fixed grants (Story §7.3, World §5.1):**
+  - Topic `tell_sarah_about_warning`, offered from the start: sets `dry_lab_inspection_authorized` and authorizes `personal_storage_elena` (EV-17).
+  - Presenting EV-18 to Sarah (`sarah_shown_recording`) authorizes `personal_storage_maya` (EV-16).
+- **PROPOSED:** Room A can be entered once either Room A storage is authorized. Maya's own consent route is not modelled.
+- **Dry-lab evidence** (EV-01 to EV-05 and EV-15, once in the data) should use `access: dry_lab_inspection_authorized`. Talking to Maya in the dry lab needs no grant.
+
 ## Guarantees the UI can rely on
 
 - `view()`, `journal()` and `events` never contain internal flags, developer-only evidence fields (`verified_facts`, `not_established`) or the culprit.
@@ -173,7 +186,7 @@ not: <condition>
 evidence_collected: EV-09
 evidence_reviewed: EV-09
 claim_recorded: {speaker: maya_chen, topic: whereabouts_critical_window}
-cabin_authorized: cabin_elena
+search_authorized: personal_storage_elena   # the player may search this private object
 world_equals: {weather: severe}
 npc_present: olivia_hart     # NPC is in the player's room
 noticed: engineering_maintenance_terminal   # inspected this object / tried to enter this location
@@ -181,16 +194,16 @@ mentioned: {npc: sarah_morgan, about: engineering_records}   # player's own word
 completed: ask_olivia_initial_observations  # that interaction succeeded
 presented: {npc: maya_chen, evidence: EV-18}   # player has shown this evidence to this NPC
 ```
-The loader rejects unknown flags, evidence IDs, cabins, NPCs, world keys, keyword groups, noticed IDs, interaction IDs and claim topics that nothing records. Typos fail at startup, not mid-game.
+The loader rejects unknown flags, evidence IDs, non-private storage IDs, NPCs, world keys, keyword groups, noticed IDs, interaction IDs and claim topics that nothing records. Typos fail at startup, not mid-game.
 
 ### Files
 
-- **`locations.yaml`** (World §10.1 plus `kind`, `mvp`, `access`, `locked_text`): rooms, reciprocal `connects_to`, objects with spoiler-free descriptions, and `shared_objects` for the one door both labs share.
+- **`locations.yaml`** (World §10.1 plus `kind`, `mvp`, `access`, `locked_text`): rooms, reciprocal `connects_to`, objects with spoiler-free descriptions, and `shared_objects` for the one door both labs share. `kind` is `room`, `corridor`, `stairs` or `sleeping_room`. Objects with `private: true` are personal storage.
 - **`evidence.yaml`** (Evidence §10.1 plus `acquisition: start|inspect|interaction`, `questions`, `locked_hint`, `tbd`, `tbd_note`): `access` and `prerequisites` are checked whenever an item would be collected, however it's collected.
-  - `locked_hint` (optional, `inspect` evidence only): player-facing line shown when the object is inspected but the evidence can't be collected yet. It should say *who could grant access*, never *what the evidence contains*. Current hints (EV-09, EV-16, EV-18) are PROPOSED wording, listed in the TBD report.
+  - `locked_hint` (optional, `inspect` evidence only): player-facing line shown when the object is inspected but the evidence can't be collected yet. It should say *who could grant access*, never *what the evidence contains*. Current hints (EV-09, EV-16, EV-17, EV-18) are PROPOSED wording, listed in the TBD report.
 - **`interactions.yaml`**: `keyword_groups` (group → words/phrases), then `interactions`.
   - Each is `trigger: topic` (button while the NPC is present, once discovered) or `trigger: present` (fires when `evidence` is shown to `npc`).
-  - Common fields: `requires`, `effects` (`collect_evidence`, `set_flags`, `authorize_cabin`, `record_claim`), `result_text`, `blocked_text` and `once` (default true).
+  - Common fields: `requires`, `effects` (`collect_evidence`, `set_flags`, `authorize_search`, `record_claim`), `result_text`, `blocked_text` and `once` (default true). `authorize_search` takes a private object ID.
   - Topic-only field: `offered_when` (default `always`), meaning when the button first appears. `requires` is whether asking succeeds.
 - **`rules.yaml`**: start location and evidence, initial `world`/`flags`, configurable `tbd_flags`, sticky `derived_flags` (e.g. the EV-11 gate from Evidence §10.2), `leads`, `accusation`, prompt file versions.
 - **`npcs.yaml`**: the six suspects with `default_location` (World §8.1, static for now), `persona_prompt` and `knowledge_file`.
@@ -205,17 +218,20 @@ The loader rejects unknown flags, evidence IDs, cabins, NPCs, world keys, keywor
 ### The essential chain as data
 
 ```
-EV-00 (start) ─ lead to M-17 records
+EV-00 (start) ─ tell Sarah about the warning → dry lab + Elena's belongings
 EV-09 (inspect engineering_maintenance_terminal; needs records access) ─┐
 EV-10 (topic: ask Olivia)                                               ├ reviewed + detail + authorization
                                          medical_reconstruction_available ┘ → topic with Olivia → EV-11
                                                                           → machinery_cause_excluded
 EV-13 (inspect wet_lab_calibration_station; needs wet-lab inspection) + EV-11 → topic with Olivia → EV-14
                                                                           → blunt_force_method_supported
-EV-16 (inspect dry_lab_shared_workstation*) + EV-17 (inspect cabin_desk_elena*) → maya_motive_established
-claim (topic: ask Maya where she was) + EV-18 (inspect editing_workstation*) → present EV-18 to Maya → EV-19
-                                                                          → maya_alibi_contradicted
-* provisional placement
+EV-17 (inspect personal_storage_elena in Room A; Sarah's warning-based grant)
+EV-16 (inspect personal_storage_maya in Room A; Sarah's grant after seeing EV-18)
+                                                     EV-16 + EV-17 → maya_motive_established
+claim (topic: ask Maya where she was; fixed lie) + EV-18 (inspect editing_workstation*)
+                                     → present EV-18 to Maya → EV-19 → maya_alibi_contradicted
+                                     → present EV-18 to Sarah → Maya's belongings may be searched
+* provisional object; who shares the footage is TBD
 ```
 
 ## LLM configuration (`.env`)
@@ -238,11 +254,12 @@ Any object with `chat(system_prompt: str, messages: list[dict]) -> str` works as
 
 Run `pytest -s tests/test_content.py::test_tbd_report` for the live list. Currently:
 
-- **Story reasons for every authorization** (wet lab, engineering records, shared records, Elena's cabin, media, medical comparison). Each is a stub request that always succeeds (World §11, Evidence §12).
-- **EV-16 placement** (`dry_lab` vs `cabin_maya`), **EV-17 storage** (`cabin_elena` vs archive), **EV-18 clip, object and sharing flow**. The first bible option is used provisionally.
-- **Maya's alibi** (EV-19 claim text), **EV-13 trace**, **EV-14 protocol**, the EV-11 contact/reach detail. Placeholder text is marked `[TBD …]` and stripped from prompts.
+- **Story reasons for the remaining authorizations** (wet lab, engineering records, media, medical comparison). Each is a stub request that always succeeds (World §11, Evidence §12). The dry-lab, Elena's-belongings and Maya's-belongings grants are canon (see "Sleeping rooms and searches").
+- **Room A entry rule** (derived from the storage grants) and **Maya's own consent route**.
+- **EV-16 / EV-17 medium and container** (their place in Room A personal storage is fixed), **EV-18 object, sharing flow, framing and timestamp validation** (the clip's content is fixed).
+- **Maya's response after the contradiction**, the **other five whereabouts claims**, **EV-13 trace**, **EV-14 protocol**, the EV-11 contact/reach detail. Placeholder text is marked `[TBD …]` and stripped from prompts.
 - **`medical_mechanical_detail_sufficient`**: configurable in `rules.yaml → tbd_flags` (currently `true`).
-- **Player start location** (`cabin_player`), **accusation flow** / continue after failure, **engineering-workshop escort rule**, **which cabins are explorable**, **NPC schedules** (NPCs are static).
+- **Sarah's opening briefing** and how Elena's warning is recalled (Story §7.3), **accusation flow** / continue after failure, **engineering-workshop escort rule**.
 - **Persona prompts and NPC knowledge** are not written yet (stubs and placeholders).
 
 ## Live leak probes (real LLM, not part of pytest)

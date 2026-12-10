@@ -12,7 +12,7 @@ def game(content):
 
 
 def test_inspect_unknown_or_remote_object(game):
-    assert not game.inspect("dry_lab_experiment_index").ok  # not in the player's cabin
+    assert not game.inspect("dry_lab_experiment_index").ok  # not in the player's sleeping room
     assert not game.inspect("murder_weapon").ok
 
 
@@ -54,7 +54,8 @@ def test_no_request_topics_at_start(game):
                 if i.trigger == "topic" and (i.id.startswith("request_") or i.id.endswith(("_records", "_footage")))}
     assert requests and not requests & set(game.state.offered_topics)
     goto(game, "bridge")
-    assert [t["id"] for t in game.view()["topics"]] == ["ask_sarah_whereabouts"]
+    # Telling Sarah about Elena's warning is not a request: the player knows it from the start (Story §7.3).
+    assert [t["id"] for t in game.view()["topics"]] == ["ask_sarah_whereabouts", "tell_sarah_about_warning"]
 
 
 def test_inspecting_the_terminal_offers_requests_to_sarah_and_daniel(game):
@@ -194,7 +195,7 @@ def test_ev14_needs_ev11_and_ev13(game):
 
 
 def test_topic_requires_npc_present(game):
-    result = game.interact("ask_olivia_initial_observations")  # player is in their cabin
+    result = game.interact("ask_olivia_initial_observations")  # player is in their sleeping room
     assert not result.ok
     assert not game.state.has_collected("EV-10")
 
