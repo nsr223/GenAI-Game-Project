@@ -14,7 +14,7 @@
 | **Location** | Wet laboratory |
 | **Time** | ~22:45 (meeting began 22:35, Maya gone by ~23:00) |
 | **Motive** | Elena was going to report Maya's secret negotiations to sell her improvement to the competitor **Nereid Technologies** |
-| **Staging** | Maya arranged the body to suggest the apparatus's service cover fell on Elena |
+| **Staging** | Maya moved Elena about 2 m from the calibration bench to the apparatus to suggest its service cover fell on her. Left behind: blood drops at the bench, Elena's goggles on her dry-lab place; the wet-lab floor is a studded rubber mat (Story §6.2, World §3.2) |
 
 **Central twist:** At **23:10** a real apparatus malfunction occurs (the cover drops). Engineer **Daniel** believes his neglected fault killed Elena, which leads to a false quasi-confession. But the cover never hit her: she was already dead.
 

@@ -188,3 +188,39 @@ def test_all_clients_satisfy_protocol():
     assert isinstance(FakeLLM(), LLMClient)
     assert isinstance(OpenRouterClient("k", "m"), LLMClient)
     assert isinstance(GeminiClient("k", "m"), LLMClient)
+
+
+def test_gemini_falls_back_to_low_when_minimal_is_unsupported():
+    bodies = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        bodies.append(body)
+        if body["generationConfig"]["thinkingConfig"]["thinkingLevel"] == "minimal":
+            return httpx.Response(400, json={"error": {"message": "Thinking level MINIMAL is not supported for this model."}})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "Fine."}]}}]})
+
+    client = GeminiClient("g", "m", transport=httpx.MockTransport(handler))
+    assert client.chat("S", MESSAGES) == "Fine."
+    assert client.thinking_level == "low"
+    assert client.chat("S", MESSAGES) == "Fine."
+    assert [b["generationConfig"]["thinkingConfig"]["thinkingLevel"] for b in bodies] == ["minimal", "low", "low"]
+
+
+def test_long_provider_wait_fails_fast_unless_the_tool_allows_it():
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) == 1:
+            return httpx.Response(429, json={"error": {"details": [{"retryDelay": "30s"}]}})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "Ok."}]}}]})
+
+    waits = []
+    client = GeminiClient("g", "m", transport=httpx.MockTransport(handler), sleep=waits.append)
+    with pytest.raises(LLMError):
+        client.chat("S", MESSAGES)  # 30 s > default 20 s: fail at once (the game shouldn't hang)
+    calls.clear()
+    client.max_retry_wait = 65.0
+    assert client.chat("S", MESSAGES) == "Ok."
+    assert waits == [30.0]

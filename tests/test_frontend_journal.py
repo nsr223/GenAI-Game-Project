@@ -46,7 +46,8 @@ def test_claim_and_event_have_only_player_fields(content):
     result = act({"target": "maya_chen", "topic": "ask_maya_whereabouts", "save": pack_game(g, KEY)},
                  KEY, content, endpoint="topic")
     assert result["journal"]["statements"] == [{
-        "speaker": "Dr. Maya Chen", "turn": 1, "text": "Maya's account of where she was during the evening."
+        "speaker": "Dr. Maya Chen", "turn": 1,
+        "text": "I was already in bed when Olivia came in. I did not leave the room again that night.",
     }]
     assert {"type": "claim_recorded"} in result["events"]
     result.pop("save")
@@ -73,10 +74,10 @@ def test_every_collected_entry_uses_player_projection(content):
 
 def test_review_triggers_engine_lead_and_filters_event(content):
     g = Game.new(content=content)
-    do(g, "request_engineering_records")
-    do(g, "request_medical_comparison")
-    inspect_at(g, "engineering_workshop", "engineering_maintenance_terminal")
     do(g, "ask_olivia_initial_observations")
+    do(g, "request_engineering_records")
+    inspect_at(g, "engineering_workshop", "engineering_maintenance_terminal")
+    do(g, "request_medical_comparison")
     first = send(content, "review", pack_game(g, KEY), "EV-09")
     second = send(content, "review", first["save"], "EV-10")
     lead = next(text for text in second["journal"]["leads"] if text.startswith("Return to Olivia"))

@@ -43,6 +43,8 @@ class GameState:
     noticed: list[str] = field(default_factory=list)
     mentions: dict[str, list[str]] = field(default_factory=dict)
     offered_topics: list[str] = field(default_factory=list)
+    # npc id -> evidence IDs the player has shown that NPC (gates NPC knowledge, `presented`).
+    presented: dict[str, list[str]] = field(default_factory=dict)
     turn: int = 0
     game_over: bool = False
     ending: str | None = None
@@ -97,6 +99,9 @@ class GameState:
 
     def has_completed(self, interaction_id: str) -> bool:
         return interaction_id in self.completed_interactions
+
+    def has_presented(self, npc_id: str, evidence_id: str) -> bool:
+        return evidence_id in self.presented.get(npc_id, [])
 
     # ------------------------------------------------------------------ persistence
 

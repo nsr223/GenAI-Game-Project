@@ -5,10 +5,11 @@ from game.conditions import ConditionError, evaluate, iter_references
 
 class Ctx:
     def __init__(self, flags=(), collected=(), reviewed=(), claims=(), cabins=(), world=None, present=(),
-                 noticed=(), mentions=(), completed=()):
+                 noticed=(), mentions=(), completed=(), presented=()):
         self.flags, self.collected, self.reviewed = set(flags), set(collected), set(reviewed)
         self.claims, self.cabins, self.world, self.present = set(claims), set(cabins), world or {}, set(present)
         self.noticed, self.mentions, self.completed = set(noticed), set(mentions), set(completed)
+        self.presented = set(presented)
 
     def flag(self, name): return name in self.flags
     def has_collected(self, e): return e in self.collected
@@ -20,6 +21,7 @@ class Ctx:
     def has_noticed(self, x): return x in self.noticed
     def has_mentioned(self, n, g): return (n, g) in self.mentions
     def has_completed(self, i): return i in self.completed
+    def has_presented(self, n, e): return (n, e) in self.presented
 
 
 def test_discovery_conditions():
@@ -77,3 +79,12 @@ def test_malformed_conditions_raise():
 def test_iter_references():
     refs = set(iter_references({"all_of": ["f", {"evidence_reviewed": "EV-09"}, {"not": {"cabin_authorized": "c"}}]}))
     assert refs == {("flag", "f"), ("evidence", "EV-09"), ("cabin", "c")}
+
+
+def test_presented_condition():
+    ctx = Ctx(presented={("maya", "EV-18")})
+    assert evaluate({"presented": {"npc": "maya", "evidence": "EV-18"}}, ctx)
+    assert not evaluate({"presented": {"npc": "sarah", "evidence": "EV-18"}}, ctx)
+    with pytest.raises(ConditionError):
+        evaluate({"presented": {"npc": "maya"}}, ctx)
+    assert list(iter_references({"presented": {"npc": "m", "evidence": "EV-1"}})) == [("npc", "m"), ("evidence", "EV-1")]
