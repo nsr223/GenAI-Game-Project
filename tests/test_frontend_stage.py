@@ -34,8 +34,6 @@ STAGE_JS = ROOT / "frontend/static/stage.js"
 AUDIO_JS = ROOT / "frontend/static/audio.js"
 
 BUILT_ROOMS = (
-    "cabin_player",
-    "cabin_elena",
     "mess_hall",
     "medical_bay",
     "bridge",
@@ -49,7 +47,9 @@ BUILT_ROOMS = (
     "upper_stairs",
     "lower_stairs",
 )
-PORTHOLE_ROOMS = {"cabin_player", "cabin_elena", "mess_hall", "medical_bay", "wet_lab", "dry_lab", "upper_stairs"}
+PORTHOLE_ROOMS = {"mess_hall", "medical_bay", "wet_lab", "dry_lab", "upper_stairs"}
+# Rooms shown as a flat painting until they are rebuilt in 3D (Room B: shared sleeping room, World §3.6).
+FLAT_ROOMS = ("sleeping_room_b",)
 
 
 @pytest.fixture
@@ -173,6 +173,19 @@ def test_bounded_animation_masks_match_room_schema():
                 assert packed.size == tuple(scene["size"])
                 assert channel < len(packed.getbands())
                 assert packed.getchannel(channel).getbbox() == tuple(ref["bounds_px"])
+
+
+@pytest.mark.parametrize("room_id", FLAT_ROOMS)
+def test_flat_rooms_map_every_object_and_exit(room_id):
+    yaml_room = yaml.safe_load(LOCATIONS_YAML.read_text(encoding="utf-8"))["locations"][room_id]
+    scenes_cfg = json.loads(SCENES_JSON.read_text(encoding="utf-8"))[room_id]
+    assert room_id not in json.loads(ROOMS_JSON.read_text(encoding="utf-8"))  # no 3D stage
+    assert scenes_cfg["image"] == f"/static/rooms/{room_id}/fallback.webp"
+    assert (ROOMS_DIR / room_id / "fallback.webp").is_file()
+    targets = set(yaml_room["objects"]) | set(yaml_room["connects_to"])
+    assert set(scenes_cfg) - {"image"} == targets
+    for left, top, width, height in (scenes_cfg[t] for t in targets):
+        assert 0 <= left and left + width <= 100 and 0 <= top and top + height <= 100
 
 
 @pytest.mark.parametrize("room_id", BUILT_ROOMS)
@@ -921,9 +934,9 @@ def test_always_on_ocean_swell_and_pointer_parallax(webgl_browser, local_game):
 
 
 def test_all_unlocked_3d_rooms_mount_and_hit_test(webgl_browser, local_game):
-    """Walk the full ship from cabin_player through all 12 unlocked 3D rooms, corridors & stairwells."""
+    """Walk the full ship from flat Room B through all 11 unlocked 3D rooms, corridors & stairwells."""
     route = [
-        ("cabin_player", None),
+        (None, None),  # Room B, the start room, is a flat placeholder (FLAT_ROOMS)
         ("crew_quarters", "crew_quarters"),
         ("main_corridor", "main_corridor"),
         ("mess_hall", "mess_hall"),
@@ -968,7 +981,7 @@ def test_all_unlocked_3d_rooms_mount_and_hit_test(webgl_browser, local_game):
                 assert hit == target_id, (check_room, target_id, hit)
             visited.add(check_room)
 
-        assert len(visited) == 12
+        assert len(visited) == 11
         assert not errors
         assert not external
 

@@ -1,11 +1,59 @@
 {
-  "cabin_player": {
-    "image": "/static/rooms/cabin_player/fallback.webp",
+  "sleeping_room_b": {
+    "image": "/static/rooms/sleeping_room_b/fallback.webp",
+    "berth_daniel": [
+      3,
+      19,
+      27,
+      21
+    ],
+    "berth_player": [
+      3,
+      47,
+      27,
+      27
+    ],
     "player_desk": [
       36,
-      49,
+      47,
       29,
-      34
+      9
+    ],
+    "personal_storage_player": [
+      37.5,
+      57,
+      13.5,
+      23
+    ],
+    "personal_storage_daniel": [
+      51.5,
+      57,
+      12.5,
+      22
+    ],
+    "berth_sarah": [
+      34,
+      86,
+      9,
+      10
+    ],
+    "berth_thomas": [
+      45,
+      86,
+      9,
+      10
+    ],
+    "personal_storage_sarah": [
+      56,
+      86,
+      9,
+      10
+    ],
+    "personal_storage_thomas": [
+      67,
+      86,
+      9,
+      10
     ],
     "crew_quarters": [
       86,
@@ -241,53 +289,17 @@
   },
   "crew_quarters": {
     "image": "/static/rooms/crew_quarters/fallback.webp",
-    "cabin_player": [
+    "sleeping_room_b": [
       0.0,
       31.7,
       7.1,
       67.4
     ],
-    "cabin_elena": [
-      10.4,
-      36.4,
-      6.3,
-      57.4
-    ],
-    "cabin_sarah": [
-      18.7,
-      39.3,
-      4.7,
-      45.5
-    ],
-    "cabin_daniel": [
-      25.1,
-      41.7,
-      4.5,
-      36.5
-    ],
-    "cabin_maya": [
+    "sleeping_room_a": [
       92.7,
       31.6,
       7.3,
       67.4
-    ],
-    "cabin_thomas": [
-      83.3,
-      36.0,
-      6.4,
-      58.1
-    ],
-    "cabin_olivia": [
-      76.2,
-      39.2,
-      5.1,
-      45.7
-    ],
-    "cabin_lucas": [
-      70.4,
-      41.7,
-      4.5,
-      36.8
     ],
     "main_corridor": [
       42,
@@ -360,27 +372,6 @@
       87,
       16,
       11
-    ]
-  },
-  "cabin_elena": {
-    "image": "/static/rooms/cabin_elena/fallback.webp",
-    "cabin_desk_elena": [
-      14,
-      73,
-      32,
-      27
-    ],
-    "cabin_storage_elena": [
-      13,
-      33,
-      15,
-      40
-    ],
-    "crew_quarters": [
-      69,
-      23,
-      12,
-      77
     ]
   },
   "main_corridor": {

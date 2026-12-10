@@ -17,8 +17,8 @@
    transparent over the live room, where the speaker's RGBA portrait stands; the right column
    is a tall frosted rail with the transcript, numbered options and the composer. */
 body:has(#dialogue[open]) { overflow: hidden; }
-body:is([data-room="mess_hall"], [data-room="crew_quarters"], [data-room="cabin_player"],
-        [data-room="cabin_elena"], [data-room="editing_room"]) {
+body:is([data-room="mess_hall"], [data-room="crew_quarters"], [data-room="sleeping_room_b"],
+        [data-room="sleeping_room_a"], [data-room="editing_room"]) {
   --portrait-light: #a48a6f; --portrait-mid: #72645b; --portrait-shadow: #303842; --room-tint: #ffb45a;
 }
 body:is([data-room="bridge"], [data-room="dry_lab"]) {

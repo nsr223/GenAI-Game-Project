@@ -89,3 +89,24 @@ Reason: resolve the two differences between the incoming finalize-investigation 
 ## EV-12 runtime migration (2026-12-02)
 
 User requested implementation after reviewing the explanation of the scene-detail placeholder. Added the approved wet-lab observations as EV-12, required review before reconstruction and added inspect/review leads. No new narrative facts or runtime prompts were authored. Separate-room goggles are not disclosed by inspecting the wet lab. Tests cover permission, review, duplicate inspection, old saved flags and the complete accusation route.
+
+## 7. Follow-up: runtime migration to the new canon (`feature/engine-room-migration`, 2026-12-02)
+
+| Owner prompt (summary) | What was done |
+|---|---|
+| "Now we merged the pull requests, update what's new and what I can test" | Pulled `dev` (#5 uv, #6 app, #7 audio, #8 3D stage). Found that Maik's bible update (shared sleeping rooms, Maya's fixed lie, EV-18 content, Sarah's grants) was not in the runtime data. `docs/summaries/engine.md` explicitly deferred that "migration". |
+| "Yes, plan migration" (plan approved) | Engine renames: `search_authorized` / `authorize_search` / `personal_storage_search_authorized`, plus objects marked `private`. Room A / Room B replace the eight cabins, and the game starts in Room B. Canon grants: telling Sarah about the warning grants the dry lab and Elena's belongings; showing her EV-18 grants Maya's belongings. Maya's fixed claim; EV-18/19 texts. |
+| Room B art question (asked): "Flat image for now" | The old 3D player-cabin bundle had no hotspots for the new berths and belongings, and only Erik's builder (SHARP depth plus SAM 3 via fal.ai) can make them. Room B now shows the painting flat, with hand-placed 2D hotspots. A new offline test checks that flat rooms map every object. |
+
+**Rule applied:** only what the bibles mark as fixed went into the data without a `tbd`. Three things stay flagged instead of decided: the Room A entry rule (PROPOSED), Maya's consent route (not modelled) and the other five whereabouts claims (still TBD). Found on the way: Maik's narrative tests failed on Windows (`read_text()` without UTF-8), fixed in a separate commit.
+
+## 8. Follow-up: statements in the chat (`feature/chat-statements`, 2026-12-02)
+
+| Owner prompt (summary) | What was done |
+|---|---|
+| "Statements are now only in the journal; they should also appear in the chat, naturally: the LLM replies dynamically and the statement is recorded statically. And bold shows as two stars." | Plan approved. A topic that records a fixed statement now does two things. The engine stores the wording, as before. Then the model voices it in the conversation, using a new prompt section, `npc_statement`. The chat shows "You: Where were you last night?", the reply, and "Statement recorded · “…”". Other topics, and statements still TBD, never call the model, so the cost is at most one request per whereabouts question. The chat renders `**bold**` / `*italic*` as DOM elements (no HTML). |
+| Live check of `npc_statement` v1 | Gemini repeated the statement word for word, so the chat showed it twice. v2 asks for a natural answer with the same meaning and no new facts. It gave the same account plus a reaction ("It's all been a terrible shock…"). Transcript: `prompts/system/transcripts/2026-12-02_npc_statement-v1-v2_gemini-3.5-flash-lite.md`. |
+
+| "When I click the topic there is no natural response. I asked Sarah where she was last night." → "Draft them" | Cause: only Maya's statement was decided. The other five were `tbd: true` placeholders and, by design, not voiced, since the NPCs know nothing about their own evening yet and the model would dodge or invent an alibi. Drafted the five statements from each character file's §5 (actual movements, plus what §5–§6 let them play down: Daniel omits Elena's visit and the fault, Thomas plays down the argument). They are marked PROPOSED in `tbd_note` and stay in the TBD report for Pair B. |
+
+**Rule applied:** requests ("Tell Sarah about the warning") stay fixed text. NPC rule 8 forbids a character announcing a grant, so the model must not voice them.

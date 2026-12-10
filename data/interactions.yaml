@@ -7,14 +7,18 @@
 #   trigger     topic   -> offered as an "ask/request" action while `npc` is present
 #               present -> fires when the player presents `evidence` to `npc`
 #   label       player-facing text for topic buttons (topic only)
+#   question    optional, topic only: what the player says in the conversation (default: label)
 #   npc         NPC who must be in the player's current location
 #   evidence    evidence ID that must be presented (present only)
 #   requires    condition; if false the interaction is blocked and `blocked_text` is shown
 #   effects     collect_evidence: [ids]   (each item's own access + prerequisites are also checked)
 #               set_flags: [flags]
-#               authorize_cabin: cabin_id (adds to private_cabin_search_authorized)
-#               record_claim: {topic, text, tbd}   (claim is stored with speaker = npc and the turn)
-#   result_text player-facing outcome text
+#               authorize_search: private object id (adds to personal_storage_search_authorized;
+#                                 lets the player search that personal storage, World §3.6 / §5.1)
+#               record_claim: {topic, text, tbd}   (claim is stored with speaker = npc and the turn.
+#                                 A fixed (non-TBD) text is also voiced by the LLM in the
+#                                 conversation and shown in the chat; the record keeps this wording)
+#   result_text player-facing outcome text (for a voiced statement: shown only if the LLM is unavailable)
 #   blocked_text player-facing text when `requires` (or an evidence gate) fails
 #   once        default true: effects apply only the first time; afterwards result_text is repeated
 #               (and a successful `once` topic leaves the topic menu)
@@ -29,17 +33,19 @@
 # questions are offered from the start; requests and follow-ups appear once the player has found
 # a reason. Marked `tbd: [offered_when]` so the story/evidence owners can review them.
 #
-# STUB REQUESTS: what actually makes Sarah (or Daniel/Lucas) grant each authorization is an open story
-# decision (World §11 "What authorizes wet-lab and private-cabin searches", Evidence §12). Until it is
-# decided these requests always succeed. They are marked `tbd: [requires]`.
+# FIXED GRANTS (Story §7.3, World §5.1): telling Sarah about Elena's warning authorizes the dry-lab
+# investigation and a search of Elena's belongings; showing Sarah EV-18 authorizes a search of Maya's
+# belongings. These are canon and not marked tbd.
+#
+# STUB REQUESTS: what makes Sarah (or Daniel/Lucas) grant the remaining authorizations is still an open
+# story decision (World §11 "What authorizes wet-lab ... searches", Evidence §12). Until it is decided
+# these requests always succeed. They are marked `tbd: [requires]`.
 
 # Words or phrases the player may use; matched case-insensitively as whole words ("M-17" -> "m 17").
 keyword_groups:
   medical: [injury, injuries, wound, wounds, medical, examination, cause of death, autopsy, post mortem, body]
   wet_lab: [wet lab, wet laboratory, crime scene, the scene, where she died, where elena died]
   engineering_records: [record, records, log, logs, maintenance, terminal, apparatus, machine, machinery, fault, faults, service]
-  project_records: [project records, project files, shared records, shared files, research data, data, files, workstation, m17, m 17]
-  elena_cabin: [cabin, her room, elena s room, notes, her notes, elena s notes, belongings, her things]
   footage: [footage, film, filming, filmed, camera, cameras, video, videos, recording, recordings, recorded, clip, clips]
 
 interactions:
@@ -48,9 +54,11 @@ interactions:
   - id: ask_maya_whereabouts
     trigger: topic
     label: Ask Maya where she was last night
+    question: Where were you last night?
     npc: maya_chen
     requires: {}
     effects:
+      # Fixed false claim (Story §7.1, Evidence §4.4 EV-19). Persisted before any contradiction check.
       record_claim:
         topic: whereabouts_critical_window
         # Fixed false alibi, docs/characters/maya_chen.md §5 / canon.md.
@@ -61,62 +69,82 @@ interactions:
   - id: ask_daniel_whereabouts
     trigger: topic
     label: Ask Daniel where he was last night
+    question: Where were you last night?
     npc: daniel_reyes
     requires: {}
     effects:
-      record_claim: {topic: whereabouts_critical_window, text: "[TBD] Daniel's account of the evening.", tbd: true}
+      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      record_claim:
+        topic: whereabouts_critical_window
+        text: "I was in my workshop most of the evening. A little after ten I did a routine check in the wet lab, and Elena was still working next door in the dry lab. After a glass of water and a few words with Olivia in the mess, I went to Room B. Thomas was already snoring, and I went to bed."
     result_text: Daniel gives you his account of last night. You make a note of it.
     blocked_text: Daniel doesn't answer.
     tbd: [effects]
-    tbd_note: Claimed whereabouts TBD; actual movements in Story §7.1 (feature/finalize-investigation).
+    tbd_note: PROPOSED whereabouts statement drafted from docs/characters/daniel_reyes.md §5. He leaves out Elena's visit to his workshop and the fault (§5-§6 let him play these down). Alibi owners (Pair B) to confirm or rewrite.
 
   - id: ask_thomas_whereabouts
     trigger: topic
     label: Ask Thomas where he was last night
+    question: Where were you last night?
     npc: thomas_blake
     requires: {}
     effects:
-      record_claim: {topic: whereabouts_critical_window, text: "[TBD] Thomas's account of the evening.", tbd: true}
+      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      record_claim:
+        topic: whereabouts_critical_window
+        text: "I stayed in the mess hall after dinner. Elena and I had a word about the project, nothing dramatic. Later I had a drink with Olivia, then went back to Room B, did some work on my laptop and was in bed by about a quarter past ten."
     result_text: Thomas gives you his account of last night. You make a note of it.
     blocked_text: Thomas doesn't answer.
     tbd: [effects]
-    tbd_note: Claimed whereabouts TBD; actual movements in Story §7.1 (feature/finalize-investigation).
+    tbd_note: PROPOSED whereabouts statement drafted from docs/characters/thomas_blake.md §5. He plays down the argument (§5 design constraint). Alibi owners (Pair B) to confirm or rewrite.
 
   - id: ask_sarah_whereabouts
     trigger: topic
     label: Ask Sarah where she was last night
+    question: Where were you last night?
     npc: sarah_morgan
     requires: {}
     effects:
-      record_claim: {topic: whereabouts_critical_window, text: "[TBD] Sarah's account of the evening.", tbd: true}
+      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      record_claim:
+        topic: whereabouts_critical_window
+        text: "After dinner I checked the bridge and looked into the mess hall once more. From about a quarter past nine I was on the bridge for the rest of the night; I had the watch. Lucas was up there filming my preparations for part of the evening."
     result_text: Sarah gives you her account of last night. You make a note of it.
     blocked_text: Sarah doesn't answer.
     tbd: [effects]
-    tbd_note: Claimed whereabouts TBD; actual movements in Story §7.1 (feature/finalize-investigation).
+    tbd_note: PROPOSED whereabouts statement drafted from docs/characters/sarah_morgan.md §5. No bridge log, extra witness or minute-by-minute route. Alibi owners (Pair B) to confirm or rewrite.
 
   - id: ask_olivia_whereabouts
     trigger: topic
     label: Ask Olivia where she was last night
+    question: Where were you last night?
     npc: olivia_hart
     requires: {}
     effects:
-      record_claim: {topic: whereabouts_critical_window, text: "[TBD] Olivia's account of the evening.", tbd: true}
+      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      record_claim:
+        topic: whereabouts_critical_window
+        text: "I finished my routine work in the medical bay, then sat in the mess hall with Thomas and later talked to Daniel for a few minutes. Maya was in bed when I came into Room A, around twenty past ten. Elena's bed was empty. I fell asleep soon afterward."
     result_text: Olivia gives you her account of last night. You make a note of it.
     blocked_text: Olivia doesn't answer.
     tbd: [effects]
-    tbd_note: Claimed whereabouts TBD; actual movements in Story §7.1 (feature/finalize-investigation).
+    tbd_note: PROPOSED whereabouts statement drafted from docs/characters/olivia_hart.md §5, using her witness-limits line. Alibi owners (Pair B) to confirm or rewrite.
 
   - id: ask_lucas_whereabouts
     trigger: topic
     label: Ask Lucas where he was last night
+    question: Where were you last night?
     npc: lucas_weber
     requires: {}
     effects:
-      record_claim: {topic: whereabouts_critical_window, text: "[TBD] Lucas's account of the evening.", tbd: true}
+      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      record_claim:
+        topic: whereabouts_critical_window
+        text: "Most of the evening I was on the bridge, filming the captain's storm preparations. Afterwards I went back to the editing room and sorted my gear and the day's files, like every night. I got to Room A around eleven. Olivia and Maya looked asleep, and Elena's bunk was empty, so I assumed she was still working."
     result_text: Lucas gives you his account of last night. You make a note of it.
     blocked_text: Lucas doesn't answer.
     tbd: [effects]
-    tbd_note: Claimed whereabouts TBD; actual movements in Story §7.1 (feature/finalize-investigation).
+    tbd_note: PROPOSED whereabouts statement drafted from docs/characters/lucas_weber.md §5. He doesn't know what his footage shows. Alibi owners (Pair B) to confirm or rewrite.
 
   # ----------------------------------------------------------- Olivia / medical chain
   - id: ask_olivia_initial_observations
@@ -168,6 +196,20 @@ interactions:
     blocked_text: Olivia says she has nothing to compare that with yet.
     tbd: [requires, offered_when]
     tbd_note: Access protocol for the EV-14 comparison is TBD (Evidence §4.3). offered_when is PROPOSED.
+
+  # ----------------------------------------------------------- Fixed grants (Story §7.3)
+  - id: tell_sarah_about_warning
+    trigger: topic
+    label: Tell Sarah about Elena's warning last night
+    npc: sarah_morgan
+    requires: {}
+    effects:
+      set_flags: [dry_lab_inspection_authorized]
+      authorize_search: personal_storage_elena
+    result_text: >
+      Sarah listens to your account of Elena's warning. She authorizes you to investigate in the dry lab
+      and to search Elena's belongings in Room A.
+    blocked_text: Sarah isn't ready to hear that now.
 
   # ----------------------------------------------------------- Approved investigation access
   # Access rules from finalize-investigation (Story §7.3, 2026-12-02 evening); discovery (offered_when) from dev.
@@ -226,38 +268,6 @@ interactions:
     tbd: [offered_when]
     tbd_note: When this topic first appears is provisional (dev).
 
-  - id: request_shared_records_review
-    trigger: topic
-    label: Ask for access to the shared project records
-    npc: sarah_morgan
-    offered_when:
-      any_of:
-        - noticed: dry_lab_shared_workstation
-        - mentioned: {npc: sarah_morgan, about: project_records}
-    requires: {}
-    effects:
-      set_flags: [shared_project_records_access_granted]
-    result_text: Sarah authorizes access to the shared project records for your audit.
-    blocked_text: Sarah refuses for now.
-    tbd: [npc, requires, offered_when]
-    tbd_note: Provisional route to EV-16; placement and authorization TBD (Evidence §4.4, §12).
-
-  - id: request_cabin_elena_search
-    trigger: topic
-    label: Ask to examine Elena's cabin to preserve her records
-    npc: sarah_morgan
-    offered_when:
-      any_of:
-        - noticed: cabin_elena         # tried the locked cabin door
-        - mentioned: {npc: sarah_morgan, about: elena_cabin}
-    requires: {}
-    effects:
-      authorize_cabin: cabin_elena
-    result_text: Sarah gives you access to Elena's cabin to preserve her records.
-    blocked_text: Sarah refuses for now.
-    tbd: [requires, offered_when]
-    tbd_note: Authorization for Elena's cabin and storage of her notes are TBD (World §3.6, Evidence §4.4).
-
   - id: ask_lucas_for_footage
     trigger: topic
     label: Ask Lucas to share his recordings from last night
@@ -291,6 +301,18 @@ interactions:
     tbd_note: Sharing flow TBD (Evidence §4.4 EV-18).
 
   # ----------------------------------------------------------- Evidence presentations
+  - id: sarah_shown_recording
+    trigger: present
+    npc: sarah_morgan
+    evidence: EV-18
+    requires: {}
+    effects:
+      set_flags: [sarah_shown_recording]   # shown-flag for Sarah's knowledge (dev)
+      authorize_search: personal_storage_maya
+    # Story §7.3 / Evidence §4.4 EV-16: the clip is sufficient for Sarah to authorize the search.
+    result_text: Sarah watches the clip and authorizes you to search Maya's belongings in Room A.
+    blocked_text: You show Sarah the recording.
+
   - id: maya_confronted_with_recording
     trigger: present
     npc: maya_chen
@@ -336,16 +358,6 @@ interactions:
     result_text: You show Sarah Elena's notebook, including the entry about her.
     blocked_text: You show Sarah Elena's notebook.
     tbd_note: Switch to EV-21 once it exists in data/evidence.yaml (it is an entry in the same notebook).
-
-  - id: sarah_shown_recording
-    trigger: present
-    npc: sarah_morgan
-    evidence: EV-18
-    requires: {}
-    effects:
-      set_flags: [sarah_shown_recording]
-    result_text: You show Sarah the clip from Lucas's camera.
-    blocked_text: You show Sarah the clip.
 
   - id: ask_sarah_discovery_exchange
     trigger: topic

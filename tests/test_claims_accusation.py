@@ -31,8 +31,7 @@ def play_full_chain(game, skip_ev14=False):
     do(game, "request_wet_lab_inspection")
     inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
     assert game.review("EV-12").ok
-    do(game, "request_shared_records_review")
-    do(game, "request_cabin_elena_search")
+    do(game, "tell_sarah_about_warning")  # Story §7.3: dry lab + Elena's belongings
     game.review("EV-09")
     game.review("EV-10")
     do(game, "discuss_reconstruction_with_olivia")
@@ -41,10 +40,8 @@ def play_full_chain(game, skip_ev14=False):
     if not skip_ev14:
         do(game, "compare_injury_with_calibration_object")
         game.review("EV-14")
-    # Motive (EV-16 + EV-17)
-    inspect_at(game, "dry_lab", "dry_lab_shared_workstation")
-    inspect_at(game, "cabin_elena", "cabin_desk_elena")
-    game.review("EV-16")
+    # Elena's notes (EV-17) in her belongings in Room A
+    inspect_at(game, "sleeping_room_a", "personal_storage_elena")
     game.review("EV-17")
     # False alibi (claim + EV-18 -> EV-19)
     do(game, "ask_maya_whereabouts")
@@ -52,6 +49,11 @@ def play_full_chain(game, skip_ev14=False):
     goto(game, "dry_lab")
     assert game.present_evidence("maya_chen", "EV-18").ok
     game.review("EV-19")
+    # Showing Sarah EV-18 authorizes searching Maya's belongings (EV-16, Story §7.3)
+    goto(game, "bridge")
+    assert game.present_evidence("sarah_morgan", "EV-18").ok
+    inspect_at(game, "sleeping_room_a", "personal_storage_maya")
+    game.review("EV-16")
 
 
 def test_maya_claim_is_persisted_with_speaker_turn_topic(game):

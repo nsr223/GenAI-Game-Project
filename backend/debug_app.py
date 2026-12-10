@@ -70,7 +70,7 @@ def _debug(game: Game) -> dict:
         "flags_true": sorted(k for k, v in s["flags"].items() if v),
         "collected": s["collected_evidence_ids"],
         "reviewed": s["reviewed_evidence_ids"],
-        "cabins_authorized": s["private_cabin_search_authorized"],
+        "searches_authorized": s["personal_storage_search_authorized"],
         "completed_interactions": s["completed_interactions"],
         "accusations": s["accusations_made"],
     }

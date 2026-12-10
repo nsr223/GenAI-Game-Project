@@ -19,8 +19,8 @@ DEFAULT_DATA_DIR = REPO_ROOT / "data"
 
 ACQUISITIONS = {"start", "inspect", "interaction"}
 TRIGGERS = {"topic", "present"}
-EFFECT_KEYS = {"collect_evidence", "set_flags", "authorize_cabin", "record_claim"}
-LOCATION_KINDS = {"room", "corridor", "stairs", "cabin"}
+EFFECT_KEYS = {"collect_evidence", "set_flags", "authorize_search", "record_claim"}
+LOCATION_KINDS = {"room", "corridor", "stairs", "sleeping_room"}
 
 
 class ContentError(ValueError):
@@ -37,6 +37,9 @@ class GameObject:
     name: str
     description: str
     location_ids: tuple[str, ...]
+    # Personal storage (World §3.6): searching it needs the owner's consent or Sarah's grant,
+    # tracked in GameState.personal_storage_search_authorized. Room access never implies it.
+    private: bool = False
     tbd: tuple[str, ...] = ()
     tbd_note: str = ""
 
@@ -104,6 +107,7 @@ class Interaction:
     trigger: str
     npc: str
     label: str = ""
+    question: str = ""  # topic only: the player's spoken line in the conversation (default: label)
     evidence: str | None = None
     requires: Any = None
     effects: dict = field(default_factory=dict)
@@ -216,6 +220,7 @@ def load_content(data_dir: str | Path | None = None, root: str | Path | None = N
                 name=ospec.get("name", obj_id),
                 description=(ospec.get("description") or "").strip(),
                 location_ids=(loc_id,),
+                private=bool(ospec.get("private", False)),
                 tbd=_tuple(ospec.get("tbd")),
                 tbd_note=ospec.get("tbd_note", ""),
             )
@@ -242,6 +247,7 @@ def load_content(data_dir: str | Path | None = None, root: str | Path | None = N
             name=ospec.get("name", obj_id),
             description=(ospec.get("description") or "").strip(),
             location_ids=loc_ids,
+            private=bool(ospec.get("private", False)),
             tbd=_tuple(ospec.get("tbd")),
             tbd_note=ospec.get("tbd_note", ""),
         )
@@ -324,6 +330,7 @@ def load_content(data_dir: str | Path | None = None, root: str | Path | None = N
             trigger=spec.get("trigger", ""),
             npc=spec.get("npc", ""),
             label=spec.get("label", ""),
+            question=(spec.get("question") or "").strip(),
             evidence=spec.get("evidence"),
             requires=spec.get("requires"),
             effects=dict(spec.get("effects") or {}),
@@ -362,7 +369,7 @@ def validate(content: Content) -> list[str]:
     locs, objs, evs, npcs = content.locations, content.objects, content.evidence, content.npcs
     world_keys = set(content.rules.get("initial_state", {}).get("world", {}))
     flags = content.known_flags()
-    cabins = {lid for lid, loc in locs.items() if loc.kind == "cabin"}
+    storages = {oid for oid, obj in objs.items() if obj.private}
     claim_topics = {
         (i.npc, i.effects["record_claim"].get("topic"))
         for i in content.interactions.values()
@@ -382,8 +389,8 @@ def validate(content: Content) -> list[str]:
                 errors.append(f"{where}: unknown evidence {value!r}")
             elif kind == "claim" and value not in claim_topics:
                 errors.append(f"{where}: no interaction records claim {value!r}")
-            elif kind == "cabin" and value not in cabins:
-                errors.append(f"{where}: unknown cabin {value!r}")
+            elif kind == "storage" and value not in storages:
+                errors.append(f"{where}: {value!r} is not a private personal-storage object")
             elif kind == "world" and value not in world_keys:
                 errors.append(f"{where}: unknown world key {value!r}")
             elif kind == "npc" and value not in npcs:
@@ -468,15 +475,17 @@ def validate(content: Content) -> list[str]:
             errors.append(f"{where}: present trigger needs a defined evidence id")
         if inter.trigger == "topic" and not inter.label:
             errors.append(f"{where}: topic trigger needs a label")
+        if inter.question and inter.trigger != "topic":
+            errors.append(f"{where}: question only applies to topic interactions")
         unknown = set(inter.effects) - EFFECT_KEYS
         if unknown:
             errors.append(f"{where}: unknown effects {sorted(unknown)}")
         for ev_id in inter.effects.get("collect_evidence", []):
             if ev_id not in evs:
                 errors.append(f"{where}: collects unknown evidence {ev_id!r}")
-        cabin = inter.effects.get("authorize_cabin")
-        if cabin is not None and cabin not in cabins:
-            errors.append(f"{where}: authorize_cabin {cabin!r} is not a cabin")
+        storage = inter.effects.get("authorize_search")
+        if storage is not None and storage not in storages:
+            errors.append(f"{where}: authorize_search {storage!r} is not a private personal-storage object")
         claim = inter.effects.get("record_claim")
         if claim is not None and not claim.get("topic"):
             errors.append(f"{where}: record_claim needs a topic")
@@ -512,8 +521,8 @@ def validate(content: Content) -> list[str]:
             errors.append(f"rules.accusation.required_flags: unknown flag {flag!r}")
     if acc.get("requires_npc_present") and acc["requires_npc_present"] not in npcs:
         errors.append("rules.accusation.requires_npc_present must be an NPC")
-    for cabin in rules.get("initial_state", {}).get("private_cabin_search_authorized", []):
-        if cabin not in cabins:
-            errors.append(f"initial private_cabin_search_authorized: unknown cabin {cabin!r}")
+    for storage in rules.get("initial_state", {}).get("personal_storage_search_authorized", []):
+        if storage not in storages:
+            errors.append(f"initial personal_storage_search_authorized: {storage!r} is not a private object")
 
     return errors

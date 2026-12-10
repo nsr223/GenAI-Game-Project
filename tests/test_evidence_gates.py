@@ -12,7 +12,7 @@ def game(content):
 
 
 def test_inspect_unknown_or_remote_object(game):
-    assert not game.inspect("dry_lab_experiment_index").ok  # not in the player's cabin
+    assert not game.inspect("dry_lab_experiment_index").ok  # not in the player's sleeping room
     assert not game.inspect("murder_weapon").ok
 
 
@@ -54,8 +54,10 @@ def test_no_request_topics_at_start(game):
                 if i.trigger == "topic" and (i.id.startswith("request_") or i.id.endswith(("_records", "_footage")))}
     assert requests and not requests & set(game.state.offered_topics)
     goto(game, "bridge")
-    # Only the basic questions everyone gets: whereabouts, the discovery and the dinner.
-    assert set(offered(game)) == {"ask_sarah_whereabouts", "ask_sarah_discovery_exchange", "ask_sarah_about_dinner"}
+    # Only the basic questions everyone gets (whereabouts, the discovery, the dinner) plus telling Sarah
+    # about Elena's warning, which the player knows from the start (Story §7.3).
+    assert set(offered(game)) == {"ask_sarah_whereabouts", "ask_sarah_discovery_exchange",
+                                  "ask_sarah_about_dinner", "tell_sarah_about_warning"}
 
 
 def test_inspecting_the_terminal_offers_requests_to_sarah_and_daniel(game):
@@ -241,7 +243,7 @@ def test_ev14_needs_ev11_and_ev13(game):
 
 
 def test_topic_requires_npc_present(game):
-    result = game.interact("ask_olivia_initial_observations")  # player is in their cabin
+    result = game.interact("ask_olivia_initial_observations")  # player is in their sleeping room
     assert not result.ok
     assert not game.state.has_collected("EV-10")
 

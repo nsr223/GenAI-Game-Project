@@ -21,14 +21,9 @@ export const SHIP_MAP_NODES = {
   engine_room: room(750, 869, [1], "Engine Room"),
   equipment_storage: room(1100, 1028, [1], "Equipment Storage"),
   aft_work_deck: room(1604, 1031, [1], "Aft Working Deck"),
-  cabin_player: cabin(1311, 479, "Your cabin"),
-  cabin_elena: cabin(1473, 479, "Elena's cabin"),
-  cabin_sarah: cabin(1635, 479, "Captain's cabin"),
-  cabin_daniel: cabin(1797, 479, "Daniel's cabin"),
-  cabin_maya: cabin(1311, 625, "Maya's cabin"),
-  cabin_thomas: cabin(1473, 625, "Thomas's cabin"),
-  cabin_olivia: cabin(1635, 625, "Olivia's cabin"),
-  cabin_lucas: cabin(1797, 625, "Lucas's cabin"),
+  // Shared sleeping rooms (World §3.6). The painted map still shows the old eight cabin doors.
+  sleeping_room_b: cabin(1311, 479, "Room B"),
+  sleeping_room_a: cabin(1797, 479, "Room A"),
 };
 
 const decks = [
@@ -57,7 +52,7 @@ const stations = {
 };
 
 const svgNS = "http://www.w3.org/2000/svg";
-const isCabin = id => id.startsWith("cabin_");
+const isCabin = id => id.startsWith("sleeping_room_");
 const shortLabels = {
   wet_lab: "Wet Lab",
   dry_lab: "Dry Lab",

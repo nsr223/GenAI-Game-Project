@@ -29,7 +29,7 @@ class GameState:
     location: str
     world: dict[str, Any]
     flags: dict[str, bool]
-    private_cabin_search_authorized: list[str]
+    personal_storage_search_authorized: list[str]
     npc_locations: dict[str, str]
     collected_evidence_ids: list[str] = field(default_factory=list)
     reviewed_evidence_ids: list[str] = field(default_factory=list)
@@ -62,7 +62,7 @@ class GameState:
             location=rules["start"]["location"],
             world=dict(init.get("world") or {}),
             flags=flags,
-            private_cabin_search_authorized=list(init.get("private_cabin_search_authorized") or []),
+            personal_storage_search_authorized=list(init.get("personal_storage_search_authorized") or []),
             npc_locations={npc.id: npc.default_location for npc in content.npcs.values()},
         )
         state.collected_evidence_ids = list(rules["start"].get("evidence", []))
@@ -82,8 +82,8 @@ class GameState:
     def has_claim(self, speaker: str, topic: str) -> bool:
         return any(c.speaker == speaker and c.topic == topic for c in self.claims)
 
-    def cabin_authorized(self, cabin_id: str) -> bool:
-        return cabin_id in self.private_cabin_search_authorized
+    def search_authorized(self, storage_id: str) -> bool:
+        return storage_id in self.personal_storage_search_authorized
 
     def world_value(self, key: str) -> Any:
         return self.world.get(key)
