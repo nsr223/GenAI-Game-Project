@@ -272,6 +272,7 @@ function currentScreen() {
 }
 
 function syncMusic() { music(currentScreen()); }
+function filmPlaying() { return el("intro") ? !el("intro").hidden : false; }
 
 async function start() {
   if (ctx) return;
@@ -281,6 +282,7 @@ async function start() {
   master.connect(ctx.destination);
   [musicBus, ambienceBus, sfxBus] = [0, 1, 2].map(() => { const g = ctx.createGain(); g.connect(master); return g; });
   ambienceBus.gain.value = el("title-screen").hidden ? 1 : 0;
+  musicBus.gain.value = filmPlaying() ? 0 : 1;
   manifest = await fetch(base + "audio.json").then(r => r.json()).catch(() => null);
   if (!manifest) return;
   syncMusic();
@@ -348,6 +350,8 @@ watch(el("title-screen"), ["hidden"], () => {
   syncMusic();
 });
 watch(el("journal"), ["open"], () => { if (el("journal").open) play("journal_open"); });
+// The opening film has its own soundtrack: hold the music while it plays.
+watch(el("intro"), ["hidden"], () => { if (ctx) ramp(musicBus.gain, filmPlaying() ? 0 : 1, 0.4); });
 
 // state() is for debugging and tests: the current music track and, for area music, the audible version.
 window.gameAudio = {play, music, toggle, state: () => ({track: currentTrack, zone: currentMusic?.zone ?? null})};

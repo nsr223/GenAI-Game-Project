@@ -84,12 +84,18 @@ def test_fresh_title_pauses_the_stage_and_resumed_case_opens_directly(webgl_brow
         page.locator("#title-sound").click()
         assert page.locator("#title-sound").get_attribute("aria-pressed") == "false"
         assert page.locator("#sound-toggle").get_attribute("aria-pressed") == "false"
-        duration = title.evaluate("""title => {
-            title.querySelector("#title-begin").click();
-            return title.getAnimations()[0].effect.getTiming().duration;
-        }""")
-        assert duration == 280
+        # A new case opens with the film; the title stays underneath until it ends or is skipped.
+        title.locator("#title-begin").click()
+        intro = page.locator("#intro")
+        intro.wait_for()
+        assert page.evaluate("document.activeElement.id") == "intro-skip"
+        assert intro.locator("video.showing").evaluate("v => v.getAttribute('src')") == "/static/intro/01_vessel_in_storm.mp4"
+        assert intro.locator("video.showing").evaluate("v => v.muted")  # follows the title's Sound toggle
+        assert title.is_visible()
+        page.keyboard.press("Escape")
+        intro.wait_for(state="hidden")
         title.wait_for(state="hidden")
+        assert not page.locator("dialog[open]").count()
         assert page.locator(".hud").is_visible()
         assert page.evaluate("sessionStorage.getItem('hud.title-dismissed')") == "1"
         assert page.evaluate(rate) > 0
@@ -97,6 +103,17 @@ def test_fresh_title_pauses_the_stage_and_resumed_case_opens_directly(webgl_brow
         page.reload()
         page.locator("body[data-mode=ready]").wait_for()
         assert title.is_hidden()
+        page.locator("#menu-open").click()
+        page.locator("#title-open").click()
+        title.wait_for()
+        # Reopened from the menu: no film, the title fades as before.
+        duration = title.evaluate("""title => {
+            title.querySelector("#title-begin").click();
+            return title.getAnimations()[0].effect.getTiming().duration;
+        }""")
+        assert duration == 280
+        title.wait_for(state="hidden")
+        assert page.locator("#intro").is_hidden()
         page.locator("#menu-open").click()
         page.locator("#title-open").click()
         title.wait_for()

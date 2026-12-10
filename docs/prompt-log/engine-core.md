@@ -128,3 +128,9 @@ User requested implementation after reviewing the explanation of the scene-detai
 - **Discovery and grant are separate.** `dev`'s `offered_when` topic discovery was kept on his three grants and flagged `tbd: [offered_when]`.
 - **Knowledge.** Lennart's detailed dinner memories were merged into `dev`'s knowledge files: they replace Maya's short dinner line, and Olivia's and Lucas's evening facts no longer say "you don't go into the rest".
 - **Duplicates.** One `sarah_shown_recording` sets the knowledge flag and grants Maya's belongings.
+
+## 10. Follow-up: opening film (`feature/prototype-integration`, 2026-12-11)
+
+| Owner prompt (summary) | What was done |
+|---|---|
+| "For an intro video that should start at the beginning I created shots in `frontend/static/intro`. Play them when the game is started." | There were four 8-second 1280×720 clips with sound. They were renamed into play order by content: storm, bridge, lab corridor, then Room B, which is where the game starts. New `intro.js` plays them full-screen when "Begin investigation" is pressed on a new case's title. Two `<video>` elements alternate, so the next shot is already buffered. The title stays underneath, so the stage pause and shortcut blocking keep working. Skip button or Esc; the title music holds while the film plays, and the clips follow the Sound toggle. No film for a title reopened from the menu, nor with reduced motion. |

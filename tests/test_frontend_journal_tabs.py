@@ -62,6 +62,8 @@ def enter_investigation(page, base_url):
     page.locator("body[data-mode=ready]").wait_for()
     if page.locator("#title-screen").is_visible():
         page.locator("#title-begin").click()
+        if page.locator("#intro").is_visible():  # opening film of a new case
+            page.locator("#intro-skip").click()
         page.locator("#title-screen").wait_for(state="hidden")
 
 

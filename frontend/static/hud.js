@@ -3,6 +3,7 @@
 // notes, new-entry toasts, and Space-to-reveal nameplates.
 // UI only: it never talks to the engine and never changes game state.
 import {refreshLabels, setReveal, setStagePaused} from "./scene.js";
+import {playIntro} from "./intro.js";
 
 const el = id => document.getElementById(id);
 const root = document.documentElement;
@@ -34,23 +35,35 @@ function showTitle() {
   titleBegin.focus({preventScroll: true});
 }
 
+// The opening film plays only when a brand-new case begins, not when the title is reopened from the menu.
+let introPending = false;
+
 export function showFreshTitle() {
   try { if (sessionStorage.getItem(titleSeenKey)) return; } catch { /* storage unavailable */ }
+  introPending = true;
   showTitle();
 }
 
-titleBegin.addEventListener("click", async () => {
-  if (titleScreen.classList.contains("leaving")) return;
-  titleScreen.classList.add("leaving");
-  if (!reducedMotion.matches) {
-    await titleScreen.animate({opacity: [1, 0]}, {duration: 280, easing: "ease", fill: "forwards"}).finished;
-  }
+function leaveTitle() {
   titleScreen.hidden = true;
   for (const animation of titleScreen.getAnimations()) animation.cancel();
   titleScreen.classList.remove("leaving");
   try { sessionStorage.setItem(titleSeenKey, "1"); } catch { /* storage unavailable */ }
   for (const layer of titleBackground) layer.inert = false;
   syncPause();
+}
+
+titleBegin.addEventListener("click", async () => {
+  if (titleScreen.classList.contains("leaving")) return;
+  titleScreen.classList.add("leaving");
+  const film = introPending;
+  introPending = false;
+  if (!(film && await playIntro(leaveTitle))) {
+    if (!reducedMotion.matches) {
+      await titleScreen.animate({opacity: [1, 0]}, {duration: 280, easing: "ease", fill: "forwards"}).finished;
+    }
+    leaveTitle();
+  }
   el(el("ending").hidden ? "room" : "ending-title").focus({preventScroll: true});
 });
 
