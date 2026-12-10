@@ -1,102 +1,259 @@
-.vessel-tools, .encounter-tools { display: flex; align-items: center; gap: .8rem; }
-.journal-open, #journal button {
-  color: var(--ink); background: transparent; border: 1px solid #85948d;
-  padding: .42rem .8rem; border-radius: 3px; font: 550 .88rem/1.4 var(--sans);
+/* Porthole & Margin · Phase 3: the Journal as a two-page paper book (index left, entry right),
+   with ribbon bookmarks on the fore-edge. Compare turns the two pages into page A and page B.
+   Paper surfaces are shared with the Captain's record (case.css) and the ship map chart (map.css). */
+
+:root {
+  --paper-2: #e9e2cf; --rule: #b9b9a6; --ink-text: #183337; --ink-soft: #4d6266; --paper-brass: #8a6a3c;
+  /* Paper grain: an inline SVG noise tile (no request; the xmlns is a namespace name). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --spine: linear-gradient(90deg, transparent, rgb(80 60 30 / .1) 38%, rgb(60 45 20 / .28) 50%, rgb(80 60 30 / .1) 62%, transparent);
+  --page-stack: 0 2px 0 #d8cfb7, 0 4px 0 #cfc5aa, 0 6px 0 #c6bb9e, 0 40px 90px rgb(0 0 0 / .6);
 }
-.journal-open:disabled { opacity: .6; }
-.masthead .journal-open { color: var(--frame-ink); }
+
+/* ---------- shared paper surface ------------------------------------------------- */
+.paper { background-color: var(--paper); background-image: var(--grain); color: var(--ink-text); }
+.paper .eyebrow { color: var(--paper-brass); }
+.paper :focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.paper kbd { color: var(--ink-soft); border-color: rgb(24 51 55 / .3); }
+.paper-button {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 6px;
+  border: 1px solid var(--ink-text); background: transparent; color: var(--ink-text);
+  font: 600 calc(13px * var(--ui-scale))/1 var(--sans); white-space: nowrap;
+}
+
+/* ---------- backdrop: blurred, paused stage (hud.js pauses the render loop) -------- */
+#journal.book::backdrop, #case-file.record::backdrop {
+  background: #0c151966;
+  -webkit-backdrop-filter: blur(6px) brightness(.45); backdrop-filter: blur(6px) brightness(.45);
+}
 body:has(#journal[open]) { overflow: hidden; }
-#journal {
-  --margin: clamp(1rem, 6vw, 6rem); --rule: #b9b9a6;
-  position: fixed; inset: 0; margin: 0; padding: 0;
-  width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0;
-  background: #f5f1e5; color: var(--ink); overflow: hidden;
+
+/* ---------- the book ---------------------------------------------------------------- */
+#journal.book {
+  width: min(1240px, 94vw); height: min(780px, 90dvh); max-width: none; max-height: none;
+  margin: auto; padding: 0; border: 0; background: transparent; color: var(--ink-text); overflow: visible;
 }
-#journal[open] { display: flex; flex-direction: column; }
+#journal.book[open] { animation: book-in .22s var(--ease); }
+@keyframes book-in { from { opacity: 0; scale: .985; } }
+.book-wrap { position: relative; height: 100%; padding-right: 46px; }
+.book-spread {
+  position: relative; z-index: 1; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-radius: 6px 10px 10px 6px; box-shadow: var(--page-stack);
+}
+.book-spread::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 60px; translate: -50% 0;
+  pointer-events: none; background: var(--spine);
+}
+.book-spread .page { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 30px 46px 24px 40px; }
+.book-spread .page-left { box-shadow: inset -1px 0 0 rgb(80 60 30 / .12); }
+.book-spread .page-right { padding: 30px 40px 24px 50px; }
+.page-scroll {
+  flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+  scrollbar-width: thin; scrollbar-color: var(--rule) transparent; scrollbar-gutter: stable;
+  /* room for focus rings inside the scroller */
+  margin: -4px -10px -4px -6px; padding: 4px 10px 4px 6px;
+}
+
+/* left page header: RV MERIDIAN · Turn n / Investigation journal / ✕ J */
 .book-head {
-  padding: clamp(.6rem, 3vh, 2rem) var(--margin); background: #20383b; color: #f5eedc;
-  border-bottom: 3px solid #ab8658; display: flex; justify-content: space-between; align-items: center; gap: .8rem;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--rule);
 }
-.book-heading p, .turn-label, .book-mark {
-  font: 650 .7rem/1.45 var(--mono); text-transform: uppercase; letter-spacing: .09em;
+.book-heading .eyebrow { margin: 0 0 4px; }
+#journal-title { margin: 0; color: var(--ink-text); font: 400 calc(30px * var(--ui-scale))/1.1 var(--display); letter-spacing: -.015em; }
+.book-close {
+  display: inline-flex; align-items: center; gap: 7px; flex: none; height: 34px; padding: 0 9px 0 11px;
+  border: 1px solid rgb(24 51 55 / .25); border-radius: 8px; background: transparent; color: var(--ink-soft); font-size: 14px;
 }
-.book-heading p { margin: 0 0 .35rem; color: #d4ba91; }
-#journal-title { font-size: clamp(1.7rem, 4vw, 3.25rem); }
-#journal #close-journal { border-color: #a0aaa0; color: #f5eedc; flex: none; }
-.book-nav {
-  display: flex; flex-wrap: wrap; column-gap: clamp(.2rem, 2vw, 2.2rem);
-  padding-inline: var(--margin); border-bottom: 1px solid var(--rule); background: #e6e5d7;
+.book-close:hover { color: var(--ink-text); background: rgb(24 51 55 / .08); }
+#book-status {
+  margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--brass); border-radius: 0 4px 4px 0;
+  background: rgb(188 144 88 / .14); font: italic 400 calc(14px * var(--ui-scale))/1.4 var(--serif);
 }
-#journal .book-nav button { padding: .85rem .22rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
-#journal .book-nav [aria-current=true] { border-color: #835b33; }
-#journal #compare-open { margin-left: auto; }
-#book-scroll { overflow: auto; min-height: 0; flex: 1; scrollbar-gutter: stable; overscroll-behavior: contain; }
-#book-page { max-width: 76rem; margin: 0 auto; padding: clamp(1.25rem, 4vh, 3rem) var(--margin) 4rem;
-  font: 1.23rem/1.52 var(--serif); overflow-wrap: anywhere; }
-#book-page p { max-width: 72ch; margin: .4rem 0 1rem; white-space: pre-wrap; }
-#book-page :is(h3,h4) { color: var(--ink); }
-#book-page .page-heading, #book-page .speaker-heading, #book-page .compare-title {
-  font: 500 clamp(1.7rem, 3vw, 2.7rem)/1.15 var(--serif);
-  text-transform: none; letter-spacing: -.035em;
+
+/* page headings (scene.css styles bare h3 as a mono label: override in full) */
+#journal h3.page-heading {
+  margin: 0 0 14px; color: var(--ink-text); text-transform: none; letter-spacing: -.01em;
+  font: 400 calc(27px * var(--ui-scale))/1.15 var(--display);
 }
-#book-page .page-heading { margin: 0 0 1.3rem; }
-#book-page .speaker-heading, #book-page .compare-title { margin: .35rem 0 .7rem; font-size: 1.65rem; }
-.entry-name, .speaker-heading { display: flex; align-items: center; gap: .65rem; }
+#journal .page-left h3.page-heading {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 8px; color: var(--paper-brass);
+  font: 600 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase;
+}
+#journal .page-left h3.page-heading::before, #journal .page-left h3.page-heading::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+#journal .page-left .compare-page h3.page-heading { margin: 0; color: var(--ink-text); font: 400 calc(27px * var(--ui-scale))/1.15 var(--display); letter-spacing: -.01em; text-transform: none; }
+#journal .page-left .compare-page h3.page-heading::before, #journal .page-left .compare-page h3.page-heading::after { content: none; }
+#journal h3:focus-visible { outline-offset: 4px; }
+.entry-name, .speaker-heading { display: flex; align-items: center; gap: .6rem; }
 .source-icon {
   width: 20px; height: 20px; flex: none; color: #35504b;
   fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
 }
+#journal h3 .source-icon { width: 24px; height: 24px; }
 .statement-portrait {
-  width: 36px; height: 36px; flex: none; border: 1px solid #9a8567; border-radius: 50%;
-  background: #c8c0ac; object-fit: cover; object-position: 50% 0;
+  width: 34px; height: 34px; flex: none; border: 1px solid #9a8567; border-radius: 50%;
+  background: #c8c0ac; object-fit: cover; object-position: 50% 0; filter: sepia(.2) saturate(.9);
 }
-.book-index, .statement-list { list-style: none; margin: 0; padding: 0; }
-.book-index li, .statement-list li { border-block-start: 1px solid var(--rule); }
-.book-index li:last-child, .statement-list li:last-child { border-block-end: 1px solid var(--rule); }
+#journal h3 .statement-portrait { width: 46px; height: 46px; }
+
+/* ---------- left page: index ------------------------------------------------------- */
+.book-index, .statement-list, .lead-list { list-style: none; margin: 0; padding: 0; }
 #journal .index-entry {
-  width: 100%; display: grid; grid-template-columns: minmax(0,1fr) auto 1rem; align-items: center; gap: 1rem;
-  padding: .9rem .65rem; text-align: start; border: 0; font: 1.24rem/1.4 var(--serif);
+  width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto 1rem; align-items: center; gap: 10px;
+  padding: 11px 8px; border: 0; border-bottom: 1px dotted rgb(24 51 55 / .22); border-radius: 4px;
+  background: none; color: var(--ink-text); text-align: start; font: 400 calc(18px * var(--ui-scale))/1.3 var(--serif);
 }
-#journal .index-entry:hover, #journal button:hover:not(:disabled):not(#close-journal) { background: #dedfce; }
-#journal button:disabled { opacity: .55; cursor: default; }
-#journal .back-index { border: 0; padding: 0; margin-bottom: 1rem; }
-.book-mark { display: inline-block; color: #694714; margin-inline-start: .6rem; }
-.marks { display: flex; flex-wrap: wrap; }
-.row-arrow { color: #51625d; }
-.record-body { padding-left: clamp(.8rem, 2vw, 1.8rem); border-left: 2px solid #cbb897; margin-bottom: 1.1rem; }
-.record-body h4 { margin: 1.2rem 0 .3rem; font: 650 .76rem/1.4 var(--mono); letter-spacing: .075em; text-transform: uppercase; }
-.record-body ul { padding-inline-start: 1.25rem; margin-block: .3rem .8rem; }
-.record-body a { color: #275552; text-underline-offset: .15em; }
-.statement-list { margin-bottom: 1.3rem; }
-.statement-list li { padding: .9rem 0; }
-.turn-label { color: #5b6254; }
-#book-page .pin-control { background: #e9e6d6; }
-.compare-spread { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(1rem, 3vw, 3rem); }
-.compare-spread article, .compare-empty { border-top: 2px solid #8f846a; padding-top: 1rem; }
-.compare-empty { font-style: italic; }
-#book-status { margin: 0; padding: .5rem var(--margin); background: #f0e1c3; font-size: .86rem; }
-@media (max-width: 670px) {
-  .compare-spread { grid-template-columns: minmax(0,1fr); }
-  .book-nav { column-gap: .5rem; }
-  #journal .book-nav button { padding: .5rem .1rem; }
-  #book-page { font-size: 1.1rem; }
-  .marks { flex-direction: column; }
+#journal .index-entry:hover { background: rgb(188 144 88 / .12); }
+#journal .index-entry[aria-current="true"] { background: rgb(188 144 88 / .22); box-shadow: inset 3px 0 0 var(--brass); }
+.marks { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; }
+.book-mark { display: inline-flex; align-items: center; gap: 5px; font: 600 10px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--paper-brass); }
+.book-mark.unread { color: #a24f1c; }
+.book-mark.unread::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 2px rgb(188 144 88 / .25); }
+.row-arrow { color: var(--ink-soft); font-size: 14px; }
+.turn-label { font: 600 10.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.page-empty, .compare-empty, .ledger-hint { color: var(--ink-soft); font: italic 400 calc(17px * var(--ui-scale))/1.5 var(--serif); }
+.lead-list { counter-reset: lead; }
+.lead-list li { counter-increment: lead; padding: 10px 0; border-bottom: 1px dotted rgb(24 51 55 / .22); }
+.lead-entry { display: flex; align-items: baseline; gap: 10px; }
+.lead-entry::before { content: counter(lead) "."; flex: none; min-width: 1.4em; font: 400 20px/1 var(--display); color: var(--paper-brass); }
+.lead-entry p { flex: 1; margin: 0; font: 400 calc(18px * var(--ui-scale))/1.45 var(--serif); }
+
+/* ---------- right page: entry --------------------------------------------------------- */
+#book-page { font: 400 calc(19px * var(--ui-scale))/calc(29 / 19) var(--serif); }
+#book-page p, .compare-page p { margin: 0 0 12px; white-space: pre-wrap; text-wrap: pretty; }
+#journal .page :is(.eyebrow) { margin: 0 0 6px; white-space: normal; }
+.record-body { font: 400 calc(19px * var(--ui-scale))/calc(29 / 19) var(--serif); }
+.record-body::after { content: ""; display: block; clear: both; }
+.record-body h4 {
+  margin: 18px 0 6px; color: var(--paper-brass); font: 600 10.5px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase;
 }
-@media (max-width: 460px) { .vessel-tools .vessel { display: none; } }
-.entry-tools { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: 1.15rem; }
-#journal .entry-tools .back-index { margin-bottom: 0; }
-.book-mark.unread { color: #74401a; border: 1px solid #c6a887; padding: 0 .28rem; border-radius: 2px; }
-.lead-entry { display: flex; align-items: baseline; gap: .5rem; }
+.record-body h4:first-of-type { margin-top: 4px; }
+.record-body ul { margin: 0 0 8px; padding-inline-start: 1.1em; }
+.record-body li { margin: 0 0 4px; }
+.record-body a { color: #275552; text-underline-offset: .16em; }
 .archival-portrait {
-  float: right; margin: 0 0 1rem 1.5rem; padding: .45rem; width: 148px;
-  background: #ece6d5; border: 1px solid #bfb399; box-shadow: 0 3px 10px #18333718;
-  text-align: center;
+  position: relative; float: right; width: 158px; margin: 6px 4px 14px 20px; padding: 8px 8px 10px;
+  background: #fbf8ef; rotate: 1.6deg; box-shadow: 0 1px 0 #d9d1bc, 0 10px 18px rgb(60 45 20 / .22); text-align: center;
+}
+.archival-portrait::before {
+  content: ""; position: absolute; top: -9px; left: 50%; width: 64px; height: 18px; translate: -50% 0; rotate: -3deg;
+  background: rgb(233 226 207 / .85); box-shadow: 0 1px 2px rgb(0 0 0 / .1);
 }
 .archival-portrait img {
-  display: block; width: 100%; aspect-ratio: 480 / 525; object-fit: cover;
-  background: radial-gradient(ellipse at 30% 20%, #7c898b, #3a4f54 85%);
+  display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 8%;
+  background: #d7cfb9; filter: sepia(.35) saturate(.8) contrast(1.04);
 }
 .archival-portrait figcaption {
-  margin-top: .35rem; font: 600 .66rem/1.3 var(--mono); text-transform: uppercase;
-  letter-spacing: .06em; color: #4a5e5a;
+  margin-top: 7px; color: var(--ink-soft); font: 600 9.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+}
+.entry-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+#journal :is(.pin-control, .swap-pages) {
+  height: 36px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--ink-text);
+  background: transparent; color: var(--ink-text); font: 600 calc(13px * var(--ui-scale))/1 var(--sans);
+}
+#journal :is(.pin-control, .swap-pages):hover:not(:disabled) { background: rgb(24 51 55 / .08); }
+#journal button:disabled { opacity: .45; cursor: default; }
+.statement-list li { padding: 12px 0; border-bottom: 1px dotted rgb(24 51 55 / .22); }
+.statement-list article p { margin: 4px 0 10px; padding-left: 14px; border-left: 2px solid var(--brass); font-style: italic; }
+.statement-list .book-mark { margin-left: 8px; }
+.statement-list .pin-control { height: 30px !important; font-size: 12px !important; }
+
+/* ledger: the right page when nothing is open */
+.ledger { display: grid; align-content: start; gap: 6px; }
+.ledger-counts {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 6px 0 18px;
+  border-top: 1px solid var(--rule);
+}
+.ledger-counts dt, .ledger-counts dd { margin: 0; padding: 10px 0; border-bottom: 1px dotted rgb(24 51 55 / .22); }
+.ledger-counts dt { font: 600 10.5px/1.9 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.ledger-counts dd { text-align: right; font: 400 24px/1 var(--display); }
+
+/* ---------- compare: page A (left) and page B (right) ----------------------------- */
+.compare-page { display: flex; flex-direction: column; min-height: 100%; }
+.compare-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.slot-tag {
+  display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%;
+  border: 1.5px solid var(--ink-text); font: 400 19px/1 var(--display);
+}
+.compare-head h3.page-heading { margin: 0 !important; }
+.compare-pick {
+  display: grid; gap: 8px; margin: 12px 0; padding: 22px; border: 1.5px dashed var(--rule); border-radius: 8px;
+  font: 600 10.5px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--paper-brass);
+}
+.compare-pick select {
+  width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--ink-text); border-radius: 6px;
+  background: #fbf8ef; color: var(--ink-text); font: 400 calc(15px * var(--ui-scale))/1 var(--serif); text-transform: none; letter-spacing: 0;
+}
+.compare-quote { padding-left: 14px; border-left: 2px solid var(--brass); font: italic 400 calc(19px * var(--ui-scale))/1.5 var(--serif); }
+.compare-readout {
+  margin: 16px 0 0 !important; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 6px; background: rgb(233 226 207 / .55);
+  font: 400 calc(14px * var(--ui-scale))/1.5 var(--serif) !important; white-space: normal !important;
+}
+.compare-readout b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--ink-text); font: 400 12px/1 var(--display); }
+.compare-shared { display: block; margin-top: 4px; font-style: italic; color: var(--ink-soft); }
+
+/* ---------- ribbons: bookmarks tucked under the right page, past the fore-edge --------- */
+.ribbons { position: absolute; z-index: 0; top: 44px; right: 0; display: grid; gap: 10px; }
+#journal .ribbon {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 58px; min-height: clamp(84px, 14dvh, 120px); padding: 14px 0 14px 14px; border: 0; border-radius: 0;
+  writing-mode: vertical-rl; color: #fbf5e8; translate: -8px 0;
+  font: 600 10.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%);
+  box-shadow: inset -2px 0 0 rgb(0 0 0 / .18); transition: translate .22s var(--ease), filter .2s;
+}
+#journal .ribbon::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 18px; background: linear-gradient(90deg, rgb(0 0 0 / .35), transparent); }
+#journal .ribbon:hover { translate: -3px 0; filter: brightness(1.1); }
+#journal .ribbon[aria-current="true"] { translate: 0 0; filter: brightness(1.12) saturate(1.1); }
+#journal .ribbon:focus-visible { outline: none; translate: -3px 0; text-decoration: underline; text-underline-offset: 4px; }
+.ribbon-n {
+  writing-mode: horizontal-tb; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 3px;
+  background: rgb(251 245 232 / .92); color: var(--ink-900); font-size: 10px; letter-spacing: 0;
+}
+.ribbon[data-section="evidence"] { background: #7c2e25; }
+.ribbon[data-section="statements"] { background: #2d5a5c; }
+.ribbon[data-section="leads"] { background: #9a6a22; }
+#compare-open.ribbon { background: #3c4656; }
+
+/* ---------- narrower screens -------------------------------------------------------- */
+/* Below 900 px the ribbons become a tab strip along the top edge, so nothing is clipped. */
+@media (max-width: 900px) {
+  .book-wrap { padding: 40px 0 0; }
+  .ribbons { top: 0; left: 12px; right: 12px; display: flex; gap: 6px; }
+  #journal .ribbon {
+    writing-mode: horizontal-tb; flex: 1; min-width: 0; min-height: 0; height: 48px; padding: 0 6px 8px; translate: 0 6px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%); font-size: 10px; letter-spacing: .08em;
+  }
+  #journal .ribbon::before { inset: auto 0 0 0; width: auto; height: 10px; background: linear-gradient(0deg, rgb(0 0 0 / .3), transparent); }
+  #journal .ribbon:is(:hover, :focus-visible) { translate: 0 3px; }
+  #journal .ribbon[aria-current="true"] { translate: 0 0; }
+  .archival-portrait { width: 124px; margin-left: 14px; }
+}
+/* Below 760 px the spread folds into a single scrolling page: index, then entry. */
+@media (max-width: 760px), (max-height: 520px) {
+  #journal.book { width: 100vw; height: 100dvh; }
+  .book-spread { grid-template-columns: minmax(0, 1fr); overflow: auto; border-radius: 0; }
+  .book-spread::after { content: none; }
+  .book-spread .page, .book-spread .page-right { padding: 18px 18px 14px; overflow: visible; }
+  .book-spread .page-left { box-shadow: inset 0 -1px 0 var(--rule); }
+  .page-scroll { overflow: visible; margin: 0; padding: 0; }
+  .archival-portrait { width: 120px; }
+  #journal .ribbon { font-size: 9px; letter-spacing: .04em; }
+  .ribbon-n { display: none; }
+}
+
+/* ---------- motion and contrast ----------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  #journal.book[open] { animation: fade-in .12s linear; }
+  #journal .ribbon { transition: none; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-contrast: more) {
+  #journal.book::backdrop, #case-file.record::backdrop { background: var(--ink-900); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .paper { background-image: none; }
+  .book-spread::after { content: none; }
+  .book-spread .page-left { box-shadow: inset -2px 0 0 var(--ink-text); }
+  .book-mark, .turn-label, .page-empty, .compare-empty, .ledger-hint, .row-arrow { color: var(--ink-text); }
+  #journal .index-entry, .statement-list li, .lead-list li { border-bottom-style: solid; border-bottom-color: var(--ink-text); }
+  #journal .ribbon { outline: 2px solid var(--ink-900); }
 }

@@ -11,7 +11,8 @@ const suspectRoles = {
 
 export function setupCase({journal, perform, canAct, sessionOnly}) {
   const file = el("case-file"), decision = el("decision"), ending = el("ending");
-  const menu = el("game-menu"), observation = document.querySelector(".observation");
+  const menu = el("options"), observation = document.querySelector("#observation .caption-actions");
+  const closeMenu = () => { if (menu?.open) menu.close(); };
   let state, chosen, intent, expected;
 
   function section(title, key, lines, empty) {
@@ -51,31 +52,37 @@ export function setupCase({journal, perform, canAct, sessionOnly}) {
       section("Statements", "statements", statements.map(s => s.speaker + " · " + s.text), "No statements recorded."),
       section("Open leads", "leads", leads, "No active leads.")
     );
+    // Right-hand page: one portrait card per person, 3 × 2. The radio's name is the person's name.
     el("suspects").replaceChildren(...state.view.suspects.map(person => {
       const label = document.createElement("label");
+      label.className = "suspect-card";
       const radio = document.createElement("input");
       radio.type = "radio";
       radio.name = "suspect";
       radio.onchange = () => { chosen = person; el("case-next").disabled = false; };
       radio.setAttribute("aria-label", person.name);
+      const photo = document.createElement("span");
+      photo.className = "suspect-photo";
       const face = document.createElement("img");
       face.className = "suspect-portrait";
       face.alt = "";
       face.src = "/static/art/characters/" + encodeURIComponent(person.id) + ".webp";
       face.addEventListener("error", () => { face.hidden = true; });
-      const details = document.createElement("span");
+      photo.append(face);
+      const plate = document.createElement("span");
+      plate.className = "suspect-plate";
       const name = document.createElement("strong");
       name.textContent = person.name;
-      details.append(name);
+      plate.append(radio, name);
       const role = person.role || suspectRoles[person.id];
       if (role) {
         const subtitle = document.createElement("small");
         subtitle.id = "suspect-role-" + person.id;
         subtitle.textContent = role;
         radio.setAttribute("aria-describedby", subtitle.id);
-        details.append(subtitle);
+        plate.append(subtitle);
       }
-      label.append(radio, face, details);
+      label.append(photo, plate);
       return label;
     }));
     el("case-next").disabled = true;
@@ -106,7 +113,7 @@ export function setupCase({journal, perform, canAct, sessionOnly}) {
     if (!decision.open || !canAct()) return;
     decision.close();
     file.close();
-    menu.open = false;
+    closeMenu();
     perform(intent, intent === "accuse" ? chosen.id : undefined, expected);
   };
 
@@ -122,9 +129,9 @@ export function setupCase({journal, perform, canAct, sessionOnly}) {
     dismiss() {
       decision.close();
       file.close();
-      menu.open = false;
+      closeMenu();
       ending.hidden = true;
-      el("investigation").hidden = document.querySelector(".masthead").hidden = false;
+      el("investigation").hidden = false;
       observation.append(el("recovery"), el("without-saving"));
     },
     update(result, writable, reaction) {
@@ -136,7 +143,7 @@ export function setupCase({journal, perform, canAct, sessionOnly}) {
           journal.close();
         decision.close();
         file.close();
-        menu.open = false;
+        closeMenu();
       }
       if (state?.case !== result.case) {
         el("case-records").replaceChildren();
@@ -147,7 +154,7 @@ export function setupCase({journal, perform, canAct, sessionOnly}) {
       }
       state = result;
       ending.hidden = !result.ending;
-      el("investigation").hidden = document.querySelector(".masthead").hidden = !!result.ending;
+      el("investigation").hidden = !!result.ending;
       if (result.ending) {
         el("ending-recovery").append(el("recovery"), el("without-saving"));
         el("ending-text").textContent = result.ending;

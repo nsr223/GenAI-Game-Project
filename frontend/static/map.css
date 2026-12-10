@@ -158,47 +158,99 @@
   object-position: center 27%;
 }
 
+/* ---------- Phase 3: the ship map as a chart sheet in a dark brass frame ------------ */
+/* Width keeps the 16:9 chart, header and foot inside 90 % of the viewport height. */
 .ship-map-dialog {
   box-sizing: border-box;
-  width: min(1120px, calc(100vw - 24px));
+  width: min(1140px, 94vw, calc((90dvh - 138px) * 16 / 9 + 40px));
   max-width: none;
-  max-height: calc(100dvh - 24px);
-  padding: 0;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 16px 20px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid #bc9058;
-  border-radius: 5px;
-  background: #111c21;
-  color: #f3efe2;
+  border-radius: 8px;
+  color: #efe7d6;
+  background: linear-gradient(#18262b, #111c21);
+  box-shadow: inset 0 0 0 4px #111c21, inset 0 0 0 5px rgb(188 144 88 / .45), 0 40px 90px rgb(0 0 0 / .6);
 }
-
-.ship-map-dialog::backdrop { background: #111c21ce; }
+.ship-map-dialog[open] { animation: book-in .22s var(--ease, ease-out); }
+.ship-map-dialog::backdrop {
+  background: #0c151966;
+  -webkit-backdrop-filter: blur(6px) brightness(.45);
+  backdrop-filter: blur(6px) brightness(.45);
+}
 
 .ship-map-header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  background: #111c21;
+  gap: 18px;
+  padding: 2px 2px 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgb(188 144 88 / .3);
 }
-
-.ship-map-header h2 { margin: 0; }
+.ship-map-titles { min-width: 0; }
+.ship-map-titles .eyebrow { margin: 0 0 4px; color: #bc9058; }
+.ship-map-header h2 {
+  margin: 0;
+  color: #fbf5e8;
+  font: 400 calc(28px * var(--ui-scale, 1))/1 var(--display, Georgia, serif);
+  letter-spacing: -.01em;
+}
+.ship-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 3px auto;
+  color: #b9c2bb;
+  font: 500 12px/1.2 var(--sans, system-ui, sans-serif);
+}
+.ship-map-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ship-map-legend i { width: 10px; height: 10px; border-radius: 50%; }
+.legend-here i { background: #f1c78d; box-shadow: 0 0 0 2px #735126; }
+.legend-go i { border-radius: 2px; background: #183337; box-shadow: 0 0 0 1px #bc9058; }
+.legend-locked i { border-radius: 2px; background: #503e2b; box-shadow: 0 0 0 1px #c7682e; }
 
 .ship-map-close {
-  padding: .35em .75em;
-  border: 1px solid #bc9058;
-  border-radius: 3px;
-  color: #f3efe2;
-  background: #183337;
-  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 34px;
+  padding: 0 9px 0 11px;
+  border: 1px solid rgb(185 194 187 / .3);
+  border-radius: 8px;
+  color: #b9c2bb;
+  background: transparent;
+  font: 15px/1 var(--sans, system-ui, sans-serif);
   cursor: pointer;
 }
+.ship-map-close:hover { color: #f4d284; border-color: rgb(244 210 132 / .55); }
 
-.ship-map-content { overflow-x: auto; }
-
+/* The chart sheet: paper, a fine double rule, the 3-deck plan. */
+.ship-map-content {
+  overflow-x: auto;
+  border: 1px solid #c9bfa6;
+  outline: 4px double rgb(188 144 88 / .45);
+  outline-offset: 3px;
+  background: #f3efe2;
+}
 .ship-map-content .ship-map { min-width: 900px; }
+.ship-map-foot {
+  margin: 12px 2px 0;
+  color: #b9c2bb;
+  font: italic 400 calc(13.5px * var(--ui-scale, 1))/1.4 var(--serif, Georgia, serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ship-map-dialog[open] { animation: fade-in .12s linear; }
+}
+@media (prefers-contrast: more) {
+  .ship-map-dialog::backdrop { background: #0c1519; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ship-map-legend, .ship-map-foot, .ship-map-close { color: #efe7d6; }
+}
 
 .ship-map-cabins {
   display: flex;

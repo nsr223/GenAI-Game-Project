@@ -105,10 +105,23 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     if (id) {
       const topics = id === "topics-toggle";
       const options = topics ? state.view.topics.filter(t => t.npc === person.id) : state.view.evidence;
-      for (const option of options) {
+      for (const [index, option] of options.entries()) {
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = topics ? option.label : option.name;
+        button.className = "chip";
+        // Options 1–9 are numbered and can be picked with the number keys.
+        if (index < 9) {
+          const number = document.createElement("span");
+          number.className = "chip-n";
+          number.setAttribute("aria-hidden", "true");
+          number.textContent = String(index + 1);
+          button.append(number);
+          button.setAttribute("aria-keyshortcuts", String(index + 1));
+        }
+        const label = document.createElement("span");
+        label.className = "chip-label";
+        label.textContent = topics ? option.label : option.name;
+        button.append(label);
         button.onclick = () => submit(topics ? "topic" : "talk", option);
         choices.append(button);
       }
@@ -267,6 +280,17 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     if (button && e.detail <= 1) open(button.dataset.npc, false, button);
   });
   panel.addEventListener("cancel", e => { e.preventDefault(); leave(); });
+  // 1–9 pick the numbered topic or evidence option, unless the player is typing.
+  document.addEventListener("keydown", e => {
+    if (!panel.open || choices.hidden || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.repeat) return;
+    if (!/^[1-9]$/.test(e.key) || document.querySelector("dialog[open]:not(#dialogue)")) return;
+    if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    const choice = choices.querySelectorAll("button.chip")[Number(e.key) - 1];
+    if (!choice || pending) return;
+    e.preventDefault();
+    choice.focus({preventScroll: true});
+    choice.click();
+  });
   el("leave").onclick = leave;
   window.addEventListener("resize", () => {
     if (panel.open) transcript.scrollTop = transcript.scrollHeight;

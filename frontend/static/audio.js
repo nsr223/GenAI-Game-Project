@@ -290,20 +290,33 @@ function toggle() {
   muted = !muted;
   try { localStorage.setItem("audio.muted", muted ? "1" : "0"); } catch { /* not persisted */ }
   if (ctx) ramp(master.gain, muted ? 0 : 1, 0.2);
-  button.textContent = muted ? "Sound off" : "Sound on";
-  button.setAttribute("aria-pressed", String(!muted));
+  showState();
   start();
 }
 
+// The toggle lives in the HUD dock as a glyph button (aria-pressed carries on/off).
 const button = document.createElement("button");
 button.type = "button";
 button.id = "sound-toggle";
-button.textContent = muted ? "Sound off" : "Sound on";
-button.setAttribute("aria-pressed", String(!muted));
-button.title = "Music and sound effects";
-button.style.cssText = "position:fixed;right:1rem;bottom:1rem;z-index:50;font:inherit;font-size:.8rem;";
+button.setAttribute("aria-label", "Sound");
+const tip = document.createElement("span");
+tip.className = "tip";
+tip.setAttribute("aria-hidden", "true");
+button.innerHTML = '<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V5.5l10-2v12.5"/>' +
+  '<circle cx="6.5" cy="18.5" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>';
+button.append(tip);
+function showState() {
+  tip.textContent = muted ? "Sound off" : "Sound on";
+  button.setAttribute("aria-pressed", String(!muted));
+}
+showState();
 button.onclick = toggle;
-document.body.append(button);
+const dock = document.querySelector(".hud-dock");
+if (dock) dock.prepend(button);
+else {
+  button.style.cssText = "position:fixed;right:1rem;bottom:1rem;z-index:50;";
+  document.body.append(button);
+}
 
 // Browsers only allow sound after a user gesture.
 for (const type of ["pointerdown", "keydown"]) addEventListener(type, start, {once: true, capture: true});
