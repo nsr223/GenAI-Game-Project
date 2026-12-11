@@ -1,0 +1,143 @@
+{
+  "sleeping_room_a": {
+    "objects": {
+      "berth_olivia": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.69092,
+          0.4375,
+          1.0,
+          0.575
+        ]
+      },
+      "berth_maya": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.69092,
+          0.72917,
+          1.0,
+          0.94167
+        ]
+      },
+      "berth_lucas": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.0,
+          0.42917,
+          0.21875,
+          0.57292
+        ]
+      },
+      "berth_elena": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.0,
+          0.7375,
+          0.21973,
+          0.96042
+        ]
+      },
+      "personal_storage_olivia": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.38623,
+          0.61146,
+          0.44092,
+          0.77708
+        ]
+      },
+      "personal_storage_maya": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.38623,
+          0.77917,
+          0.44092,
+          0.93646
+        ]
+      },
+      "personal_storage_lucas": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.44336,
+          0.61146,
+          0.50586,
+          0.77708
+        ]
+      },
+      "personal_storage_elena": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.44336,
+          0.78021,
+          0.50586,
+          0.93646
+        ]
+      },
+      "crew_quarters": {
+        "phrases": [
+          "closed steel cabin door"
+        ],
+        "hint_box": [
+          0.23096,
+          0.31771,
+          0.35107,
+          0.93333
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          1255,
+          350
+        ],
+        "z_offset": 0.12,
+        "radius": 2.6,
+        "intensity": 0.5,
+        "color": [
+          1,
+          0.86,
+          0.63
+        ],
+        "flicker": "warm_sconce"
+      }
+    ],
+    "portholes": [
+      {
+        "px": [
+          893,
+          380
+        ],
+        "radius_px": 81,
+        "beam_dir": [
+          0.12,
+          -0.4,
+          0.91
+        ],
+        "range": 4.4
+      }
+    ],
+    "windows": [],
+    "people": {},
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
+    }
+  }
+}

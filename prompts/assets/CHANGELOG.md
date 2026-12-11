@@ -383,3 +383,11 @@ SAM 3 segmented local crops from the room albedos. The existing pane quad or por
 | Upper Stairs | `porthole glass` | 0.695 | 0.590 |
 
 All eleven requests resolved with the first text phrase. The fallback sequence is `sea visible through window` and `window pane` for the Bridge panes, `sea inside porthole` and `round window glass` for portholes, then the geometry-derived box prompt. Estimated cost was **$0.055** for eleven requests at $0.005 each. Regeneration used the local cache and made zero paid requests. [SAM 3 pricing](https://fal.ai/models/fal-ai/sam-3/image)
+
+## Task 39 · Shared sleeping rooms
+
+- [Room A v1](rooms/sleeping_room_a/v1.md) uses a cool mirrored layout with four berths, four closed lockers and a passage door. [Room B v1](rooms/sleeping_room_b/v1.md) adds the shared desk under a warm lamp.
+- [Crew Quarters v3](rooms/crew_quarters/v3.md) keeps the v2 camera and sconces and paints one cabin door on each side of the passage and an open exit to Main Corridor.
+- All three first-pass edits were selected. The berth, locker and closed-door phrases worked across the applicable rooms. `cabinet with wooden top` resolved the desk after `wood top writing desk` returned no mask. `open passage entrance` resolved the Crew Quarters exit after `open arched doorway` returned no mask.
+- Room A uses `porthole glass`. Room B uses `sea inside porthole` because `porthole glass` included the brass bezel. Both masks are trimmed to the measured glazing circle.
+- [Crew Quarters v4](rooms/crew_quarters/v4.md) moves both cabin doors deeper along the side walls so the 1440 × 900 viewport shows their full frames and handles. The first edit preserved the v3 camera, sconces, ceiling and central passage. SAM 3 remapped both cabin doors and the passage in two requests.
