@@ -383,3 +383,7 @@ SAM 3 segmented local crops from the room albedos. The existing pane quad or por
 | Upper Stairs | `porthole glass` | 0.695 | 0.590 |
 
 All eleven requests resolved with the first text phrase. The fallback sequence is `sea visible through window` and `window pane` for the Bridge panes, `sea inside porthole` and `round window glass` for portholes, then the geometry-derived box prompt. Estimated cost was **$0.055** for eleven requests at $0.005 each. Regeneration used the local cache and made zero paid requests. [SAM 3 pricing](https://fal.ai/models/fal-ai/sam-3/image)
+
+### Area music follow-up (12 Dec): shared sleeping rooms
+
+The private cabins (`cabin_*`) were replaced by the shared sleeping rooms A and B (#20, #30), but `audio.json` still mapped music and ambience to the old cabin IDs, so Room B (where the game starts) and Room A played the original investigation music. Both sleeping rooms now use the **living** variation like the crew quarters; the eight old `cabin_*` entries are removed. Their ambience was already set to the crew-quarters layer. Checked in headless Chrome: Room B → living, crew quarters → living.
