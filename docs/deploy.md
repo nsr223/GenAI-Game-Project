@@ -15,7 +15,7 @@ queue (POST, then an event stream that must reach the same process).
 | `LLM_PROVIDER` | `openrouter` |
 | `OPENROUTER_API_KEY` | your key from openrouter.ai/keys (set a **credit limit** on the key: the URL is public) |
 | `OPENROUTER_MODEL` | optional; default `deepseek/deepseek-v4.1-flash-1017`. Free until 15.12.2026: `meta/muse-ember-1.1:free` |
-| `OPENROUTER_REASONING` | optional; default `none` (thinking off). Use `default` if a model rejects it |
+| `OPENROUTER_REASONING` | optional; default `none` (thinking off). Models that require thinking fall back to `minimal` automatically; `default` sends nothing |
 | `SAVE_SECRET` | **required**: 32+ random characters, e.g. `openssl rand -hex 32`. Without it every instance signs saves with its own key and saves break |
 
 Never commit these values. After changing a variable, redeploy.

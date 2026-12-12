@@ -46,6 +46,22 @@ def test_openrouter_sends_reasoning_effort():
     assert seen["body"]["reasoning"] == {"effort": "none"}
 
 
+def test_openrouter_steps_up_when_reasoning_is_mandatory():
+    efforts = []
+
+    def reply(request):
+        effort = json.loads(request.content)["reasoning"]["effort"]
+        efforts.append(effort)
+        if effort == "none":
+            return httpx.Response(400, json={"error": {"message": "Reasoning is mandatory for this endpoint"}})
+        return httpx.Response(200, json={"choices": [{"message": {"content": "Asleep."}}]})
+
+    client = OpenRouterClient("sk", "m", transport=httpx.MockTransport(reply), reasoning_effort="none")
+    assert client.chat("S", MESSAGES) == "Asleep."
+    assert client.chat("S", MESSAGES) == "Asleep."
+    assert efforts == ["none", "minimal", "minimal"]
+
+
 def test_make_llm_openrouter_defaults_to_deepseek_without_thinking():
     client, label = make_llm({"OPENROUTER_API_KEY": "sk"})
     assert client.model == DEFAULT_OPENROUTER_MODEL == "deepseek/deepseek-v4.1-flash-1017"

@@ -47,6 +47,17 @@ class OpenRouterClient:
         self._http = httpx.Client(timeout=timeout, transport=transport)
 
     def chat(self, system_prompt: str, messages: list[dict]) -> str:
+        try:
+            return self._chat(system_prompt, messages)
+        except LLMError as exc:
+            # Some models can't switch thinking off (HTTP 400 "Reasoning is mandatory for this
+            # endpoint", e.g. meta/muse-ember-1.1:free). Fall back to the smallest effort for good.
+            if self.reasoning_effort != "none" or "reasoning is mandatory" not in str(exc).lower():
+                raise
+            self.reasoning_effort = "minimal"
+            return self._chat(system_prompt, messages)
+
+    def _chat(self, system_prompt: str, messages: list[dict]) -> str:
         payload = {
             "model": self.model,
             "messages": [{"role": "system", "content": system_prompt}, *messages],
