@@ -310,5 +310,11 @@
         }
       }
     ]
+  },
+  "cutscene": {
+    "voice_volume": 1.0,
+    "music_duck": 0.4,
+    "ambience_duck": 0.35,
+    "_comment": "Voiced cutscenes (cutscene.js, cutscenes.json). Voice lines live in voice/cutscenes/ and are loudness-normalised to -18 LUFS (true peak -2 dB); music and ambience duck to these factors while a cutscene runs."
   }
 }
