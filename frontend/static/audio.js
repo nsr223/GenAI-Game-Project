@@ -140,9 +140,20 @@ async function ambience(roomId) {
 }
 
 // ---- one-shot effects ---------------------------------------------------
-function play(name, volumeScale = 1) {
+// A sound never overlaps itself: playing it again (e.g. footsteps when the player changes
+// room twice in quick succession) quickly fades out the copy still playing and starts anew.
+const playing = new Map();
+let playTicket = 0;
+async function play(name, volumeScale = 1) {
   const fx = manifest?.sfx[name];
-  if (ctx && fx) voice(fx.file, sfxBus, {volume: fx.volume * volumeScale});
+  if (!ctx || !fx) return;
+  const ticket = ++playTicket;
+  playing.get(name)?.handle?.stop(0.04);
+  playing.set(name, {ticket, handle: null});
+  const handle = await voice(fx.file, sfxBus, {volume: fx.volume * volumeScale});
+  if (playing.get(name)?.ticket !== ticket) { handle?.stop(0.04); return; }  // superseded while loading
+  playing.set(name, {ticket, handle});
+  if (handle) handle.source.onended = () => { if (playing.get(name)?.ticket === ticket) playing.delete(name); };
 }
 
 // Inspecting an object: a sound that fits what it is, chosen from its name.
