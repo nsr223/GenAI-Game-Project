@@ -2,7 +2,13 @@
 
 Coding agent: Claude (Claude Opus 5.5) in a Claude cloud session with access to the repo. Scope: sprite prompts for Maya, Daniel, Olivia and Lucas; all music, ambience and sound effects; `frontend/static/audio.js`.
 
-My requests are quoted with spelling and wording cleaned up; the meaning is unchanged. Results and every generation prompt are logged in [`prompts/assets/CHANGELOG.md`](../../prompts/assets/CHANGELOG.md), with scripts in [`audio/`](audio/).
+My requests are quoted with spelling and wording cleaned up; the meaning is unchanged.
+
+This log has two layers:
+- **Sections 1–9:** my requests to the coding agent and what they led to.
+- **[Appendix](#appendix-every-generation-prompt):** links to every prompt the image, music and sound models received (57 versions), with its status.
+
+The round-by-round reasoning is in [`prompts/assets/CHANGELOG.md`](../../prompts/assets/CHANGELOG.md), and the scripts are in [`audio/`](audio/).
 
 ## 1. Sprite prompts for the remaining suspects (2026-11-25)
 - **Asked:**
@@ -81,3 +87,84 @@ My requests are quoted with spelling and wording cleaned up; the meaning is unch
 - **Say what you don't want.** Negative prompts ("hiss", "silence", "fast percussion") fixed more failures than rewording.
 - **Listen, don't only measure.** The thinking sound passed every measurement and still sounded wrong; one listening test fixed the selection rule.
 - **Give feedback as a target, not a feeling.** "More exciting" and "quite different but still a variation" could be turned into checks (tempo and drums; melody match and brightness), so each result could be tested before I heard it.
+
+## Appendix: every generation prompt
+
+Each link opens the exact prompt the model received, its settings, what came out and why it was kept or rejected. The prompts are reproducible with the specs and scripts in [`audio/`](audio/) (`spec_v1.json` … `spec_v9.json`).
+
+### Character sprites (image prompts, run by Erik)
+
+| Character | Prompts | Result |
+| --- | --- | --- |
+| Maya Chen | [v1](../../prompts/assets/characters/maya_chen/v1.md) → [v2](../../prompts/assets/characters/maya_chen/v2.md) | [portrait from v2](../../prompts/assets/characters/maya_chen/v2.webp), accepted first try |
+| Daniel Reyes | [v1](../../prompts/assets/characters/daniel_reyes/v1.md) → [v2](../../prompts/assets/characters/daniel_reyes/v2.md) | [portrait from v2](../../prompts/assets/characters/daniel_reyes/v2.webp), accepted first try |
+| Olivia Hart | [v1](../../prompts/assets/characters/olivia_hart/v1.md) → [v2](../../prompts/assets/characters/olivia_hart/v2.md) | [portrait from v2](../../prompts/assets/characters/olivia_hart/v2.webp), accepted first try |
+| Lucas Weber | [v1](../../prompts/assets/characters/lucas_weber/v1.md) → [v2](../../prompts/assets/characters/lucas_weber/v2.md) | [portrait from v2](../../prompts/assets/characters/lucas_weber/v2.webp), accepted first try |
+
+### Music (MusicGen, MusicGen-Melody)
+
+| Asset | Version | Status | Prompt (start) |
+| --- | --- | --- | --- |
+| accusation | [v1](../../prompts/assets/music/accusation/v1.md) | ✗ rejected | Tense dramatic build-up for a confrontation scene, insistent low string ostinato, deep … |
+| accusation | [v2](../../prompts/assets/music/accusation/v2.md) | ✓ selected | Slow-building tense orchestral underscore for a quiet confrontation, low cello and … |
+| accusation sting | [v1](../../prompts/assets/music/accusation_sting/v1.md) | ✓ selected | Short dramatic orchestral sting, one sudden deep brass and timpani hit followed by a … |
+| ending | [v1](../../prompts/assets/music/ending/v1.md) | ✓ selected | Melancholic resolution theme, slow solo piano with warm sustained strings, bittersweet … |
+| ending wrong | [v1](../../prompts/assets/music/ending_wrong/v1.md) | ✓ selected | Dark unresolved ending theme, low droning cello and double bass, dissonant sustained … |
+| evidence found | [v1](../../prompts/assets/music/evidence_found/v1.md) | ✓ selected | Short soft mysterious chime, three bell-like celesta and piano notes rising, a quiet … |
+| investigation bridge | [v1](../../prompts/assets/music/investigation_bridge/v1.md) | ✓ selected | Exuberant soaring orchestral variation of a mystery theme, sweeping strings, bold … |
+| investigation engine | [v1](../../prompts/assets/music/investigation_engine/v1.md) | ✓ selected | Exuberant driving industrial variation of a mystery theme, pounding metallic … |
+| investigation labs | [v1](../../prompts/assets/music/investigation_labs/v1.md) | ✓ selected | Exuberant shimmering electronic variation of a mystery theme, sparkling arpeggiated … |
+| investigation living | [v1](../../prompts/assets/music/investigation_living/v1.md) | ✓ selected | Exuberant warm jazzy variation of a mystery theme, lively upright piano, walking … |
+| investigation loop | [v1](../../prompts/assets/music/investigation_loop/v1.md) | ✓ selected | Minimal ambient underscore for a detective game, quiet and tense, soft low synth pad, … |
+| opening swell | [v1](../../prompts/assets/music/opening_swell/v1.md) | ✓ selected | Cinematic low string swell rising into a single deep piano note, ominous opening of a … |
+| present evidence | [v1](../../prompts/assets/music/present_evidence/v1.md) | ✓ selected | Short tense suspense stinger, a low piano cluster and a quick rising string swell, … |
+| title theme | [v1](../../prompts/assets/music/title_theme/v1.md) | replaced | Dark cinematic mystery theme for a murder investigation aboard a research ship in a … |
+| title theme | [v2](../../prompts/assets/music/title_theme/v2.md) | ✓ selected | Exciting cinematic thriller main theme for a murder mystery game at sea, driving … |
+| title theme | [v3](../../prompts/assets/music/title_theme/v3.md) | ✗ rejected | Exciting cinematic thriller main theme for a murder mystery game at sea, driving … |
+
+### Ambience and sound effects (AudioLDM)
+
+| Asset | Version | Status | Prompt (start) |
+| --- | --- | --- | --- |
+| aft work deck | [v1](../../prompts/assets/sfx/aft_work_deck/v1.md) | ✓ selected | Strong wind howling on an open ship deck with crashing waves and sea spray |
+| bridge | [v1](../../prompts/assets/sfx/bridge/v1.md) | ✓ selected | Radio static and short crackling radio transmissions, wind howling outside a ship's bridge |
+| chair scrape | [v1](../../prompts/assets/sfx/chair_scrape/v1.md) | ✓ selected | A metal chair being pulled back and scraping on a floor |
+| crew quarters | [v1](../../prompts/assets/sfx/crew_quarters/v1.md) | ✓ selected | Rain against a small porthole and the low creaking of a ship's hull inside a cabin |
+| door steel | [v1](../../prompts/assets/sfx/door_steel/v1.md) | ✗ rejected | A heavy metal door opening and closing with a latch clunk |
+| door steel | [v2](../../prompts/assets/sfx/door_steel/v2.md) | ✓ selected | A single heavy metal door closing with a loud latch clunk |
+| dry lab | [v1](../../prompts/assets/sfx/dry_lab/v1.md) | ✗ rejected | Quiet computer fans whirring and soft keyboard typing in a small office |
+| dry lab | [v2](../../prompts/assets/sfx/dry_lab/v2.md) | ✓ selected | Computer fans humming steadily in a small room with occasional keyboard typing |
+| editing room | [v1](../../prompts/assets/sfx/editing_room/v1.md) | ✓ selected | Steady low computer hum and quiet hard drive clicking in a small room |
+| engineering workshop | [v1](../../prompts/assets/sfx/engineering_workshop/v1.md) | ✗ rejected | Machinery rattling and metal tools clanking in an engine workshop |
+| engineering workshop | [v2](../../prompts/assets/sfx/engineering_workshop/v2.md) | ✓ selected | Steady low rumble of machinery in a ship engine room with an occasional metal clank |
+| equipment beeps | [v1](../../prompts/assets/sfx/equipment_beeps/v1.md) | ✗ rejected | Occasional soft electronic beeps from monitoring equipment in a quiet control room |
+| fluorescent buzz | [v1](../../prompts/assets/sfx/fluorescent_buzz/v1.md) | ✓ selected | Steady electrical buzzing hum of a fluorescent light tube |
+| footsteps metal | [v1](../../prompts/assets/sfx/footsteps_metal/v1.md) | ✓ selected | Footsteps walking on a metal floor |
+| hull groan | [v1](../../prompts/assets/sfx/hull_groan/v1.md) | ✓ selected | Deep metallic groan of a ship hull straining in heavy waves |
+| inspect device | [v1](../../prompts/assets/sfx/inspect_device/v1.md) | ✓ selected | Clicking buttons on an electronic device |
+| inspect drawer | [v1](../../prompts/assets/sfx/inspect_drawer/v1.md) | ✗ rejected | A metal cabinet drawer sliding open |
+| inspect drawer | [v2](../../prompts/assets/sfx/inspect_drawer/v2.md) | ✓ selected | A metal filing cabinet drawer rolling open on its rails and stopping with a soft clunk |
+| inspect paper | [v1](../../prompts/assets/sfx/inspect_paper/v1.md) | ✓ selected | Picking up and handling sheets of paper |
+| locked hint | [v1](../../prompts/assets/sfx/locked_hint/v1.md) | ✗ rejected | A single dull wooden knock |
+| locked hint | [v2](../../prompts/assets/sfx/locked_hint/v2.md) | ✓ selected | A dull thud of a fist knocking once on a heavy wooden door |
+| medical bay | [v1](../../prompts/assets/sfx/medical_bay/v1.md) | ✓ selected | Low ventilation hum and a soft refrigerator hum in a small clinic room |
+| mess hall | [v1](../../prompts/assets/sfx/mess_hall/v1.md) | ✓ selected | Rain against a window, quiet ship hum and the occasional clink of a coffee mug |
+| page turn | [v1](../../prompts/assets/sfx/page_turn/v1.md) | ✓ selected | Pages of a paper notebook being turned |
+| pen scratch | [v1](../../prompts/assets/sfx/pen_scratch/v1.md) | ✓ selected | Writing quickly with a pen on paper |
+| radar ping | [v1](../../prompts/assets/sfx/radar_ping/v1.md) | ✓ selected | A single soft sonar ping echoing on a ship's radar |
+| radio crackle | [v1](../../prompts/assets/sfx/radio_crackle/v1.md) | ✓ selected | Short burst of static crackle from a handheld walkie-talkie |
+| ship hum | [v1](../../prompts/assets/sfx/ship_hum/v1.md) | ✓ selected | Low constant hum of a ship engine and ventilation inside a steel vessel |
+| storm window | [v1](../../prompts/assets/sfx/storm_window/v1.md) | ✓ selected | Heavy rain and strong gale wind beating against a ship window, stormy sea waves |
+| thunder | [v1](../../prompts/assets/sfx/thunder/v1.md) | ✓ selected | Distant rolling thunder over the sea |
+| ui click | [v1](../../prompts/assets/sfx/ui_click/v1.md) | ✗ rejected | A single soft click of a ballpoint pen |
+| water lapping | [v1](../../prompts/assets/sfx/water_lapping/v1.md) | ✗ rejected | Water gently lapping and sloshing inside a small tank with an occasional drip |
+| water lapping | [v2](../../prompts/assets/sfx/water_lapping/v2.md) | ✓ selected | Slow calm water sloshing back and forth in a large tank, low and gentle |
+| wet lab | [v1](../../prompts/assets/sfx/wet_lab/v1.md) | ✗ rejected | Water pumps humming and water flowing through pipes in a laboratory, machinery hum |
+| wet lab | [v2](../../prompts/assets/sfx/wet_lab/v2.md) | ✓ selected | Low steady hum of a water pump with gentle water flowing through pipes, muffled … |
+
+### Thinking sound (Bark)
+
+| Asset | Version | Status | Notes |
+| --- | --- | --- | --- |
+| thinking hum | [v1](../../prompts/assets/voice/thinking_hum/v1.md) | replaced | 6 takes of `Hmmmmmmmm...`; picked by steadiest pitch, which sounded like a held note |
+| thinking hum | [v2](../../prompts/assets/voice/thinking_hum/v2.md) | ✓ selected | 32 takes of five thinking phrases; picked by pitch glide; 12 clips kept |
