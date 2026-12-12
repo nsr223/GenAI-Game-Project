@@ -36,25 +36,38 @@ def test_invalid_tokens_never_reach_decompression(monkeypatch):
             saves.unpack(broken, KEY)
 
 
+def test_unverified_unpack_reads_a_foreign_save_but_not_garbage():
+    token = saves.pack(Game.new().to_dict(), b"B" * 32)
+    with pytest.raises(saves.InvalidSave):
+        saves.unpack(token, KEY)
+    assert saves.unpack(token, KEY, verify=False)["version"] == 1
+    for broken in ["", "nonsense", token.replace("v1.", "v2."), "v1.!!!.00"]:
+        with pytest.raises(saves.InvalidSave):
+            saves.unpack(broken, KEY, verify=False)
+
+
 @pytest.mark.parametrize("raw", [b"x" * (saves.MAX_RAW + 1), b"invalid", json.dumps({"version": 99}).encode()])
 def test_signed_but_unusable_payload(raw):
     with pytest.raises(saves.InvalidSave):
         saves.unpack(sign(raw), KEY)
 
 
-def test_secret_lifetime_and_validation(monkeypatch, caplog):
+def test_secret_fallback_and_short_values(monkeypatch, caplog):
     monkeypatch.delenv("SAVE_SECRET", raising=False)
     first, notice = saves.startup_secret()
-    second, other_notice = saves.startup_secret()
-    assert len(first) >= 32 and first != second
-    assert notice and notice != other_notice
-    assert "saves end" in caplog.text
-    monkeypatch.setenv("SAVE_SECRET", "too short")
-    with pytest.raises(ValueError, match="32 bytes"):
-        saves.startup_secret()
+    assert len(first) == 32 and notice is None
+    assert "development key" in caplog.text
+    for blank in ("", "   "):
+        monkeypatch.setenv("SAVE_SECRET", blank)
+        assert saves.startup_secret() == (first, None)
+    monkeypatch.setenv("SAVE_SECRET", "42")
+    short, notice = saves.startup_secret()
+    assert len(short) == 32 and short != first and notice is None
+    monkeypatch.setenv("SAVE_SECRET", " 42 ")
+    assert saves.startup_secret()[0] == short
     monkeypatch.setenv("SAVE_SECRET", "s" * 32)
     assert saves.startup_secret() == (b"s" * 32, None)
-    assert "s" * 32 not in caplog.text
+    assert "s" * 32 not in caplog.text and "42" not in caplog.text
 
 
 @pytest.mark.parametrize("npc_count", [1, 6])

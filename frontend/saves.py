@@ -7,12 +7,12 @@ import hmac
 import json
 import logging
 import os
-import secrets
 import zlib
 
 MAX_TOKEN = 128 * 1024
 MAX_RAW = 512 * 1024
 MAX_CONVERSATION_MESSAGES = 60
+DEV_SECRET = "beneath-the-surface-dev"
 
 
 class InvalidSave(ValueError):
@@ -20,13 +20,16 @@ class InvalidSave(ValueError):
 
 
 def startup_secret() -> tuple[bytes, str | None]:
-    value = os.getenv("SAVE_SECRET")
-    if value in (None, ""):
-        logging.getLogger(__name__).warning("Temporary signing key: saves end when this server stops.")
-        return secrets.token_bytes(32), secrets.token_hex(16)
-    if value != value.strip() or len(value.encode()) < 32:
-        raise ValueError("SAVE_SECRET must be at least 32 bytes with no surrounding whitespace.")
-    return value.encode(), None
+    # Saves are single-player progress, so the signature only guards against corrupted tokens.
+    # Any value works, and an empty one falls back to a fixed development key so saves
+    # survive server restarts. Production should still set its own value.
+    value = (os.getenv("SAVE_SECRET") or "").strip()
+    if not value:
+        logging.getLogger(__name__).warning("SAVE_SECRET is not set: using the built-in development key.")
+        value = DEV_SECRET
+    key = value.encode()
+    # Stretch a short value to a full-length key; long values stay as they were so existing saves remain valid.
+    return (key if len(key) >= 32 else hashlib.sha256(b"beneath-the-surface.save." + key).digest()), None
 
 
 def pack_game(game, key: bytes) -> str:
@@ -63,12 +66,13 @@ def pack(data: dict, key: bytes) -> str:
     return token
 
 
-def unpack(token: str, key: bytes) -> dict:
+def unpack(token: str, key: bytes, *, verify: bool = True) -> dict:
+    """Read a save. verify=False accepts a save signed by another server (player import)."""
     if not isinstance(token, str) or len(token) > MAX_TOKEN or not token.isascii():
         raise InvalidSave()
     payload, _, tag = token.rpartition(".")
     expected = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(expected, tag) or not payload.startswith("v1."):
+    if (verify and not hmac.compare_digest(expected, tag)) or not payload.startswith("v1."):
         raise InvalidSave()
     try:
         compressed = base64.b64decode(payload[3:], altchars=b"-_", validate=True)
