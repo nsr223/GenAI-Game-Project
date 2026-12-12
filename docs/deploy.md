@@ -12,10 +12,10 @@ queue (POST, then an event stream that must reach the same process).
 
 | Name | Value |
 |---|---|
-| `LLM_PROVIDER` | `openrouter` |
+| `LLM_PROVIDER` | `openrouter` (the repo default is set in `.env.example`; production sets its own) |
 | `OPENROUTER_API_KEY` | your key from openrouter.ai/keys (set a **credit limit** on the key: the URL is public) |
-| `OPENROUTER_MODEL` | optional; default `deepseek/deepseek-v4.1-flash-1017`. Free until 15.12.2026: `meta/muse-ember-1.1:free` |
-| `OPENROUTER_REASONING` | optional; default `none` (thinking off). Models that require thinking (e.g. `meta/muse-ember-1.1:free`) fall back to `minimal` automatically. Avoid `default` there: thinking then uses up `LLM_MAX_TOKENS` and replies come back empty |
+| `OPENROUTER_MODEL` | the model to use, e.g. `deepseek/deepseek-v4.1-flash-1017` (cheap). Free until 15.12.2026: `meta/muse-ember-1.1:free` |
+| `OPENROUTER_REASONING` | recommended `none` (thinking off: faster, replies are not cut off). Models that require thinking (e.g. `meta/muse-ember-1.1:free`) are stepped up to `minimal` automatically. Empty sends nothing, then thinking can use up `LLM_MAX_TOKENS` and replies come back empty |
 | `SAVE_SECRET` | **required**: 32+ random characters, e.g. `openssl rand -hex 32`. Without it every instance signs saves with its own key and saves break |
 
 Never commit these values. After changing a variable, redeploy.

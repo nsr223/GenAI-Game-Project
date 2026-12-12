@@ -62,13 +62,13 @@ def test_openrouter_steps_up_when_reasoning_is_mandatory():
     assert efforts == ["none", "minimal", "minimal"]
 
 
-def test_make_llm_openrouter_defaults_to_deepseek_without_thinking():
+def test_make_llm_openrouter_model_and_reasoning_come_from_env():
     client, label = make_llm({"OPENROUTER_API_KEY": "sk"})
-    assert client.model == DEFAULT_OPENROUTER_MODEL == "deepseek/deepseek-v4.1-flash-1017"
-    assert client.reasoning_effort == "none" and DEFAULT_OPENROUTER_MODEL in label
-    client, _ = make_llm({"OPENROUTER_API_KEY": "sk", "OPENROUTER_MODEL": "meta/muse-ember-1.1:free",
-                          "OPENROUTER_REASONING": "default"})
-    assert client.model == "meta/muse-ember-1.1:free" and client.reasoning_effort is None
+    assert client.model == DEFAULT_OPENROUTER_MODEL == "anthropic/claude-haiku-5.5"
+    assert client.reasoning_effort is None and DEFAULT_OPENROUTER_MODEL in label
+    client, _ = make_llm({"OPENROUTER_API_KEY": "sk", "OPENROUTER_MODEL": "deepseek/deepseek-v4.1-flash-1017",
+                          "OPENROUTER_REASONING": "none"})
+    assert client.model == "deepseek/deepseek-v4.1-flash-1017" and client.reasoning_effort == "none"
 
 
 def test_openrouter_http_error_raises_llm_error():

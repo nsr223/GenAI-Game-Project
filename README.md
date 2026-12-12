@@ -29,7 +29,7 @@ Without uv: `python -m venv .venv && .venv/bin/pip install -r requirements-dev.t
 uv run python -m frontend.server
 ```
 
-The LLM defaults to OpenRouter with `deepseek/deepseek-v4.1-flash-1017` (see `.env.example`).
+The LLM provider and model are set in `.env` (see `.env.example`).
 Without an API key the game falls back to a fake model.
 
 ## Hosting

@@ -3,7 +3,7 @@
 Environment variables (see .env.example):
     LLM_PROVIDER        openrouter | gemini | fake   (default: openrouter)
     OPENROUTER_API_KEY, OPENROUTER_MODEL
-    OPENROUTER_REASONING   none (default: thinking off) | low | medium | high | default (= omit, model default)
+    OPENROUTER_REASONING   none (thinking off) | minimal | low | medium | high. Empty = omit (model default)
     GEMINI_API_KEY, GEMINI_MODEL
     GEMINI_THINKING_LEVEL  minimal (default) | low | medium | high | none (= omit, model default)
     LLM_TEMPERATURE     default 0.7
@@ -26,7 +26,7 @@ from .llm import FakeLLM, GeminiClient, OpenRouterClient
 log = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_OPENROUTER_MODEL = "deepseek/deepseek-v4.1-flash-1017"  # cheap; Lennart 2026-12-12
+DEFAULT_OPENROUTER_MODEL = "anthropic/claude-haiku-5.5"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"  # team choice 2026-12-02 (issue #14)
 
 
@@ -44,8 +44,8 @@ def make_llm(env: Mapping[str, str] | None = None) -> tuple[LLMClient, str]:
     if provider == "openrouter":
         key = env.get("OPENROUTER_API_KEY", "").strip()
         model = (env.get("OPENROUTER_MODEL") or DEFAULT_OPENROUTER_MODEL).strip()
-        reasoning = (env.get("OPENROUTER_REASONING") or "none").strip().lower()
-        reasoning_effort = None if reasoning in ("default", "omit") else reasoning
+        reasoning = (env.get("OPENROUTER_REASONING") or "").strip().lower()
+        reasoning_effort = None if reasoning in ("", "default", "omit") else reasoning
         if key:
             client = OpenRouterClient(
                 key, model, temperature=temperature, max_tokens=max_tokens, reasoning_effort=reasoning_effort,

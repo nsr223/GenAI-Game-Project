@@ -21,7 +21,9 @@ import uvicorn
 import yaml
 
 from frontend.server import app
-from tests.test_frontend_journal_tabs import enter_investigation, local_game, playwright
+from frontend.saves import pack_game
+from game import Game
+from tests.test_frontend_journal_tabs import SAVE_SECRET, SLOT, enter_investigation, local_game, playwright
 from tools import build_room_3d as builder
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,10 +48,13 @@ BUILT_ROOMS = (
     "lower_corridor",
     "upper_stairs",
     "lower_stairs",
+    "sleeping_room_a",
+    "sleeping_room_b",
 )
-PORTHOLE_ROOMS = {"mess_hall", "medical_bay", "wet_lab", "dry_lab", "upper_stairs"}
-# Rooms shown as a flat painting until they are rebuilt in 3D (Room B: shared sleeping room, World §3.6).
-FLAT_ROOMS = ("sleeping_room_b",)
+PORTHOLE_ROOMS = {
+    "mess_hall", "medical_bay", "wet_lab", "dry_lab", "upper_stairs",
+    "sleeping_room_a", "sleeping_room_b",
+}
 
 
 @pytest.fixture
@@ -175,19 +180,6 @@ def test_bounded_animation_masks_match_room_schema():
                 assert packed.getchannel(channel).getbbox() == tuple(ref["bounds_px"])
 
 
-@pytest.mark.parametrize("room_id", FLAT_ROOMS)
-def test_flat_rooms_map_every_object_and_exit(room_id):
-    yaml_room = yaml.safe_load(LOCATIONS_YAML.read_text(encoding="utf-8"))["locations"][room_id]
-    scenes_cfg = json.loads(SCENES_JSON.read_text(encoding="utf-8"))[room_id]
-    assert room_id not in json.loads(ROOMS_JSON.read_text(encoding="utf-8"))  # no 3D stage
-    assert scenes_cfg["image"] == f"/static/rooms/{room_id}/fallback.webp"
-    assert (ROOMS_DIR / room_id / "fallback.webp").is_file()
-    targets = set(yaml_room["objects"]) | set(yaml_room["connects_to"])
-    assert set(scenes_cfg) - {"image"} == targets
-    for left, top, width, height in (scenes_cfg[t] for t in targets):
-        assert 0 <= left and left + width <= 100 and 0 <= top and top + height <= 100
-
-
 @pytest.mark.parametrize("room_id", BUILT_ROOMS)
 def test_room_assets_and_yaml_ids_match(room_id):
     raw_yaml = yaml.safe_load(LOCATIONS_YAML.read_text())
@@ -235,11 +227,15 @@ def test_room_assets_and_yaml_ids_match(room_id):
         x0, y0, x1, y1 = spot["box"]
         assert 0 <= x0 < x1 <= 2048 and 0 <= y0 < y1 <= 960
         assert len(spot["polygon"]) >= 4, obj_id
+        if room_id == "crew_quarters" and obj_id in {"sleeping_room_a", "sleeping_room_b"}:
+            assert 320 <= x0 < x1 <= 1730, obj_id
 
     scenes_cfg = json.loads(SCENES_JSON.read_text())[room_id]
     assert scenes_cfg["image"] == f"/static/rooms/{room_id}/fallback.webp"
     for item_id in [*expected_objects, *yaml_room["connects_to"]]:
         assert item_id in scenes_cfg
+        left, top, width, height = scenes_cfg[item_id]
+        assert 0 <= left and left + width <= 100 and 0 <= top and top + height <= 100
 
     # Ensure Thomas Blake's pin in Mess Hall does not overlap the noticeboard.
     if room_id == "mess_hall":
@@ -933,10 +929,12 @@ def test_always_on_ocean_swell_and_pointer_parallax(webgl_browser, local_game):
         assert not errors
 
 
-def test_all_unlocked_3d_rooms_mount_and_hit_test(webgl_browser, local_game):
-    """Walk the full ship from flat Room B through all unlocked 3D rooms, corridors & stairwells."""
+def test_all_unlocked_3d_rooms_mount_and_hit_test(webgl_browser, local_game, content):
+    """Walk from Room B through the ship, including Room A with a seeded search grant."""
     route = [
-        (None, None),  # Room B, the start room, is a flat placeholder (FLAT_ROOMS)
+        ("sleeping_room_b", None),
+        ("crew_quarters", "crew_quarters"),
+        ("sleeping_room_a", "sleeping_room_a"),
         ("crew_quarters", "crew_quarters"),
         ("main_corridor", "main_corridor"),
         ("mess_hall", "mess_hall"),
@@ -958,6 +956,10 @@ def test_all_unlocked_3d_rooms_mount_and_hit_test(webgl_browser, local_game):
     with webgl_browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=1, reduced_motion="reduce") as page:
         errors = capture_errors(page)
         external = capture_external_requests(page, local_game)
+        game = Game.new(content=content)
+        game.state.personal_storage_search_authorized.append("personal_storage_elena")
+        token = pack_game(game, SAVE_SECRET.encode())
+        page.add_init_script(f"localStorage.setItem({SLOT!r}, {token!r})")
         enter_investigation(page, local_game)
 
         visited = set()
@@ -981,7 +983,7 @@ def test_all_unlocked_3d_rooms_mount_and_hit_test(webgl_browser, local_game):
                 assert hit == target_id, (check_room, target_id, hit)
             visited.add(check_room)
 
-        assert len(visited) == 12
+        assert visited == set(BUILT_ROOMS) - {"wet_lab"}
         assert not errors
         assert not external
 

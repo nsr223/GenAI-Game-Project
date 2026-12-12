@@ -81,7 +81,7 @@ def test_topic_refusal_and_evidence_are_engine_results(session):
     resumed = server.act({"action": "resume", "save": refused["save"]}, server.app.state.key,
                          server.app.state.content)
     assert resumed["history"] == refused["history"]
-    assert not model.calls
+    assert len(model.calls) == 1  # the plain question is voiced; the refused topic is not
 
 
 @pytest.mark.parametrize("message", ["", "  \t", "x" * 501, "🐟" * 501])

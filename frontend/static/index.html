@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/static/journal.css">
   <link rel="stylesheet" href="/static/case.css">
   <link rel="stylesheet" href="/static/map.css">
+  <link rel="stylesheet" href="/static/save-transfer.css">
   <script type="importmap">
   {
     "imports": {
@@ -223,6 +224,23 @@
           <dt><kbd>Esc</kbd></dt><dd>Close the open window or note, or open this menu</dd>
           <dt><kbd>?</kbd></dt><dd>Open this help</dd>
         </dl>
+      </section>
+      <hr>
+      <section class="option-group" id="save-transfer" aria-labelledby="save-transfer-title">
+        <p class="eyebrow" id="save-transfer-title">Save file</p>
+        <p class="fine">Export this investigation to continue it in another browser or on another device.</p>
+        <div class="save-buttons">
+          <button type="button" class="menu-button" id="save-export" disabled>Download save</button>
+          <button type="button" class="menu-button" id="save-copy" disabled>Copy save code</button>
+        </div>
+        <label class="save-code-label" for="save-code">Import a save code</label>
+        <textarea id="save-code" rows="3" spellcheck="false" autocomplete="off" placeholder="Paste a save code here"></textarea>
+        <div class="save-buttons">
+          <button type="button" class="menu-button" id="save-import" disabled>Import code</button>
+          <button type="button" class="menu-button" id="save-import-file" disabled>Import file…</button>
+        </div>
+        <input type="file" id="save-file" accept=".txt,text/plain" hidden>
+        <p class="fine" id="save-transfer-status" role="status" aria-live="polite"></p>
       </section>
       <hr>
       <button type="button" class="menu-button" id="title-open">Title screen</button>

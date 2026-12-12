@@ -69,7 +69,7 @@ def act(body, key, content, *, endpoint="action", voice=None):
         return BAD_ACTION
     action = body.get("action") if endpoint == "action" else endpoint
     token, target = body.get("save"), body.get("target")
-    if endpoint == "action" and action not in ("new", "resume", "move", "inspect", "review", "accuse"):
+    if endpoint == "action" and action not in ("new", "resume", "import", "move", "inspect", "review", "accuse"):
         return BAD_ACTION
     if action in ("move", "inspect", "topic", "talk", "review", "accuse"):
         if not isinstance(target, str) or not 0 < len(target) <= 128:
@@ -91,7 +91,8 @@ def act(body, key, content, *, endpoint="action", voice=None):
         case = secrets.token_hex(12)
     else:
         try:
-            data = unpack(token, key)
+            # An imported save may come from another server or SAVE_SECRET; it is re-signed below.
+            data = unpack(token, key, verify=action != "import")
             game = Game.from_dict(data, content=content, llm=voice)
             ending = data.get("closing_text")
             if game.state.game_over:
@@ -110,7 +111,7 @@ def act(body, key, content, *, endpoint="action", voice=None):
         if action == "new":
             return BAD_ACTION
 
-    if game.state.game_over and action != "resume":
+    if game.state.game_over and action not in ("resume", "import"):
         return {"error": "closed", "message": "The investigation is closed."}
 
     result = None
