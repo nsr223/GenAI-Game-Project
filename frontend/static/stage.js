@@ -19,6 +19,9 @@ const MESH_SEGMENTS_Y = 128;
 const SAFE_ASPECT = 16 / 9;
 const MAX_OVERSCAN = 1.12;
 const MAX_EXIT_SPREAD = 22;
+// The ambient animation is slow (swell, sea, flicker), so 30 fps looks the same as the
+// display rate and halves the GPU work on 60 Hz screens (more on 120/144 Hz).
+const FRAME_INTERVAL_MS = 1000 / 30;
 
 let roomIndexPromise;
 
@@ -1428,6 +1431,11 @@ export async function renderStage(id, model, initialPeople = []) {
 
       function tick(now) {
         frame = 0;
+        // Skip display frames until a 30 fps slot is due; the 2 ms slack keeps 60 Hz at exactly every other frame.
+        if (previous !== undefined && now - previous < FRAME_INTERVAL_MS - 2) {
+          frame = requestAnimationFrame(tick);
+          return;
+        }
         const delta = previous === undefined ? 0 : Math.min(now - previous, 50);
         previous = now;
         elapsedMs += delta;
@@ -1449,12 +1457,14 @@ export async function renderStage(id, model, initialPeople = []) {
 
       // Full-screen dialogs (journal, map, menu) pause rendering; the canvas keeps its last frame.
       let paused = false;
+      // A window without focus (another app or browser window in front) also stops the loop.
+      let unfocused = false;
 
       function motionChanged() {
         cancelAnimationFrame(frame);
         frame = 0;
         previous = undefined;
-        if (document.hidden || paused) return;
+        if (document.hidden || paused || unfocused) return;
         if (reduced.matches) {
           curX = curY = targetX = targetY = elapsedMs = 0;
           try { draw(); } catch { onFailure(); }
@@ -1495,6 +1505,13 @@ export async function renderStage(id, model, initialPeople = []) {
         try { draw(); } catch { onFailure(); }
       };
 
+      function focusChanged(event) {
+        const next = event.type === "blur";
+        if (next === unfocused) return;
+        unfocused = next;
+        motionChanged();
+      }
+
       pauseFn = () => {
         if (paused) return;
         paused = true;
@@ -1509,6 +1526,8 @@ export async function renderStage(id, model, initialPeople = []) {
       detach = () => {
         cancelAnimationFrame(frame);
         document.removeEventListener("visibilitychange", motionChanged);
+        window.removeEventListener("blur", focusChanged);
+        window.removeEventListener("focus", focusChanged);
         document.removeEventListener("game:lightning", onLightning);
         reduced.removeEventListener("change", motionChanged);
         container.removeEventListener("pointermove", pointerMoved);
@@ -1526,6 +1545,8 @@ export async function renderStage(id, model, initialPeople = []) {
       layer.prepend(canvas);
       syncSize();
       document.addEventListener("visibilitychange", motionChanged);
+      window.addEventListener("blur", focusChanged);
+      window.addEventListener("focus", focusChanged);
       document.addEventListener("game:lightning", onLightning);
       reduced.addEventListener("change", motionChanged);
       container.addEventListener("pointermove", pointerMoved);
