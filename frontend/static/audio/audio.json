@@ -313,8 +313,13 @@
   },
   "cutscene": {
     "voice_volume": 1.0,
-    "music_duck": 0.4,
-    "ambience_duck": 0.35,
-    "_comment": "Voiced cutscenes (cutscene.js, cutscenes.json). Voice lines live in voice/cutscenes/ and are loudness-normalised to -18 LUFS (true peak -2 dB); music and ambience duck to these factors while a cutscene runs."
+    "music_duck": 0.85,
+    "ambience_duck": 0.25,
+    "_comment": "Voiced cutscenes (cutscene.js, cutscenes.json). Voice lines live in voice/cutscenes/ (-18 LUFS). `music` maps each scene to a track in the music section (the tense accusation loop for the opening, the ending themes for the endings); music and ambience are scaled by the duck factors while a cutscene runs.",
+    "music": {
+      "intro": "accusation",
+      "ending_substantiated": "ending",
+      "ending_inconclusive": "ending_wrong"
+    }
   }
 }

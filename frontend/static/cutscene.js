@@ -148,5 +148,24 @@ el("replay-intro")?.addEventListener("click", () => {
   play("intro");
 });
 
+// Preview link for the team: /?cutscene=intro | ending_substantiated | ending_inconclusive.
+// Browsers only allow sound after a click, so the scene waits for one.
+const preview = new URLSearchParams(location.search).get("cutscene");
+if (preview) {
+  loaded.then(() => {
+    const scene = script?.cutscenes?.[preview];
+    if (!scene) return;
+    const start = () => { removeEventListener("pointerdown", start, true); removeEventListener("keydown", start, true); play(preview); };
+    addEventListener("pointerdown", start, {capture: true, once: true});
+    addEventListener("keydown", start, {capture: true, once: true});
+    const hint = document.createElement("p");
+    hint.className = "cutscene-preview-hint";
+    hint.textContent = "Cutscene preview: click anywhere to play “" + (scene.label || preview) + "”.";
+    document.body.append(hint);
+    document.addEventListener("game:cutscene-ended", () => hint.remove(), {once: true});
+    addEventListener("pointerdown", () => hint.remove(), {capture: true, once: true});
+  });
+}
+
 // For debugging and tests.
 window.gameCutscene = {play, playing: () => Boolean(playing), skip: () => playing?.stop()};

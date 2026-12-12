@@ -109,3 +109,20 @@ def test_cutscenes_stay_out_of_webdriver_sessions_by_default(browser, local_game
         enter_investigation(page, local_game)
         page.wait_for_timeout(800)
         assert page.locator("#cutscene").is_hidden()
+
+
+def test_preview_link_waits_for_a_click_and_uses_the_scene_music(browser, local_game):
+    with browser.new_page(viewport={"width": 1280, "height": 760}) as page:
+        page.goto(f"{local_game}/?cutscene=ending_inconclusive")
+        page.locator(".cutscene-preview-hint").wait_for()
+        assert page.locator("#cutscene").is_hidden()
+        page.mouse.click(640, 380)
+        page.locator("#cutscene").wait_for(state="visible")
+        page.wait_for_function("window.gameAudio.state().track === 'ending_wrong'")
+        assert page.locator(".cutscene-preview-hint").count() == 0
+
+
+def test_cutscene_music_is_declared_for_every_scene():
+    manifest = json.loads((STATIC / "audio/audio.json").read_text(encoding="utf-8"))
+    for scene in SCRIPT["cutscenes"]:
+        assert manifest["cutscene"]["music"][scene] in manifest["music"]

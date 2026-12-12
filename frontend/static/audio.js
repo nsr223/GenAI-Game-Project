@@ -297,6 +297,7 @@ function watch(node, attributes, callback) {
 }
 
 function currentScreen() {
+  if (el("cutscene")?.open) return manifest?.cutscene?.music?.[el("cutscene").dataset.scene] || "accusation";
   if (!el("title-screen").hidden) return "title";
   if (el("ending") && !el("ending").hidden) return el("ending").dataset.outcome === "substantiated" ? "ending" : "ending_wrong";
   if (el("case-file")?.open || el("decision")?.open) return "accusation";
@@ -377,7 +378,8 @@ watch(el("dialogue"), ["open"], () => { if (el("dialogue").open) play("chair_scr
 watch(el("case-file"), ["open"], () => { if (el("case-file").open && currentTrack !== "accusation") play("accusation_open"); syncMusic(); });
 watch(el("decision"), ["open"], syncMusic);
 watch(el("ending"), ["hidden", "data-outcome"], syncMusic);
-watch(el("cutscene"), ["open"], duck);
+watch(el("cutscene"), ["open"], () => { duck(); syncMusic(); });
+watch(el("cutscene"), ["data-scene"], syncMusic);
 watch(el("title-screen"), ["hidden"], () => {
   if (ctx && !el("cutscene")?.open) ramp(ambienceBus.gain, el("title-screen").hidden ? 1 : 0, 0.3);
   syncMusic();
