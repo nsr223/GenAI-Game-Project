@@ -5,7 +5,7 @@
 
 const base = "/static/audio/";
 const el = id => document.getElementById(id);
-let manifest, ctx, master, musicBus, ambienceBus, sfxBus;
+let manifest, ctx, master, musicBus, ambienceBus, sfxBus, lineBus;
 const buffers = new Map();
 let muted = false;
 try { muted = localStorage.getItem("audio.muted") === "1"; } catch { /* storage off: default on */ }
@@ -175,7 +175,7 @@ function scheduleEvent() {
   const [lo, hi] = cfg.interval_s;
   eventTimer = setTimeout(() => {
     const room = document.body.dataset.room;
-    const quiet = humActive || !el("title-screen")?.hidden || !el("ending")?.hidden || !room;
+    const quiet = humActive || !el("title-screen")?.hidden || !el("ending")?.hidden || el("cutscene")?.open || !room;
     if (!quiet) {
       const options = cfg.events.map(e => ({...e, weight: (e.rooms?.[room] ?? e.weight)})).filter(e => e.weight > 0);
       let pick = Math.random() * options.reduce((sum, e) => sum + e.weight, 0);
@@ -269,6 +269,28 @@ function stopHum() {
   hum?.stop(0.2); hum = null;
 }
 
+// ---- cutscene voice lines -------------------------------------------------
+// cutscene.js plays one pre-generated line at a time. Returns null when nothing will sound
+// (no audio yet, muted, file missing), so the cutscene falls back to a reading time.
+async function line(file) {
+  if (!ctx || muted || !file) return null;
+  if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+  const handle = await voice(file, lineBus, {volume: manifest?.cutscene?.voice_volume ?? 1, fadeIn: 0.03});
+  if (!handle) return null;
+  return {
+    ended: new Promise(resolve => { handle.source.onended = resolve; }),
+    stop: fade => handle.stop(fade ?? 0.2),
+  };
+}
+// Music and ship sounds sit under the voices while a cutscene runs.
+function duck() {
+  if (!ctx) return;
+  const on = el("cutscene")?.open;
+  const c = manifest?.cutscene || {};
+  ramp(musicBus.gain, on ? (c.music_duck ?? 0.4) : 1, on ? 0.8 : 1.5);
+  ramp(ambienceBus.gain, on ? (c.ambience_duck ?? 0.35) : (el("title-screen").hidden ? 1 : 0), on ? 0.8 : 1.5);
+}
+
 // ---- wiring to the UI ---------------------------------------------------
 function watch(node, attributes, callback) {
   if (node) new MutationObserver(callback).observe(node, {attributes: true, attributeFilter: attributes});
@@ -290,8 +312,9 @@ async function start() {
   master = ctx.createGain();
   master.gain.value = muted ? 0 : 1;
   master.connect(ctx.destination);
-  [musicBus, ambienceBus, sfxBus] = [0, 1, 2].map(() => { const g = ctx.createGain(); g.connect(master); return g; });
+  [musicBus, ambienceBus, sfxBus, lineBus] = [0, 1, 2, 3].map(() => { const g = ctx.createGain(); g.connect(master); return g; });
   ambienceBus.gain.value = el("title-screen").hidden ? 1 : 0;
+  if (el("cutscene")?.open) duck();
   manifest = await fetch(base + "audio.json").then(r => r.json()).catch(() => null);
   if (!manifest) return;
   syncMusic();
@@ -354,11 +377,12 @@ watch(el("dialogue"), ["open"], () => { if (el("dialogue").open) play("chair_scr
 watch(el("case-file"), ["open"], () => { if (el("case-file").open && currentTrack !== "accusation") play("accusation_open"); syncMusic(); });
 watch(el("decision"), ["open"], syncMusic);
 watch(el("ending"), ["hidden", "data-outcome"], syncMusic);
+watch(el("cutscene"), ["open"], duck);
 watch(el("title-screen"), ["hidden"], () => {
-  if (ctx) ramp(ambienceBus.gain, el("title-screen").hidden ? 1 : 0, 0.3);
+  if (ctx && !el("cutscene")?.open) ramp(ambienceBus.gain, el("title-screen").hidden ? 1 : 0, 0.3);
   syncMusic();
 });
 watch(el("journal"), ["open"], () => { if (el("journal").open) play("journal_open"); });
 
 // state() is for debugging and tests: the current music track and, for area music, the audible version.
-window.gameAudio = {play, music, toggle, state: () => ({track: currentTrack, zone: currentMusic?.zone ?? null})};
+window.gameAudio = {play, music, toggle, line, state: () => ({track: currentTrack, zone: currentMusic?.zone ?? null})};

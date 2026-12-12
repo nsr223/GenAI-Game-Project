@@ -1,0 +1,63 @@
+/* Voiced cutscenes (#cutscene): full-bleed picture, letterbox bars and a subtitle band.
+   Script and timing live in cutscene.js / cutscenes.json. */
+
+#cutscene {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; isolation: isolate;
+  background: var(--ink-900); color: var(--on-glass); cursor: pointer;
+}
+#cutscene::backdrop { background: var(--ink-900); }
+#cutscene[open] { animation: cutscene-in .6s ease-out; }
+@keyframes cutscene-in { from { opacity: 0; } }
+
+.cutscene-art {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  animation: cutscene-drift 24s ease-in-out infinite alternate;
+}
+@keyframes cutscene-drift { from { scale: 1.02; } to { scale: 1.09; translate: -1.2% -.6%; } }
+
+/* Letterbox bars and a gradient so the subtitle reads on any picture. */
+#cutscene::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(6 12 15 / .92) 0 9vh, transparent 9vh calc(100% - 26vh), rgb(6 12 15 / .55) calc(100% - 26vh)),
+    radial-gradient(ellipse at center, transparent 40%, rgb(6 12 15 / .55) 100%);
+}
+
+.cutscene-label {
+  position: absolute; top: 3.2vh; left: clamp(16px, 4vw, 48px); margin: 0;
+  color: var(--brass-hi); letter-spacing: .14em;
+}
+.cutscene-skip {
+  position: absolute; top: 2.4vh; right: clamp(16px, 4vw, 48px);
+  display: inline-flex; gap: 8px; align-items: center; padding: 7px 14px;
+  border: 1px solid var(--glass-edge); border-radius: 999px; background: var(--glass);
+  color: var(--on-glass); font: 500 13px/1 var(--mono); cursor: pointer;
+}
+.cutscene-skip:hover, .cutscene-skip:focus-visible { border-color: var(--brass); color: var(--brass-hi); }
+
+.cutscene-subtitle {
+  position: absolute; left: 50%; bottom: 6vh; translate: -50% 0;
+  width: min(54rem, calc(100vw - 32px)); text-align: center;
+}
+.cutscene-speaker {
+  margin: 0 0 8px; color: var(--brass-hi);
+  font: 600 calc(12px * var(--ui-scale, 1))/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase;
+}
+#cutscene-text {
+  margin: 0; text-wrap: balance; text-shadow: 0 2px 14px rgb(0 0 0 / .85);
+  font: 400 calc(25px * var(--ui-scale, 1))/1.45 var(--serif);
+}
+#cutscene[data-speaker="narrator"] #cutscene-text { font-style: italic; color: #e4dccb; }
+.cutscene-hint {
+  margin: 14px 0 0; color: var(--on-glass-faint); font: 400 12px/1 var(--mono); letter-spacing: .06em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cutscene[open], .cutscene-art { animation: none; }
+}
+@media (max-width: 640px) {
+  #cutscene-text { font-size: 19px; }
+  .cutscene-hint { display: none; }
+}
