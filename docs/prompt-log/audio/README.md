@@ -8,6 +8,7 @@ Everything needed to reproduce the game's music and sound. Results and reasons p
 | `hum.py`, `humloop.py` | Thinking hum v1: six Bark takes, steady-hum measurement, loop cutter (replaced) |
 | `hum2.py`, `hum2_male.py`, `trim_hum.py` | Thinking hum v2: thinking phrases across voice presets, first-sound trimming and pitch-glide shortlist |
 | `melody.py`, `variation_check.py` | Round 5: area variations with MusicGen-Melody (own chroma map), and the check that they stay variations |
+| `ui_test5.py` | Two room changes in quick succession: footsteps restart instead of overlapping |
 | `ui_test4.py` | Round 5 check: which version of the music is audible in each area |
 | `stage_layers.py` | Round 4: radar loop timed to the 3D radar sweep, beeps timed to the status lights |
 | `ui_test3.py` | Round 4 check: room detail layers start and stop together |
