@@ -2,7 +2,7 @@
 
 The whole game is one FastAPI/Gradio app (`frontend/server.py`). Vercel runs it as a single Python
 function (`[tool.vercel] entrypoint` in `pyproject.toml`, timeout in `vercel.json`) and serves
-`frontend/static/` from its CDN. The Hobby plan is free.
+`frontend/static/` from its CDN (`[tool.vercel.fastapi.static] cdn = true` in `pyproject.toml`). The function runs in Frankfurt (`regions` in `vercel.json`); the first request after a pause takes a few seconds (cold start). The Hobby plan is free.
 
 Why this works serverless: saves live in the browser (signed tokens), so the server keeps no state,
 and dialogue goes through the plain `POST /dialogue/talk|topic` route instead of Gradio's two-step
