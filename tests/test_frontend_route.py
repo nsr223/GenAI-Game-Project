@@ -55,22 +55,18 @@ def test_startup_key_retained_then_reloaded(client, monkeypatch):
         assert send(other, "resume", saved["save"])["error"] == "invalid_save"
 
 
-def test_temporary_save_notice_metadata(monkeypatch):
+def test_unset_secret_uses_a_stable_fallback(monkeypatch):
     monkeypatch.setattr("frontend.server.load_dotenv", lambda _: None)
     monkeypatch.delenv("SAVE_SECRET", raising=False)
-    with TestClient(app) as temporary:
-        fresh = send(temporary, "new")
-        assert fresh["temporary_save"]
-        moved = send(temporary, "move", fresh["save"], "crew_quarters")
-        assert moved["temporary_save"] == fresh["temporary_save"]
-    monkeypatch.setenv("SAVE_SECRET", "unit-test-key".ljust(32, "."))
-    with TestClient(app) as configured:
-        assert "temporary_save" not in send(configured, "new")
-    monkeypatch.setenv("SAVE_SECRET", "weak-canary")
-    with pytest.raises(ValueError, match="32 bytes") as error:
-        with TestClient(app):
-            pytest.fail("weak key accepted")
-    assert "weak-canary" not in str(error.value)
+    with TestClient(app) as first:
+        fresh = send(first, "new")
+        assert "temporary_save" not in fresh
+    with TestClient(app) as restarted:
+        assert send(restarted, "resume", fresh["save"])["view"] == fresh["view"]
+    monkeypatch.setenv("SAVE_SECRET", "42")
+    with TestClient(app) as short:
+        assert send(short, "resume", fresh["save"])["error"] == "invalid_save"
+        assert send(short, "resume", send(short, "new")["save"])["view"]
 
 
 def test_save_limit_leaves_prior_investigation_usable(client, monkeypatch):
@@ -94,3 +90,42 @@ def test_invalid_inputs(client):
     assert client.post("/action", content="[").json()["error"] == "invalid_action"
     for url in ("/docs", "/redoc", "/openapi.json"):
         assert client.get(url).status_code == 404
+
+
+def test_import_accepts_a_save_from_another_server_and_re_signs_it(client):
+    foreign_key = b"another-deployment-key".ljust(32, b".")
+    game = Game.new()
+    game.move("crew_quarters")
+    foreign = saves.pack(game.to_dict(), foreign_key)
+    assert send(client, "resume", foreign)["error"] == "invalid_save"
+    imported = send(client, "import", foreign)
+    assert imported["view"]["location"]["id"] == "crew_quarters"
+    assert imported["save"] != foreign
+    assert send(client, "resume", imported["save"])["view"] == imported["view"]
+
+
+def test_import_of_own_save(client):
+    fresh = send(client, "new")
+    moved = send(client, "move", fresh["save"], "crew_quarters")
+    assert send(client, "import", moved["save"])["view"] == moved["view"]
+
+
+def test_import_of_a_closed_investigation(content):
+    from copy import deepcopy
+    from frontend.server import act
+    from tests.helpers import goto
+    content = deepcopy(content)
+    content.rules["accusation"]["allow_continue_after_failure"] = False
+    game = Game.new(content=content)
+    goto(game, "bridge")
+    key, other = b"k" * 32, b"o" * 32
+    closed = act({"action": "accuse", "save": saves.pack_game(game, other), "target": "sarah_morgan"}, other, content)
+    assert closed["ending"]
+    reopened = act({"action": "import", "save": closed["save"]}, key, content)
+    assert reopened["ending"] == closed["ending"] and reopened["outcome"] == "inconclusive"
+    assert act({"action": "move", "save": reopened["save"], "target": "main_corridor"}, key, content)["error"] == "closed"
+
+
+def test_import_refuses_garbage(client):
+    for broken in ["", "not a save", "v1.AAAA.deadbeef", None, "x" * (MAX_TOKEN + 1)]:
+        assert send(client, "import", broken)["error"] == "invalid_save"
