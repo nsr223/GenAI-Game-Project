@@ -315,3 +315,16 @@ def test_reconstruction_requires_each_reviewed_item(game, missing):
     assert not game.state.flag("medical_reconstruction_available")
     assert game.review(missing).ok
     assert game.interact("discuss_reconstruction_with_olivia").ok
+
+
+def test_secured_wet_lab_door_adds_lead_until_authorized(game):
+    goto(game, "main_corridor")
+    assert "ask_for_wet_lab_access" not in [lead["id"] for lead in game.leads()]
+    result = game.move("wet_lab")
+    assert not result.ok
+    assert {"type": "lead_added", "id": "ask_for_wet_lab_access"} in result.events
+    _get_ev09_and_ev10(game)
+    do(game, "request_wet_lab_inspection")
+    leads = [lead["id"] for lead in game.leads()]
+    assert "ask_for_wet_lab_access" not in leads
+    assert "inspect_wet_lab_scene" in leads

@@ -13,6 +13,7 @@ Looks are PROPOSED, not canon. Replace a file with the approved version when it 
 | `rooms/wet_lab.webp`, `dry_lab`, `medical_bay`, `crew_quarters`, `editing_room`, `engineering_workshop` | Cells of `prompts/assets/concepts/rooms/v2.webp` | Square concept thumbnails (~385 px), cropped to 16:9 by CSS; hotspots auto-placed |
 | `characters/sarah_morgan.webp`, `thomas_blake.webp` | `prompts/assets/characters/<id>/v1.webp` | Transparent production sprites; differ from the concept sheet looks |
 | `characters/maya_chen.webp`, `daniel_reyes`, `olivia_hart`, `lucas_weber` | Figures of `prompts/assets/concepts/people/v2.webp` | Paper background removed automatically |
+| `brand/logo.svg` (+ `favicon-32.png`, `apple-touch-icon.png`) | Hand-drawn SVG, PNGs rendered from it | Porthole with a sounding line below the waterline; favicon and title-screen logo |
 
 Shared sleeping rooms (World §3.6) replaced the eight cabins:
 - **Room B** (`static/rooms/sleeping_room_b/`, the start room) shows the former player-cabin painting as a

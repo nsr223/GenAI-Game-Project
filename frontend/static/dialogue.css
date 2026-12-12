@@ -28,7 +28,9 @@ body:is([data-room="medical_bay"], [data-room="wet_lab"]) {
   --portrait-light: #a5b2b1; --portrait-mid: #687d80; --portrait-shadow: #35474e; --room-tint: #c4e2dc;
 }
 #dialogue.rail-dialog {
-  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  /* --vv-*: visual viewport from viewport.js, so the on-screen keyboard never covers the composer. */
+  position: fixed; inset: var(--vv-top, 0) 0 auto; width: 100vw; height: var(--vv-height, 100dvh);
+  max-width: none; max-height: none;
   margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent;
   color: var(--on-glass); color-scheme: dark;
 }
@@ -78,7 +80,7 @@ body:is([data-room="medical_bay"], [data-room="wet_lab"]) {
 
 /* Right: the rail. */
 .rail {
-  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; height: 100dvh;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; height: var(--vv-height, 100dvh);
   border-width: 0 0 0 1px; border-radius: 0; background: rgb(12 21 25 / .88);
   box-shadow: -24px 0 60px rgb(0 0 0 / .4); animation: rail-in .24s var(--ease);
 }
@@ -190,13 +192,15 @@ body:is([data-room="medical_bay"], [data-room="wet_lab"]) {
 @media (max-width: 760px), (max-height: 520px) {
   #dialogue.rail-dialog[open] { grid-template-columns: minmax(0, 1fr); align-items: end; }
   .talk-stage { display: none; }
-  .rail { height: auto; max-height: 100dvh; border-width: 1px 0 0; }
+  .rail { height: auto; max-height: var(--vv-height, 100dvh); border-width: 1px 0 0; }
   .dialogue-head { padding: 10px 14px 8px; }
   #speaker-name { font-size: calc(24px * var(--ui-scale)); }
   .transcript { min-height: 64px; max-height: 34dvh; padding: 8px 14px; }
   .rail-foot { gap: 6px; padding: 8px 14px 10px; }
   #choices { max-height: 22dvh; }
   .rail-hint { display: none; }
+  /* iOS zooms into inputs under 16px when they get focus. */
+  #question { font-size: max(16px, calc(15px * var(--ui-scale))); }
 }
 @media (prefers-reduced-motion: reduce) {
   #dialogue[open]::backdrop, #portrait, .rail, #lines li:last-child,
