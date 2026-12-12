@@ -43,13 +43,17 @@ def test_sarahs_briefing_is_the_canon_wording():
     assert _words(sarah[0]["text"]) == _words(canon)
 
 
-def test_endings_name_no_suspect():
-    """The inconclusive ending also follows wrong accusations, so neither ending may reveal the culprit."""
+def test_inconclusive_ending_names_no_suspect():
+    """The inconclusive ending follows any failed accusation, so it must not reveal the culprit."""
     names = ("maya", "chen", "daniel", "thomas", "olivia", "lucas")
-    for scene in ("ending_substantiated", "ending_inconclusive"):
-        for line in SCRIPT["cutscenes"][scene]["lines"]:
-            assert line["speaker"] in {"narrator", "sarah"}
-            assert not any(n in _words(line["text"]) for n in names)
+    for line in SCRIPT["cutscenes"]["ending_inconclusive"]["lines"]:
+        assert line["speaker"] in {"narrator", "sarah"}
+        assert not any(n in _words(line["text"]) for n in names)
+
+
+def test_substantiated_ending_only_narrator_and_sarah():
+    for line in SCRIPT["cutscenes"]["ending_substantiated"]["lines"]:
+        assert line["speaker"] in {"narrator", "sarah"}
 
 
 def _autoplay(page):

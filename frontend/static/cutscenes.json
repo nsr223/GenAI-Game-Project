@@ -10,55 +10,163 @@
     "intro": {
       "label": "Before dawn",
       "lines": [
-        {"speaker": "narrator", "image": "scenes/title_storm.webp", "audio": "voice/cutscenes/intro_01_narrator.ogg",
-         "text": "Wednesday, before dawn. A gale holds the RV Meridian four hundred kilometres west of Ireland.",
-         "tts": "[slowly] Wednesday, before dawn. [pause] A gale holds the RV Meridian four hundred kilometres west of Ireland."},
-        {"speaker": "narrator", "image": "rooms/dry_lab.webp", "audio": "voice/cutscenes/intro_02_narrator.ogg",
-         "text": "Last evening, Dr. Elena Fischer took you aside in the dry lab. She kept her voice low.",
-         "tts": "Last evening, Dr. Elena Fischer took you aside in the dry lab. [softly] She kept her voice low."},
-        {"speaker": "elena", "image": "rooms/dry_lab.webp", "audio": "voice/cutscenes/intro_03_elena.ogg",
-         "text": "M-17 doesn't add up. Compare the original readings with the results that went to the investors. I'll explain more tomorrow. I promise.",
-         "tts": "[serious] [worried] M-17 doesn't add up. [pause] Compare the original readings with the results that went to the investors. [pause] I'll explain more tomorrow. [warmly] I promise."},
-        {"speaker": "narrator", "image": "scenes/ending_storm.webp", "audio": "voice/cutscenes/intro_04_narrator.ogg",
-         "text": "Tomorrow never came. This morning, a cry tore through the ship.",
-         "tts": "[softly] Tomorrow never came. [pause] [dramatically] This morning, a cry tore through the ship."},
-        {"speaker": "lucas", "image": "rooms/wet_lab.webp", "audio": "voice/cutscenes/intro_05_lucas.ogg",
-         "text": "Help! Somebody, help! It's Elena… she's on the floor!",
-         "tts": "[shouting] Help! Somebody, HELP! [breathless] [panicked] It's Elena... she's on the floor!"},
-        {"speaker": "narrator", "image": "rooms/wet_lab.webp", "audio": "voice/cutscenes/intro_06_narrator.ogg",
-         "text": "You arrive last, slowed by the sea. The captain stands at the open door of the wet lab.",
-         "tts": "You arrive last, slowed by the sea. [pause] The captain stands at the open door of the wet lab."},
-        {"speaker": "sarah", "image": "rooms/wet_lab.webp", "audio": "voice/cutscenes/intro_07_sarah.ogg",
-         "text": "Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. She’s examining Elena now. Please leave the scene undisturbed.",
-         "tts": "[serious] [shaken] Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. [pause] She's examining Elena now. [firmly] Please leave the scene undisturbed."},
-        {"speaker": "narrator", "image": "rooms/bridge.webp", "audio": "voice/cutscenes/intro_08_narrator.ogg",
-         "text": "Then the captain returns to the bridge. You are left with Elena’s words, and six people who cannot leave the ship.",
-         "tts": "Then the captain returns to the bridge. [pause] You are left with Elena's words, and six people who cannot leave the ship."}
+        {
+          "speaker": "narrator",
+          "image": "scenes/title_storm.webp",
+          "audio": "voice/cutscenes/intro_01_narrator.ogg",
+          "text": "Wednesday, before dawn. A gale holds the RV Meridian four hundred kilometres west of Ireland.",
+          "tts": "[slowly] Wednesday, before dawn. [pause] A gale holds the RV Meridian four hundred kilometres west of Ireland."
+        },
+        {
+          "speaker": "narrator",
+          "image": "scenes/title_storm.webp",
+          "audio": "voice/cutscenes/intro_01b_narrator.ogg",
+          "text": "You boarded in Galway on Sunday, as an independent auditor sent by the consortium that funds this expedition. Your task: to check that the raw measurements really support what the project reports.",
+          "tts": "You boarded in Galway on Sunday, as an independent auditor sent by the consortium that funds this expedition. [pause] Your task: to check that the raw measurements really support what the project reports."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/mess_hall.webp",
+          "audio": "voice/cutscenes/intro_01c_narrator.ogg",
+          "text": "The project is called M-17, a method to help seawater absorb more carbon. Eight people are aboard: you, the lead scientist, Dr. Elena Fischer, and six others, all of them tied to the work in one way or another.",
+          "tts": "The project is called M-17, a method to help seawater absorb more carbon. [pause] Eight people are aboard: you, the lead scientist, Dr. Elena Fischer, and six others, all of them tied to the work in one way or another."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/dry_lab.webp",
+          "audio": "voice/cutscenes/intro_02_narrator.ogg",
+          "text": "Last evening, Dr. Elena Fischer took you aside in the dry lab. She kept her voice low.",
+          "tts": "Last evening, Dr. Elena Fischer took you aside in the dry lab. [softly] She kept her voice low."
+        },
+        {
+          "speaker": "elena",
+          "image": "rooms/dry_lab.webp",
+          "audio": "voice/cutscenes/intro_03_elena.ogg",
+          "text": "M-17 doesn't add up. The figures we sent to the investors don't match the original readings. Please compare them for me. I need to hear the people involved first, so I know what is a mistake and what is not. I'll explain more tomorrow. I promise.",
+          "tts": "[serious] [worried] M-17 doesn't add up. [pause] The figures we sent to the investors don't match the original readings. Please compare them for me. [pause] I need to hear the people involved first, so I know what is a mistake and what is not. [pause] I'll explain more tomorrow. [warmly] I promise."
+        },
+        {
+          "speaker": "narrator",
+          "image": "scenes/ending_storm.webp",
+          "audio": "voice/cutscenes/intro_04_narrator.ogg",
+          "text": "Tomorrow never came. This morning, a cry tore through the ship.",
+          "tts": "[softly] Tomorrow never came. [pause] [dramatically] This morning, a cry tore through the ship."
+        },
+        {
+          "speaker": "lucas",
+          "image": "rooms/wet_lab.webp",
+          "audio": "voice/cutscenes/intro_05_lucas.ogg",
+          "text": "Help! Somebody, help! It's Elena… she's on the floor!",
+          "tts": "[shouting] Help! Somebody, HELP! [breathless] [panicked] It's Elena... she's on the floor!"
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/wet_lab.webp",
+          "audio": "voice/cutscenes/intro_06_narrator.ogg",
+          "text": "You arrive last, slowed by the sea. The captain stands at the open door of the wet lab.",
+          "tts": "You arrive last, slowed by the sea. [pause] The captain stands at the open door of the wet lab."
+        },
+        {
+          "speaker": "sarah",
+          "image": "rooms/wet_lab.webp",
+          "audio": "voice/cutscenes/intro_07_sarah.ogg",
+          "text": "Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. She’s examining Elena now. Please leave the scene undisturbed.",
+          "tts": "[serious] [shaken] Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. [pause] She's examining Elena now. [firmly] Please leave the scene undisturbed."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/wet_lab.webp",
+          "audio": "voice/cutscenes/intro_07b_narrator.ogg",
+          "text": "Nobody has said how she died. Beyond the door, Olivia, the ship's medic, is still examining her. The storm will not break for hours. No one can leave the ship, and no one can come aboard.",
+          "tts": "Nobody has said how she died. [pause] Beyond the door, Olivia, the ship's medic, is still examining her. The storm will not break for hours. No one can leave the ship, and no one can come aboard."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/bridge.webp",
+          "audio": "voice/cutscenes/intro_08_narrator.ogg",
+          "text": "Then the captain returns to the bridge. You are left with Elena’s words, and six people who cannot leave the ship.",
+          "tts": "Then the captain returns to the bridge. [pause] You are left with Elena's words, and six people who cannot leave the ship."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/crew_quarters.webp",
+          "audio": "voice/cutscenes/intro_09_narrator.ogg",
+          "text": "Start by telling the captain what Elena told you. She can open doors that are closed to you. Talk to everyone. Keep notes in your journal. And when you can prove what happened, present your case to the captain.",
+          "tts": "Start by telling the captain what Elena told you. She can open doors that are closed to you. [pause] Talk to everyone. Keep notes in your journal. [pause] And when you can prove what happened, present your case to the captain."
+        }
       ]
     },
     "ending_substantiated": {
       "label": "Case recorded",
       "lines": [
-        {"speaker": "narrator", "image": "scenes/ending_dawn.webp", "audio": "voice/cutscenes/end_ok_01_narrator.ogg",
-         "text": "You lay out your reconstruction, piece by piece. The captain listens without a word.",
-         "tts": "You lay out your reconstruction, piece by piece. [pause] The captain listens without a word."},
-        {"speaker": "sarah", "image": "scenes/ending_dawn.webp", "audio": "voice/cutscenes/end_ok_02_sarah.ogg",
-         "text": "That’s enough. I’m recording all of it. Every piece. Nothing leaves this ship until the investigators are aboard.",
-         "tts": "[quietly] That's enough. [pause] I'm recording all of it. Every piece. [firmly] Nothing leaves this ship until the investigators are aboard."},
-        {"speaker": "narrator", "image": "scenes/ending_dawn.webp", "audio": "voice/cutscenes/end_ok_03_narrator.ogg",
-         "text": "The gale still hammers the hull. But it will break. Elena wanted someone outside the company to see what was really in the data. In the end, someone did.",
-         "tts": "The gale still hammers the hull. But it will break. [pause] [softly] Elena wanted someone outside the company to see what was really in the data. [long pause] In the end... someone did."}
+        {
+          "speaker": "narrator",
+          "image": "rooms/bridge.webp",
+          "audio": "voice/cutscenes/end_ok_01_narrator.ogg",
+          "text": "On the bridge, you lay out your reconstruction for the captain, piece by piece. Sarah listens without a word.",
+          "tts": "On the bridge, you lay out your reconstruction for the captain, piece by piece. [pause] Sarah listens without a word."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/dry_lab.webp",
+          "audio": "voice/cutscenes/end_ok_01b_narrator.ogg",
+          "text": "First, the motive. Dr. Maya Chen had been negotiating in secret to hand her improvement to a competitor, Nereid Technologies. Her own draft agreement says so. And Elena's notebook shows that Elena knew, and meant to stop it.",
+          "tts": "First, the motive. Dr. Maya Chen had been negotiating in secret to hand her improvement to a competitor, Nereid Technologies. [pause] Her own draft agreement says so. And Elena's notebook shows that Elena knew, and meant to stop it."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/editing_room.webp",
+          "audio": "voice/cutscenes/end_ok_01c_narrator.ogg",
+          "text": "Maya swore she never left her bed that night. But Lucas's camera caught her, by chance, inside the wet lab at about twenty-five to eleven.",
+          "tts": "Maya swore she never left her bed that night. [pause] But Lucas's camera caught her, by chance, inside the wet lab at about twenty-five to eleven."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/wet_lab.webp",
+          "audio": "voice/cutscenes/end_ok_01d_narrator.ogg",
+          "text": "Then the machine. The apparatus did fail: its cover came down at ten past eleven. But the cover could not have caused this injury, and Elena lay out of its reach. The machine only hid what had already happened.",
+          "tts": "Then the machine. The apparatus did fail: its cover came down at ten past eleven. [pause] But the cover could not have caused this injury, and Elena lay out of its reach. The machine only hid what had already happened."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/medical_bay.webp",
+          "audio": "voice/cutscenes/end_ok_01e_narrator.ogg",
+          "text": "And the blow itself. The wound is small and curved. It matches the round rim of the two kilo steel reference mass at the calibration station, put back in a hurry, with its label turned to the wall.",
+          "tts": "And the blow itself. The wound is small and curved. [pause] It matches the round rim of the two kilo steel reference mass at the calibration station, put back in a hurry, with its label turned to the wall."
+        },
+        {
+          "speaker": "sarah",
+          "image": "scenes/ending_dawn.webp",
+          "audio": "voice/cutscenes/end_ok_02_sarah.ogg",
+          "text": "Maya hasn't confessed. She doesn't have to. That's enough. I'm recording all of it. Every piece. Nothing leaves this ship until the investigators are aboard.",
+          "tts": "[quietly] Maya hasn't confessed. [pause] She doesn't have to. [firmly] That's enough. I'm recording all of it. Every piece. Nothing leaves this ship until the investigators are aboard."
+        },
+        {
+          "speaker": "narrator",
+          "image": "scenes/ending_dawn.webp",
+          "audio": "voice/cutscenes/end_ok_03_narrator.ogg",
+          "text": "The gale still hammers the hull. But it will break. Elena wanted someone outside the company to see what was really in the data. In the end, someone did.",
+          "tts": "The gale still hammers the hull. But it will break. [pause] [softly] Elena wanted someone outside the company to see what was really in the data. [long pause] In the end... someone did."
+        }
       ]
     },
     "ending_inconclusive": {
       "label": "Case inconclusive",
       "lines": [
-        {"speaker": "sarah", "image": "scenes/ending_storm.webp", "audio": "voice/cutscenes/end_open_01_sarah.ogg",
-         "text": "I’ve written down what you told me. But without anything to back it up, it’s only an account. I can’t do more with it.",
-         "tts": "[tired] I've written down what you told me. [sighs] But without anything to back it up, it's only an account. [quietly] I can't do more with it."},
-        {"speaker": "narrator", "image": "scenes/ending_storm.webp", "audio": "voice/cutscenes/end_open_02_narrator.ogg",
-         "text": "The storm will pass, and the investigators will come aboard. But whatever Elena found, for now, stays beneath the surface.",
-         "tts": "The storm will pass, and the investigators will come aboard. [pause] [softly] But whatever Elena found... for now, stays beneath the surface."}
+        {
+          "speaker": "sarah",
+          "image": "scenes/ending_storm.webp",
+          "audio": "voice/cutscenes/end_open_01_sarah.ogg",
+          "text": "I’ve written down what you told me. But without anything to back it up, it’s only an account. I can’t do more with it.",
+          "tts": "[tired] I've written down what you told me. [sighs] But without anything to back it up, it's only an account. [quietly] I can't do more with it."
+        },
+        {
+          "speaker": "narrator",
+          "image": "scenes/ending_storm.webp",
+          "audio": "voice/cutscenes/end_open_02_narrator.ogg",
+          "text": "The storm will pass, and the investigators will come aboard. But whatever Elena found, for now, stays beneath the surface.",
+          "tts": "The storm will pass, and the investigators will come aboard. [pause] [softly] But whatever Elena found... for now, stays beneath the surface."
+        }
       ]
     }
   }
