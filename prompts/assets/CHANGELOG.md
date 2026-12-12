@@ -387,3 +387,13 @@ All eleven requests resolved with the first text phrase. The fallback sequence i
 ### Area music follow-up (12 Dec): shared sleeping rooms
 
 The private cabins (`cabin_*`) were replaced by the shared sleeping rooms A and B (#20, #30), but `audio.json` still mapped music and ambience to the old cabin IDs, so Room B (where the game starts) and Room A played the original investigation music. Both sleeping rooms now use the **living** variation like the crew quarters; the eight old `cabin_*` entries are removed. Their ambience was already set to the crew-quarters layer. Checked in headless Chrome: Room B → living, crew quarters → living.
+
+## Voiced cutscenes (12 Dec): intro and both endings
+
+Request: pre-generated voices for an opening and an ending cutscene, with emotional direct speech. ElevenLabs `eleven_v4` with inline audio tags, four library voices (narrator, Elena, Lucas, Sarah), 13 lines × 2 takes.
+
+| Asset | Version | Reason | Selection |
+|---|---|---|---|
+| Cutscene voices (13 lines) | [v1](voice/cutscenes/v1.md) | First version; Sarah's line is her fixed briefing (Story §7.3), the rest is PROPOSED | 13 of 26 takes, picked by Whisper transcript (no tags read aloud, names and "M-17" clear); loudness-normalised to -18 LUFS |
+
+26 generations, 1,728 credits. Played by `frontend/static/cutscene.js` from `frontend/static/cutscenes.json`.
