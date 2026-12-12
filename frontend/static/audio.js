@@ -48,6 +48,34 @@ async function voice(file, bus, {loop = false, volume = 1, fadeIn = 0.02} = {}) 
   };
 }
 
+// ---- recorded NPC statements -----------------------------------------------
+// statements.js plays the pre-recorded voice of a fixed NPC statement. One line at a time:
+// a new line or hush() cuts the current one. Music dips while a line is spoken.
+let speech = null;
+async function speak(file, {volume = 1, musicDuck = 0.6} = {}) {
+  hush(0.15);
+  if (!ctx || muted || !file) return null;
+  if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+  const handle = await voice(file, sfxBus, {volume, fadeIn: 0.03});
+  if (!handle) return null;
+  speech = handle;
+  ramp(musicBus.gain, musicDuck, 0.5);
+  const ended = new Promise(resolve => {
+    handle.source.onended = () => {
+      if (speech === handle) { speech = null; ramp(musicBus.gain, 1, 1.2); }
+      resolve();
+    };
+  });
+  return {ended, stop: fade => handle.stop(fade ?? 0.2)};
+}
+function hush(fade = 0.25) {
+  if (!speech) return;
+  speech.stop(fade);
+  speech = null;
+  ramp(musicBus.gain, 1, 1.2);
+}
+window.gameSpeech = {speak, hush, speaking: () => Boolean(speech)};
+
 // ---- music --------------------------------------------------------------
 let currentMusic = null, currentTrack = null, musicTicket = 0;
 async function music(name, fade = 1.5) {
@@ -268,34 +296,6 @@ function stopHum() {
   clearTimeout(humTimer); humTimer = null;
   hum?.stop(0.2); hum = null;
 }
-
-// ---- recorded NPC statements -----------------------------------------------
-// statements.js plays the pre-recorded voice of a fixed NPC statement. One line at a time:
-// a new line or hush() cuts the current one. Music dips while a line is spoken.
-let speech = null;
-async function speak(file, {volume = 1, musicDuck = 0.6} = {}) {
-  hush(0.15);
-  if (!ctx || muted || !file) return null;
-  if (ctx.state === "suspended") await ctx.resume().catch(() => {});
-  const handle = await voice(file, sfxBus, {volume, fadeIn: 0.03});
-  if (!handle) return null;
-  speech = handle;
-  ramp(musicBus.gain, musicDuck, 0.5);
-  const ended = new Promise(resolve => {
-    handle.source.onended = () => {
-      if (speech === handle) { speech = null; ramp(musicBus.gain, 1, 1.2); }
-      resolve();
-    };
-  });
-  return {ended, stop: fade => handle.stop(fade ?? 0.2)};
-}
-function hush(fade = 0.25) {
-  if (!speech) return;
-  speech.stop(fade);
-  speech = null;
-  ramp(musicBus.gain, 1, 1.2);
-}
-window.gameSpeech = {speak, hush, speaking: () => Boolean(speech)};
 
 // ---- wiring to the UI ---------------------------------------------------
 function watch(node, attributes, callback) {
