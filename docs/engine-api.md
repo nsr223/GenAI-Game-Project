@@ -241,9 +241,10 @@ claim (topic: ask Maya where she was; fixed lie) + EV-18 (inspect editing_workst
 
 | Variable | Default | Notes |
 |---|---|---|
-| `LLM_PROVIDER` | `openrouter` | `openrouter`, `gemini` or `fake`. `.env.example` uses `gemini` (the team's key) |
+| `LLM_PROVIDER` | `openrouter` | `openrouter`, `gemini` or `fake`. `.env.example` uses `openrouter` since 2026-12-12 (hosted version) |
 | `OPENROUTER_API_KEY` | none | Without it the app falls back to FakeLLM |
-| `OPENROUTER_MODEL` | `anthropic/claude-haiku-5.5` | Any OpenRouter model ID |
+| `OPENROUTER_MODEL` | `deepseek/deepseek-v4.1-flash-1017` | Any OpenRouter model ID. Chosen 2026-12-12 for cost; `meta/muse-ember-1.1:free` is free until 15.12.2026 |
+| `OPENROUTER_REASONING` | `none` | Sent as `reasoning.effort` (thinking off, so it doesn't eat `LLM_MAX_TOKENS`). `default` = send nothing |
 | `GEMINI_API_KEY` | none | Sent as the `x-goog-api-key` header, never in the URL |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Team choice 2026-12-02 (issue #14): ~1 s replies with thinking `minimal`, all NPC leak probes pass. Measured the same day on one probe: `gemini-3.5-flash` ~38 s, `gemini-3.8-flash` rejects `minimal` (the client steps up to `low`) and was overloaded (503) |
 | `GEMINI_THINKING_LEVEL` | `minimal` | Thinking tokens count against `LLM_MAX_TOKENS`; with the model default, replies were cut off. `gemini-3.7-flash` needs `low`. `none` = model default |

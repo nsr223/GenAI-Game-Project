@@ -37,6 +37,22 @@ def test_openrouter_request_and_reply():
     assert body["model"] == "some/model"
     assert body["messages"][0] == {"role": "system", "content": "SYSTEM"}
     assert body["messages"][1:] == MESSAGES
+    assert "reasoning" not in body
+
+
+def test_openrouter_sends_reasoning_effort():
+    transport, seen = mock(lambda r: httpx.Response(200, json={"choices": [{"message": {"content": "Yes."}}]}))
+    OpenRouterClient("sk", "m", transport=transport, reasoning_effort="none").chat("S", MESSAGES)
+    assert seen["body"]["reasoning"] == {"effort": "none"}
+
+
+def test_make_llm_openrouter_defaults_to_deepseek_without_thinking():
+    client, label = make_llm({"OPENROUTER_API_KEY": "sk"})
+    assert client.model == DEFAULT_OPENROUTER_MODEL == "deepseek/deepseek-v4.1-flash-1017"
+    assert client.reasoning_effort == "none" and DEFAULT_OPENROUTER_MODEL in label
+    client, _ = make_llm({"OPENROUTER_API_KEY": "sk", "OPENROUTER_MODEL": "meta/muse-ember-1.1:free",
+                          "OPENROUTER_REASONING": "default"})
+    assert client.model == "meta/muse-ember-1.1:free" and client.reasoning_effort is None
 
 
 def test_openrouter_http_error_raises_llm_error():

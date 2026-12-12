@@ -27,6 +27,20 @@ def session(monkeypatch):
     factory.assert_called_once_with()
 
 
+def test_dialogue_route_answers_in_one_request(monkeypatch):
+    """The plain /dialogue route works without Gradio's queue, e.g. on a serverless host."""
+    monkeypatch.setattr(server, "make_llm", Mock(return_value=(FakeLLM(), "fake")))
+    with TestClient(server.app) as client:
+        state = client.post("/action", json={"action": "new"}).json()
+        for target in ("crew_quarters", "main_corridor", "mess_hall"):
+            state = client.post("/action", json={"action": "move", "save": state["save"], "target": target}).json()
+        reply = client.post("/dialogue/talk", json={"save": state["save"], "target": "thomas_blake",
+                                                    "message": "Hello.", "present": []}).json()
+        assert reply["save"] != state["save"] and reply["history"]["thomas_blake"]
+        assert client.post("/dialogue/accuse", json={"save": state["save"]}).json()["error"] == "invalid_action"
+        assert client.post("/dialogue/talk", content=b"{").json()["error"] == "invalid_action"
+
+
 def talk(state, message, npc="thomas_blake", present=()):
     return server.talk({"save": state["save"], "target": npc,
                         "message": message, "present": list(present)})

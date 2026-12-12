@@ -1,0 +1,8 @@
+.venv
+.env
+.claude
+docs
+tests
+tools
+__pycache__
+.pytest_cache

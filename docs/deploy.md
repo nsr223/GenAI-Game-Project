@@ -1,0 +1,40 @@
+# Hosting the game (Vercel)
+
+The whole game is one FastAPI/Gradio app (`frontend/server.py`). Vercel runs it as a single Python
+function (`[tool.vercel] entrypoint` in `pyproject.toml`, timeout in `vercel.json`) and serves
+`frontend/static/` from its CDN. The Hobby plan is free.
+
+Why this works serverless: saves live in the browser (signed tokens), so the server keeps no state,
+and dialogue goes through the plain `POST /dialogue/talk|topic` route instead of Gradio's two-step
+queue (POST, then an event stream that must reach the same process).
+
+## Environment variables (Vercel → Project → Settings → Environment Variables)
+
+| Name | Value |
+|---|---|
+| `LLM_PROVIDER` | `openrouter` |
+| `OPENROUTER_API_KEY` | your key from openrouter.ai/keys (set a **credit limit** on the key: the URL is public) |
+| `OPENROUTER_MODEL` | optional; default `deepseek/deepseek-v4.1-flash-1017`. Free until 15.12.2026: `meta/muse-ember-1.1:free` |
+| `OPENROUTER_REASONING` | optional; default `none` (thinking off). Use `default` if a model rejects it |
+| `SAVE_SECRET` | **required**: 32+ random characters, e.g. `openssl rand -hex 32`. Without it every instance signs saves with its own key and saves break |
+
+Never commit these values. After changing a variable, redeploy.
+
+## Deploying
+
+**A. From a checkout with the Vercel CLI** (no GitHub permissions needed):
+
+```bash
+npx vercel login          # once
+npx vercel link           # once: create/link the project
+npx vercel deploy --prod  # every time you want to publish the current checkout
+```
+
+**B. Automatic deploys from GitHub**: the repository owner installs the Vercel GitHub app for this
+repository; then import the repo in Vercel and set the production branch (e.g. `dev`).
+
+## Running it like Vercel locally
+
+```bash
+LLM_PROVIDER=fake SAVE_SECRET=$(openssl rand -hex 32) uv run uvicorn frontend.server:app
+```
