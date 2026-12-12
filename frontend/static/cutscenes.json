@@ -26,13 +26,6 @@
         },
         {
           "speaker": "narrator",
-          "image": "rooms/mess_hall.webp",
-          "audio": "voice/cutscenes/intro_01c_narrator.ogg",
-          "text": "The project is called M-17, a method to help seawater absorb more carbon. Eight people are aboard: you, the lead scientist, Dr. Elena Fischer, and six others, all of them tied to the work in one way or another.",
-          "tts": "The project is called M-17, a method to help seawater absorb more carbon. [pause] Eight people are aboard: you, the lead scientist, Dr. Elena Fischer, and six others, all of them tied to the work in one way or another."
-        },
-        {
-          "speaker": "narrator",
           "image": "rooms/dry_lab.webp",
           "audio": "voice/cutscenes/intro_02_narrator.ogg",
           "text": "Last evening, Dr. Elena Fischer took you aside in the dry lab. She kept her voice low.",
@@ -72,20 +65,6 @@
           "audio": "voice/cutscenes/intro_07_sarah.ogg",
           "text": "Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. She’s examining Elena now. Please leave the scene undisturbed.",
           "tts": "[serious] [shaken] Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. [pause] She's examining Elena now. [firmly] Please leave the scene undisturbed."
-        },
-        {
-          "speaker": "narrator",
-          "image": "rooms/wet_lab.webp",
-          "audio": "voice/cutscenes/intro_07b_narrator.ogg",
-          "text": "Nobody has said how she died. Beyond the door, Olivia, the ship's medic, is still examining her. The storm will not break for hours. No one can leave the ship, and no one can come aboard.",
-          "tts": "Nobody has said how she died. [pause] Beyond the door, Olivia, the ship's medic, is still examining her. The storm will not break for hours. No one can leave the ship, and no one can come aboard."
-        },
-        {
-          "speaker": "narrator",
-          "image": "rooms/bridge.webp",
-          "audio": "voice/cutscenes/intro_08_narrator.ogg",
-          "text": "Then the captain returns to the bridge. You are left with Elena’s words, and six people who cannot leave the ship.",
-          "tts": "Then the captain returns to the bridge. [pause] You are left with Elena's words, and six people who cannot leave the ship."
         },
         {
           "speaker": "narrator",
@@ -131,8 +110,8 @@
           "speaker": "narrator",
           "image": "rooms/medical_bay.webp",
           "audio": "voice/cutscenes/end_ok_01e_narrator.ogg",
-          "text": "And the blow itself. The wound is small and curved. It matches the round rim of the two kilo steel reference mass at the calibration station, put back in a hurry, with its label turned to the wall.",
-          "tts": "And the blow itself. The wound is small and curved. [pause] It matches the round rim of the two kilo steel reference mass at the calibration station, put back in a hurry, with its label turned to the wall."
+          "text": "And the blow itself. The injury is consistent with a strike from a heavy calibration object, like the two kilo steel reference mass at the calibration station. That mass had been put back in a hurry, and not the way it is normally kept.",
+          "tts": "And the blow itself. The injury is consistent with a strike from a heavy calibration object, like the two kilo steel reference mass at the calibration station. [pause] That mass had been put back in a hurry, and not the way it is normally kept."
         },
         {
           "speaker": "sarah",
