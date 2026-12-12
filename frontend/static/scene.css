@@ -371,7 +371,9 @@ body.reveal-markers .eye-level-room #hotspots .hotspot:not(.stage-edge) > .symbo
 .scene.eye-level-room #hotspots .stage-edge > .symbol.move::after {
   content: "BACK ·"; font: 600 .68em/1 var(--mono); letter-spacing: .08em;
 }
-.scene.eye-level-room #hotspots .stage-edge.locked > .symbol { color: var(--alert); }
+.scene.eye-level-room #hotspots .stage-edge.inspect > .hotspot-label::before { content: "Inspect · "; }
+.scene.eye-level-room #hotspots .stage-edge > .symbol.inspect::before { content: "🔍"; }
+.scene.eye-level-room #hotspots .stage-edge > .symbol.locked::before { content: "🔒"; }
 .scene.eye-level-room #hotspots .stage-edge:is(:hover, :focus-visible),
 body.reveal-markers .scene.eye-level-room #hotspots .stage-edge {
   background: rgb(24 38 43 / .94); border-color: var(--brass-hi);
