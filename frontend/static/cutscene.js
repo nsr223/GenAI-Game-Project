@@ -27,6 +27,8 @@ const autoplay = (() => {
 let script = null;
 const loaded = fetch("/static/cutscenes.json").then(r => r.json()).then(data => (script = data)).catch(() => null);
 
+// Preview links (/?cutscene=<name>) play only the named scene, never the automatic opening or ending.
+const preview = new URLSearchParams(location.search).get("cutscene");
 let playing = null;    // {advance(), stop()} while a scene runs
 let pendingIntro = null;
 
@@ -108,7 +110,7 @@ function titleShown() { return !el("title-screen").hidden; }
 
 async function playIntro() {
   const caseId = pendingIntro;
-  if (!caseId || titleShown() || playing) return;
+  if (!caseId || preview || titleShown() || playing) return;
   pendingIntro = null;
   markSeen(caseId, "intro");
   await play("intro");
@@ -128,7 +130,7 @@ dialog.addEventListener("keydown", event => {
 
 // ---- triggers ----------------------------------------------------------------
 document.addEventListener("game:result", ({detail: result}) => {
-  if (!autoplay || !result) return;
+  if (!autoplay || preview || !result) return;
   if (result.view?.turn === 0 && !result.ending && !wasSeen(result.case, "intro")) {
     pendingIntro = result.case;
     playIntro();
@@ -150,7 +152,6 @@ el("replay-intro")?.addEventListener("click", () => {
 
 // Preview link for the team: /?cutscene=intro | ending_substantiated | ending_inconclusive.
 // Browsers only allow sound after a click, so the scene waits for one.
-const preview = new URLSearchParams(location.search).get("cutscene");
 if (preview) {
   loaded.then(() => {
     const scene = script?.cutscenes?.[preview];
