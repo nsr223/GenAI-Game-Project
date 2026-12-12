@@ -395,5 +395,6 @@ Request: pre-generated voices for an opening and an ending cutscene, with emotio
 | Asset | Version | Reason | Selection |
 |---|---|---|---|
 | Cutscene voices (13 lines) | [v1](voice/cutscenes/v1.md) | First version; Sarah's line is her fixed briefing (Story §7.3), the rest is PROPOSED | 13 of 26 takes, picked by Whisper transcript (no tags read aloud, names and "M-17" clear); loudness-normalised to -18 LUFS |
+| Cutscene voices, 2 lines | [v2](voice/cutscenes/v2.md) | Listening feedback: Elena's line and the last intro line sounded too quiet and oddly whispered (`[whispers]`, `[softly]`) | Re-generated without whisper tags (4 generations, 300 credits); take a of each |
 
 26 generations, 1,728 credits. Played by `frontend/static/cutscene.js` from `frontend/static/cutscenes.json`.

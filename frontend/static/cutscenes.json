@@ -18,7 +18,7 @@
          "tts": "Last evening, Dr. Elena Fischer took you aside in the dry lab. [softly] She kept her voice low."},
         {"speaker": "elena", "image": "rooms/dry_lab.webp", "audio": "voice/cutscenes/intro_03_elena.ogg",
          "text": "M-17 doesn't add up. Compare the original readings with the results that went to the investors. I'll explain more tomorrow. I promise.",
-         "tts": "[whispers] M-17 doesn't add up. [nervous] Compare the original readings with the results that went to the investors. [pause] I'll explain more tomorrow. [warmly] I promise."},
+         "tts": "[serious] [worried] M-17 doesn't add up. [pause] Compare the original readings with the results that went to the investors. [pause] I'll explain more tomorrow. [warmly] I promise."},
         {"speaker": "narrator", "image": "scenes/ending_storm.webp", "audio": "voice/cutscenes/intro_04_narrator.ogg",
          "text": "Tomorrow never came. This morning, a cry tore through the ship.",
          "tts": "[softly] Tomorrow never came. [pause] [dramatically] This morning, a cry tore through the ship."},
@@ -33,7 +33,7 @@
          "tts": "[serious] [shaken] Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. [pause] She's examining Elena now. [firmly] Please leave the scene undisturbed."},
         {"speaker": "narrator", "image": "rooms/bridge.webp", "audio": "voice/cutscenes/intro_08_narrator.ogg",
          "text": "Then the captain returns to the bridge. You are left with Elena’s words, and six people who cannot leave the ship.",
-         "tts": "Then the captain returns to the bridge. [pause] You are left with Elena's words... [softly] and six people who cannot leave the ship."}
+         "tts": "Then the captain returns to the bridge. [pause] You are left with Elena's words, and six people who cannot leave the ship."}
       ]
     },
     "ending_substantiated": {
