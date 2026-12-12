@@ -26,8 +26,3 @@ addopts = "-ra"
 # Vercel (see docs/deploy.md): the game is one FastAPI/Gradio app in frontend/server.py.
 [tool.vercel]
 entrypoint = "frontend.server:app"
-
-# Serve frontend/static (mounted at /static) from Vercel's CDN with caching instead of through Python.
-# cdn = true is needed because Gradio adds middleware, which otherwise keeps static files in the function.
-[tool.vercel.fastapi.static]
-cdn = true
