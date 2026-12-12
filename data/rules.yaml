@@ -68,6 +68,14 @@ leads:
     when:
       evidence_collected: EV-00
     text: Elena asked you to compare the original M-17 readings with the investor-facing results.
+  - id: search_elena_belongings
+    # Story §7.3: Sarah's grant after hearing Elena's warning; playtest showed it left no journal trace.
+    when:
+      all_of:
+        - dry_lab_inspection_authorized
+        - not:
+            evidence_collected: EV-17
+    text: Sarah authorized you to investigate in the dry lab and to search Elena's belongings in Room A.
   - id: inspect_wet_lab_scene
     when:
       all_of:

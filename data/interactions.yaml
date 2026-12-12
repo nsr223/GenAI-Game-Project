@@ -438,6 +438,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: olivia_hart
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]
@@ -448,6 +449,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: lucas_weber
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]
@@ -458,6 +460,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: maya_chen
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]
@@ -468,6 +471,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: daniel_reyes
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]
@@ -478,6 +482,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: thomas_blake
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]
@@ -488,6 +493,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: sarah_morgan
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]

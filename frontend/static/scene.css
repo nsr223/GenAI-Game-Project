@@ -499,16 +499,15 @@ body:has(#ending:not([hidden])) .hud-dock > :not(#sound-toggle, #menu-open) { di
 
 /* ---------- Layer 2 · Observation caption (#observation) -----------------
    Hidden at rest; rises above the exit strip on inspect, locked doors and warnings.
-   The card lets clicks through to the room (only its controls take the pointer), so it
-   never blocks a hotspot that happens to sit behind it. */
+   The card takes the pointer, so a click on it never reaches a hotspot or exit hidden
+   behind it (playtest: clicking a field note triggered the exit underneath). */
 .caption {
   position: absolute; z-index: var(--z-caption); left: 50%; bottom: 104px; translate: -50% 0;
   width: min(46rem, calc(100vw - 2 * var(--gutter)));
   max-height: calc(100% - 104px - var(--hud-band) - 8px); overflow: auto; overscroll-behavior: contain;
   padding: 14px 18px 14px 22px; border-radius: 14px; color: var(--on-glass);
-  border-left: 3px solid var(--brass); pointer-events: none;
+  border-left: 3px solid var(--brass); pointer-events: auto;
 }
-.caption :is(button, .notes, a) { pointer-events: auto; }
 .caption.rise { animation: caption-rise .18s var(--ease); }
 @keyframes caption-rise { from { opacity: 0; transform: translateY(8px); } }
 .caption.warn, .caption.locked { border-left-color: var(--alert); }

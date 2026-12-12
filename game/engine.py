@@ -21,6 +21,8 @@ from .prompts import strip_tbd
 from .state import Claim, GameState
 
 log = logging.getLogger(__name__)
+# Topic effects that still let the NPC answer the question freely (nothing granted, nothing claimed).
+FREE_ANSWER_EFFECTS = {"collect_evidence"}
 
 
 @dataclass
@@ -236,6 +238,8 @@ class Game:
         The effects are deterministic. If the topic records a fixed (non-TBD) statement, the LLM
         then voices that statement in the conversation (``reply``); the recorded wording stays
         the engine's. Without an LLM, or if the call fails, ``message`` is ``result_text`` instead.
+        A plain question (effects only collect evidence) is answered freely by the NPC (``reply``)
+        next to ``result_text``; requests and TBD claims stay fixed text.
         """
         if (blocked := self._begin()) is not None:
             return blocked
@@ -251,8 +255,16 @@ class Game:
         if not ok:
             return ActionResult(False, inter.blocked_text, events=events)
         statement = next((e["text"] for e in events if e["type"] == "claim_recorded" and e["text"]), "")
-        reply = self._voice_statement(inter, statement) if statement else None
-        return ActionResult(True, "" if reply else inter.result_text, reply=reply, events=events)
+        if statement:
+            reply = self._voice_statement(inter, statement)
+            return ActionResult(True, "" if reply else inter.result_text, reply=reply, events=events)
+        # Plain questions (e.g. dinner: effects only collect evidence) are answered by the NPC in
+        # their own voice from their unlocked knowledge; result_text stays as the narration.
+        # Requests that grant something, and TBD claims, stay fixed text (NPC rules, rule 8).
+        if set(inter.effects) <= FREE_ANSWER_EFFECTS:
+            reply = self._voice_statement(inter, "")
+            return ActionResult(True, inter.result_text, reply=reply, events=events)
+        return ActionResult(True, inter.result_text, events=events)
 
     def talk(self, npc_id: str, message: str, present: Iterable[str] = ()) -> ActionResult:
         """Say something to an NPC who is present, optionally presenting collected evidence.
@@ -411,6 +423,7 @@ class Game:
 
     def _voice_statement(self, inter: Interaction, statement: str) -> str | None:
         """Let the LLM say a statement the engine has just recorded, in the NPC's own voice.
+        With an empty ``statement`` the NPC simply answers the topic's question from its prompt.
 
         The question and the reply join the conversation history like a normal exchange.
         Returns None (and leaves the history unchanged) without an LLM or if the call fails.

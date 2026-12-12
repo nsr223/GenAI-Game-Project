@@ -52,3 +52,19 @@ def test_second_npc_does_not_duplicate_ev20(content):
     do(game, "ask_thomas_about_dinner")
     do(game, "ask_olivia_about_dinner")
     assert game.state.collected_evidence_ids.count("EV-20") == 1
+
+
+@pytest.mark.parametrize("npc_id", SIX)
+def test_dinner_question_gets_a_voiced_answer(content, npc_id):
+    # Playtest: the dinner topics printed only "X tells you how they remember..." with no answer.
+    from backend.llm import FakeLLM
+
+    llm = FakeLLM(["We argued about M-17."])
+    game = Game.new(content=content, llm=llm)
+    result = do(game, f"ask_{npc_id.split('_')[0]}_about_dinner")
+    assert result.ok and result.reply == "We argued about M-17." and len(llm.calls) == 1
+    assert result.message  # the fixed narration stays next to the voiced answer
+    assert "still be good in a month" in llm.last_system_prompt
+    history = game.state.conversations[npc_id]
+    assert history[-2] == {"role": "user", "content": "What do you remember about dinner last night?"}
+    assert "EV-20" in game.state.collected_evidence_ids
