@@ -11,25 +11,19 @@ const limit = 500;
 const failedLine = "There is a pause. No answer comes.";
 
 async function queued(endpoint, body, signal) {
-  const path = "/gradio_api/call/" + endpoint;
-  const response = await fetch(path, {
-    method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({data: [body]}), signal
-  });
-  if (!response.ok) throw new Error("Queue unavailable");
-  const {event_id: id} = await response.json();
-  signal.throwIfAborted();
-  return new Promise((resolve, reject) => {
-    const stream = new EventSource(path + "/" + encodeURIComponent(id));
-    const close = () => { stream.close(); signal.removeEventListener("abort", abort); };
-    const abort = () => { close(); reject(new Error("Left conversation")); };
-    signal.addEventListener("abort", abort, {once: true});
-    stream.addEventListener("complete", event => {
-      close();
-      try { resolve(JSON.parse(event.data)[0]); } catch (error) { reject(error); }
+  // One plain request per exchange (no Gradio event stream), so it also works on serverless hosts.
+  let response;
+  try {
+    response = await fetch("/dialogue/" + endpoint, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body), signal
     });
-    stream.onerror = () => { close(); reject(new Error("Reply unavailable")); };
-  });
+  } catch (error) {
+    if (signal.aborted) throw new Error("Left conversation");
+    throw new Error("Reply unavailable");
+  }
+  if (!response.ok) throw new Error("Reply unavailable");
+  return response.json();
 }
 
 export function setupDialogue({currentSave, commit, canPlay, saving, refreshJournal}) {

@@ -389,7 +389,7 @@ def test_thomas_opens_full_viewport_rail_with_portrait_in_the_room(webgl_browser
         errors = capture_errors(page)
         external = capture_external_requests(page, local_game)
         asked = []
-        page.route("**/gradio_api/call/topic", lambda route: (asked.append(route.request.post_data_json), route.abort()))
+        page.route("**/dialogue/topic", lambda route: (asked.append(route.request.post_data_json), route.abort()))
         enter_room(page, local_game, "mess_hall")
         page.locator(".eye-level-room canvas").wait_for(timeout=15000)
         page.locator("#hotspots .stage-pin[data-npc=thomas_blake]").click()
@@ -433,12 +433,12 @@ def test_thomas_opens_full_viewport_rail_with_portrait_in_the_room(webgl_browser
         assert chips.first.get_attribute("aria-keyshortcuts") == "1"
         page.keyboard.press("1")
         page.wait_for_timeout(200)
-        assert asked and asked[0]["data"][0]["target"] == "thomas_blake"
+        assert asked and asked[0]["target"] == "thomas_blake"
 
         page.keyboard.press("Escape")
         page.locator("#dialogue").wait_for(state="hidden")
         assert page.evaluate("document.activeElement.dataset.npc") == "thomas_blake"
-        assert [e for e in errors if "gradio_api" not in e and "ERR_FAILED" not in e] == []
+        assert [e for e in errors if "/dialogue/" not in e and "ERR_FAILED" not in e] == []
         assert not external
 
 
