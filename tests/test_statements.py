@@ -1,4 +1,8 @@
-"""Recorded statements in the conversation: fixed wording in the record, voiced by the LLM in the chat."""
+"""Recorded statements in the conversation: fixed wording in the record, voiced by the LLM in the chat.
+
+These tests cover ``prompts.statement_delivery: llm``. The game itself ships with ``verbatim``
+(pre-recorded voice lines); that mode is tested in test_statement_voices.py.
+"""
 
 import dataclasses
 import shutil
@@ -19,6 +23,13 @@ QUESTION = "Where were you last night?"
 STATEMENT_HEADING = "## What you are telling the auditor now"
 ALREADY_TOLD = "## What you have already told the auditor"
 KEY = b"statement-fixture-only".ljust(32, b".")
+
+
+@pytest.fixture
+def content(content):
+    """The shipped content, with fixed statements voiced by the LLM instead of said verbatim."""
+    prompts = {**content.rules.get("prompts", {}), "statement_delivery": "llm"}
+    return dataclasses.replace(content, rules={**content.rules, "prompts": prompts})
 
 
 def section(prompt, heading):

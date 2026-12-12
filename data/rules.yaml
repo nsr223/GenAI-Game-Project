@@ -135,3 +135,7 @@ prompts:
   npc_template: prompts/system/npc_template/v2.md
   npc_statement: prompts/system/npc_statement/v2.md   # added on the turn a topic records a fixed statement
   history_turns: 12             # last N messages of a conversation sent to the LLM
+  # verbatim: a topic that records a fixed statement is answered with exactly that wording (it has a
+  # pre-recorded voice line, frontend/static/audio/statements.json), without an LLM call.
+  # llm: the LLM voices the statement in its own words (npc_statement prompt); the record keeps the wording.
+  statement_delivery: verbatim
