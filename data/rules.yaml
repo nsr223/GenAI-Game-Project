@@ -76,6 +76,15 @@ leads:
         - not:
             evidence_collected: EV-17
     text: Sarah authorized you to investigate in the dry lab and to search Elena's belongings in Room A.
+  - id: ask_for_wet_lab_access
+    # Playtest 2026-12-12: the locked door only offered a Sarah topic and left no journal trace.
+    when:
+      all_of:
+        - any_of:
+            - noticed: wet_lab
+            - noticed: lab_internal_door
+        - not: wet_lab_inspection_authorized
+    text: The captain has secured the wet lab. Ask Sarah for access; she will want a reason, such as what Olivia needs to compare.
   - id: inspect_wet_lab_scene
     when:
       all_of:

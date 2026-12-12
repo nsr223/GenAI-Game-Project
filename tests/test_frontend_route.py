@@ -36,8 +36,10 @@ def test_action_sequence(client):
     locked = next(e for e in result["view"]["exits"] if e["id"] == "wet_lab")
     refused = send(client, "move", result["save"], "wet_lab")
     assert refused["view"]["location"]["id"] == "main_corridor"
-    # The locked door also reveals a question for the captain (topic discovery).
-    assert refused["message"] == (locked["locked_text"] + "\nNew topic for Capt. Sarah Morgan · "
+    # The locked door also opens a lead and reveals a question for the captain (topic discovery).
+    assert refused["message"] == (locked["locked_text"] + "\nNew lead · The captain has secured the wet lab. "
+                                  "Ask Sarah for access; she will want a reason, such as what Olivia needs to compare."
+                                  "\nNew topic for Capt. Sarah Morgan · "
                                   "Explain Olivia's need for scene details and request wet-lab inspection")
     assert {"type": "topic_offered", "npc": "sarah_morgan",
             "label": "Explain Olivia's need for scene details and request wet-lab inspection"} in refused["events"]

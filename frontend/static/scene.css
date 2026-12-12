@@ -94,6 +94,7 @@ h3 { color: #48615e; margin: 16px 0 4px; }
 #title-screen.leaving { pointer-events: none; }
 body[data-layer="title"] .hud { display: none; }
 .title-copy { max-width: 48rem; }
+.title-logo { display: block; width: clamp(56px, 6vw, 76px); height: auto; margin: 0 0 18px; filter: drop-shadow(0 6px 18px rgb(0 0 0 / .45)); }
 .title-copy .eyebrow { color: var(--brass-hi); }
 #title-heading { margin: 10px 0 16px; font: 400 clamp(48px, 6vw, 76px)/1 var(--display); letter-spacing: -.025em; }
 #title-premise { margin: 0 0 27px; font: 400 clamp(18px, 1.45vw, 20px)/1.45 var(--serif); }
