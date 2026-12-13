@@ -337,6 +337,17 @@ interactions:
     result_text: You confront Daniel with the 23:10 cycle log.
     blocked_text: You show Daniel the log.
 
+  - id: daniel_confronted_with_fault_record
+    trigger: present
+    npc: daniel_reyes
+    evidence: EV-08
+    requires: {}
+    effects:
+      # Evidence §6.2: fault evidence plus confrontation counts, like the cycle log.
+      set_flags: [daniel_motive_investigated, daniel_shown_fault_record]
+    result_text: You confront Daniel with the open fault entry.
+    blocked_text: You show Daniel the fault entry.
+
   # ----------------------------------------------------------- Shown-flags (team decision 2026-12-02)
   # An NPC learns from a piece of evidence only when the player shows it to them. These presentations
   # set a shown-flag; the NPC's knowledge file gates the fact on that flag, not on the player owning it.
@@ -351,16 +362,121 @@ interactions:
     result_text: You tell Daniel what Olivia's comparison showed.
     blocked_text: You show Daniel Olivia's findings.
 
-  - id: sarah_shown_elena_notes
+  - id: sarah_shown_weather_note
     trigger: present
     npc: sarah_morgan
-    evidence: EV-17
+    evidence: EV-21
     requires: {}
     effects:
       set_flags: [sarah_shown_weather_note]
-    result_text: You show Sarah Elena's notebook, including the entry about her.
-    blocked_text: You show Sarah Elena's notebook.
-    tbd_note: Switch to EV-21 once it exists in data/evidence.yaml (it is an entry in the same notebook).
+    result_text: You show Sarah what Elena wrote about her.
+    blocked_text: You show Sarah Elena's note.
+
+  - id: daniel_shown_c2_note
+    trigger: present
+    npc: daniel_reyes
+    evidence: EV-06
+    requires: {}
+    effects:
+      set_flags: [daniel_shown_c2_note]
+    result_text: You show Daniel Elena's note on the C-2 trial.
+    blocked_text: You show Daniel Elena's note.
+
+  - id: thomas_shown_approval_record
+    trigger: present
+    npc: thomas_blake
+    evidence: EV-04
+    requires: {}
+    effects:
+      set_flags: [thomas_shown_approval_record]
+    result_text: You show Thomas the revision history with his edits and his approval.
+    blocked_text: You show Thomas the revision history.
+
+  - id: thomas_shown_pressure_message
+    trigger: present
+    npc: thomas_blake
+    evidence: EV-05
+    requires: {}
+    effects:
+      set_flags: [thomas_shown_pressure_message]
+    result_text: You show Thomas his own message to Elena.
+    blocked_text: You show Thomas the message.
+
+  # ----------------------------------------------------------- M-17, C-2 and Noah threads (issue #38)
+  - id: confront_thomas_m17
+    trigger: topic
+    label: Ask Thomas about the M-17 discrepancy
+    question: The original M-17 measurements don't match the investor summary. How do you explain that?
+    npc: thomas_blake
+    # Evidence §6.2: greeting Thomas or hearing gossip never counts as investigating his motive.
+    offered_when: m17_discrepancy_identified
+    requires: m17_discrepancy_identified
+    effects:
+      set_flags: [thomas_motive_investigated]
+    result_text: >
+      You lay the original M-17 measurements next to the investor summary. Thomas challenges the comparison,
+      then concedes that the summary leads with the strongest early runs and leaves out the later results.
+      He calls it a question of presentation and insists that a delay would have destroyed the financing.
+    blocked_text: Thomas asks what exactly you are comparing. Review the original measurements and the summary first.
+
+  - id: ask_sarah_about_c2
+    trigger: topic
+    label: Ask Sarah about the C-2 trial
+    question: What happened at the C-2 trial?
+    npc: sarah_morgan
+    offered_when: {evidence_collected: EV-06}
+    requires: {evidence_collected: EV-06}
+    effects:
+      collect_evidence: [EV-07]
+      record_claim:
+        topic: c2_trial
+        text: "There was a technical problem at C-2 about a year ago. Daniel told me the release had stopped and the situation was under control. Elena asked me about that old trial. I couldn't tell her much. I thought Daniel had dealt with it at the time."
+        tbd: true
+    result_text: >
+      Sarah remembers a technical problem at C-2 about a year ago. Daniel told her the release had stopped and
+      the situation was under control. When Elena asked her about it later, she couldn't add much: she thought
+      Daniel had dealt with it. You make a note of her account.
+    blocked_text: Sarah isn't sure which trial you mean.
+    tbd: [effects]
+    tbd_note: >
+      The account is canon (Sarah §4.1, §6). The claim is marked tbd only because the game says fixed
+      statements verbatim with a recorded voice and this line has no recording yet. Record it
+      (prompts/assets/voice/statements/), add it to statements.json, then drop the claim's tbd.
+
+  - id: ask_daniel_about_c2
+    trigger: topic
+    label: Ask Daniel about the C-2 trial
+    question: What happened at the C-2 trial?
+    npc: daniel_reyes
+    offered_when: daniel_shown_c2_note
+    # EV-07 card Q1 (team decision 2026-12-02): he admits it only with Elena's note on the table and after
+    # the fault evidence has already shaken him. Until then he plays it down (blocked_text).
+    requires:
+      all_of:
+        - daniel_shown_c2_note
+        - any_of: [daniel_shown_fault_record, daniel_shown_cycle_log]
+    effects:
+      # Only Daniel's own admission may set this (Evidence §4.2 EV-07).
+      set_flags: [daniel_coverup_involvement_supported]
+    result_text: >
+      Daniel stops playing it down. During the trial he overrode the safeguard that stops the dosing at low
+      water flow, sure he could watch it by hand. The flow dropped, the dosing went on, and plankton near the
+      discharge was harmed. He told Sarah it was under control, left the override out of his report and helped
+      keep the damage out of the final summary.
+    blocked_text: Daniel calls it an old monitoring irregularity, long dealt with. He won't say more.
+
+  - id: ask_olivia_about_noah
+    trigger: topic
+    label: Ask Olivia about Noah Bennett
+    question: What happened to Noah Bennett?
+    npc: olivia_hart
+    # Hidden until Elena's note names him, so the button doesn't reveal the name. Free chat always works.
+    offered_when: {evidence_collected: EV-23}
+    requires: {evidence_collected: EV-23}
+    effects:
+      collect_evidence: [EV-24]
+    result_text: Olivia tells you what happened to Noah Bennett, and what she left out of her report.
+    blocked_text: Olivia doesn't want to talk about that right now.
 
   - id: ask_sarah_discovery_exchange
     trigger: topic
