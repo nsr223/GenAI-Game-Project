@@ -333,3 +333,17 @@ Live walkthrough of all 9 rooms confirmed smooth 60 FPS rendering and clear dist
 - **Purpose:** PR #20/#30 replaced the private cabins with two shared four-person rooms (World §3.6), leaving Room B (start room) flat with a one-bunk painting, Room A unrendered, and Crew Quarters still showing eight cabin doors; 3 browser tests failed on `dev`.
 - **Technique:** 40 mm pinhole guides + `swatch/v1.webp` via `gpt-image-2.6-sunburst`; SHARP depth; SAM 3 hotspots for every berth, locker, desk and door; glass masks via Task 38 tooling. Crew Quarters repainted with two doors (v3), then v4 at user request because v3's doors were cut off by the 16:10 viewport.
 - **Result:** Rooms A and B and Crew Quarters in 3D at 60 FPS, every object separately clickable ([Room B](game-visuals/img/39-sleeping-room-b-frame.webp), [Room A](game-visuals/img/39-sleeping-room-a-frame.webp), [Crew Quarters](game-visuals/img/39-crew-quarters-frame.webp), [report](game-visuals/evidence/39-report.md)). 420/420 tests passed. About $0.35 in API calls.
+
+### 41. [Ship map shared sleeping rooms](game-visuals/41-map-crew-quarters.md)
+
+- **Purpose** — Bring the Deck 02 map and its location pins into line with the two shared sleeping rooms from Task 39.
+- **Edit** — One masked OpenAI image edit for Room A above and Room B below the passage, with two stacked bunk symbols and four lockers in each room and a desk in Room B. The lossless composite preserves every pixel outside the saved mask. Inspected at 1× and 3×. Estimated API cost $0.04223. [Image prompt and mask](../../prompts/assets/map/v3.md)
+- **Navigation** — The new Room A and Room B pins replace the eight cabin pins. Routes follow the pictured doorway openings. A regression test compares the map nodes with the location IDs in both directions.
+
+| Starting location | 1440 × 900 | 1280 × 720 |
+|---|---|---|
+| Room A | [Badge in upper room, route through upper door](game-visuals/img/41-room-a-1440x900.webp) | [Badge in upper room, route through upper door](game-visuals/img/41-room-a-1280x720.webp) |
+| Room B | [Badge in lower room, route through lower door](game-visuals/img/41-room-b-1440x900.webp) | [Badge in lower room, route through lower door](game-visuals/img/41-room-b-1280x720.webp) |
+| Crew Quarters | [Badge in passage, routes through both doors and to Main Corridor](game-visuals/img/41-crew-quarters-1440x900.webp) | [Badge in passage, routes through both doors and to Main Corridor](game-visuals/img/41-crew-quarters-1280x720.webp) |
+
+Full suite with `uv run --with playwright python -m pytest -q` reported **448 passed in 205.11s (0:03:25)**.

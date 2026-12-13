@@ -399,3 +399,7 @@ The private cabins (`cabin_*`) were replaced by the shared sleeping rooms A and 
 ## Fixed NPC statements voiced (12 Dec)
 
 - [voice/statements v1](voice/statements/v1.md): the 12 fixed NPC statements (whereabouts, discovery exchange, Olivia's refusal) as ElevenLabs `eleven_v4` lines in six character voices; Sarah and Lucas reuse their cutscene voices. 24 takes, picked by Whisper transcript, -18 LUFS. The NPC now says these statements word for word (`statement_delivery: verbatim`) so the text matches the voice.
+
+## Task 41 · Shared rooms on the ship map
+
+- [Map v3](map/v3.md) replaces the eight cabin cells in the Deck 02 artwork with two shared rooms. Room A sits above the passage and Room B below, matching the Crew Quarters scene. One masked edit produced the painting. The lossless composite preserves every decoded pixel outside the saved mask.
