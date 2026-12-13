@@ -29,19 +29,19 @@ def accuse(content, save, target, **extra):
 
 
 def test_failed_projection_is_identical_for_each_person_with_or_without_findings(content):
-    responses = set()
     for full in (False, True):
+        responses = set()
         game = bridge(content, full)
         save = pack_game(game, KEY)
         for person in game.view()["suspects"]:
             result = accuse(content, save, person["id"])
             saved = unpack(result.pop("save"), KEY)
             assert saved["state"]["accusations_made"] == [{"suspect": person["id"], "turn": 5}]
-            assert set(result) == {"message", "ending", "turn", "outcome"}
+            assert set(result) == {"message", "ending", "turn", "outcome", "case_feedback", "history"}
             assert bool(result["ending"]) == (full and person["id"] == content.rules["accusation"]["culprit"])
             if not result["ending"]:
                 responses.add(json.dumps(result))
-    assert len(responses) == 1
+        assert len(responses) == 1
 
 
 def test_inconclusive_is_restored_and_all_mutations_are_refused(content):
@@ -116,10 +116,10 @@ def test_failed_reactions_match_with_a_populated_notebook(browser, local_game, p
     goto(full, "bridge")
     early = bridge(content)
     early.state.turn = full.state.turn
-    screens = set()
     with browser.new_page(viewport={"width": 1280, "height": 720}) as page:
         enter_investigation(page, local_game)
         for game in (early, full):
+            screens = set()
             for person in game.view()["suspects"]:
                 if game is full and person["id"] == content.rules["accusation"]["culprit"]:
                     continue
@@ -133,7 +133,7 @@ def test_failed_reactions_match_with_a_populated_notebook(browser, local_game, p
                 page.locator("#decision-confirm").click()
                 playwright.expect(page.locator("#reaction")).to_be_focused()
                 screens.add(page.locator("#dialogue").aria_snapshot())
-    assert len(screens) == 1
+            assert len(screens) == 1
 
 
 def test_outcome_only_names_an_ending_the_text_already_shows(content):
@@ -151,3 +151,26 @@ def test_outcome_only_names_an_ending_the_text_already_shows(content):
         assert result["outcome"] == "inconclusive"
         resumed = act({"action": "resume", "save": result["save"]}, KEY, closing)
         assert resumed["outcome"] == "inconclusive"
+
+
+@pytest.mark.parametrize("missing", [
+    "maya_motive_established", "maya_alibi_contradicted",
+    "machinery_cause_excluded", "blunt_force_method_supported",
+])
+def test_feedback_only_requests_missing_proof_and_survives_reload(content, missing):
+    game = bridge(content, full=True)
+    game.state.flags[missing] = False
+    save = pack_game(game, KEY)
+    replies = set()
+    for suspect in game.view()["suspects"]:
+        response = accuse(content, save, suspect["id"])
+        feedback = response["case_feedback"]
+        replies.add(feedback)
+        for item in content.rules["accusation"]["feedback_requests"]:
+            assert (item["text"] in feedback) == (item["flag"] == missing)
+        assert not response["ending"]
+        assert response["outcome"] is None
+        resumed = act({"action": "resume", "save": response["save"]}, KEY, content)
+        assert resumed["history"]["sarah_morgan"][-1]["content"] == feedback
+        assert "case_feedback" not in resumed  # Reload must not replay the cutscene.
+    assert len(replies) == 1
