@@ -5,6 +5,7 @@ covered in test_statements.py.
 """
 
 import json
+import shutil
 import subprocess
 
 import pytest
@@ -106,15 +107,18 @@ def test_voice_lines_are_spoiler_free(manifest):
             assert term.lower() not in line["text"].lower(), line["id"]
 
 
-def test_voice_matching_in_the_browser_module(repo_root):
+def test_voice_matching_in_the_browser_module(repo_root, tmp_path):
     """statements.js finds a line only by NPC and exact wording (quotes and spacing ignored)."""
-    node = subprocess.run(["which", "node"], capture_output=True, text=True).stdout.strip()
+    node = shutil.which("node") or ""
     if not node:
         pytest.skip("Node is optional")
     manifest = (repo_root / "frontend/static/audio/statements.json").read_text(encoding="utf-8")
+    # A .mjs copy loads as an ES module on every Node version (and by file URL on Windows too).
+    module = tmp_path / "statements.mjs"
+    shutil.copyfile(repo_root / "frontend/static/statements.js", module)
     script = f"""
       globalThis.fetch = async () => ({{ok: true, json: async () => ({manifest})}});
-      const m = await import({json.dumps(str(repo_root / "frontend/static/statements.js"))});
+      const m = await import({json.dumps(module.resolve().as_uri())});
       await m.ready;
       const out = [
         m.lineFor("maya_chen", {json.dumps(MAYA_CLAIM)})?.id,
@@ -127,7 +131,8 @@ def test_voice_matching_in_the_browser_module(repo_root):
       ];
       console.log(JSON.stringify(out));
     """
-    result = subprocess.run([node, "--input-type=module", "-e", script], capture_output=True, text=True, check=True)
+    result = subprocess.run([node, "--input-type=module", "-e", script], capture_output=True, text=True,
+                            encoding="utf-8", check=True)
     assert json.loads(result.stdout) == [
         "ask_maya_whereabouts", "ask_maya_whereabouts", "discuss_reconstruction_with_olivia.blocked",
         None, None, None]

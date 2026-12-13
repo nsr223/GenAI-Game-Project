@@ -400,6 +400,12 @@ The private cabins (`cabin_*`) were replaced by the shared sleeping rooms A and 
 
 - [voice/statements v1](voice/statements/v1.md): the 12 fixed NPC statements (whereabouts, discovery exchange, Olivia's refusal) as ElevenLabs `eleven_v4` lines in six character voices; Sarah and Lucas reuse their cutscene voices. 24 takes, picked by Whisper transcript, -18 LUFS. The NPC now says these statements word for word (`statement_delivery: verbatim`) so the text matches the voice.
 
+### Effect levels (13 Dec): balanced against the NPC voices
+
+Playtest feedback: the sound when a conversation opens (chair scrape) and when the journal gets a new entry (pen scratch) were far too loud. All one-shots had been levelled by **peak**, but dense scratchy noise in the 1–4 kHz range sounds much louder than a click or chime at the same peak. Measured as heard in the game (EBU R128, loudest 0.4 s at the in-game volume, [`loudness.py`](../../docs/prompt-log/audio/loudness.py)), the scrape and the pen were only 2 dB under the recorded NPC voices (−12.5 LUFS), and inspecting papers was louder than the voices.
+
+Every effect volume in `audio.json` is now set from its measurement so it lands in a tier under the voices: **everyday sounds −26 LUFS** (chair, pen, papers, drawer, device, door, footsteps, page turn, locked thump), **story stings −21** (evidence found, presenting evidence, accusation, opening), **storm and ship events −24** (thunder, hull groan, radio), **click −30**. Biggest changes: papers −15 dB, pen −12 dB, chair −11 dB, door −10 dB. No audio files changed.
+
 ## Task 41 · Shared rooms on the ship map
 
 - [Map v3](map/v3.md) replaces the eight cabin cells in the Deck 02 artwork with two shared rooms. Room A sits above the passage and Room B below, matching the Crew Quarters scene. One masked edit produced the painting. The lossless composite preserves every decoded pixel outside the saved mask.

@@ -49,6 +49,12 @@ keyword_groups:
   wet_lab: [wet lab, wet laboratory, crime scene, the scene, where she died, where elena died]
   engineering_records: [record, records, log, logs, maintenance, terminal, apparatus, machine, machinery, fault, faults, service]
   footage: [footage, film, filming, filmed, camera, cameras, video, videos, recording, recordings, recorded, clip, clips]
+  # Asking someone where they were, in the player's own words (ask_in_chat on the whereabouts topics).
+  whereabouts: [where were you, where you were, where have you been, where had you been, where did you go,
+                where did you spend, whereabouts, alibi, what did you do last night, what were you doing last night,
+                what did you do after dinner, what were you doing after dinner, what did you do yesterday evening,
+                what were you doing yesterday evening, did you leave your room, did you leave the room,
+                when did you go to bed, account for your evening, account for last night]
 
 interactions:
   # ----------------------------------------------------------- Whereabouts (one per suspect)
@@ -57,6 +63,7 @@ interactions:
     trigger: topic
     label: Ask Maya where she was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: maya_chen
     requires: {}
     effects:
@@ -71,6 +78,7 @@ interactions:
     trigger: topic
     label: Ask Daniel where he was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: daniel_reyes
     requires: {}
     effects:
@@ -87,6 +95,7 @@ interactions:
     trigger: topic
     label: Ask Thomas where he was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: thomas_blake
     requires: {}
     effects:
@@ -103,6 +112,7 @@ interactions:
     trigger: topic
     label: Ask Sarah where she was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: sarah_morgan
     requires: {}
     effects:
@@ -119,6 +129,7 @@ interactions:
     trigger: topic
     label: Ask Olivia where she was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: olivia_hart
     requires: {}
     effects:
@@ -135,6 +146,7 @@ interactions:
     trigger: topic
     label: Ask Lucas where he was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: lucas_weber
     requires: {}
     effects:
