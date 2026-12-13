@@ -190,14 +190,14 @@
       "lines": [
         {
           "speaker": "sarah",
-          "image": "scenes/ending_storm.webp",
+          "image": "cutscenes/end_open_01.webp",
           "audio": "voice/cutscenes/end_open_01_sarah.ogg",
           "text": "I’ve written down what you told me. But without anything to back it up, it’s only an account. I can’t do more with it.",
           "tts": "[tired] I've written down what you told me. [sighs] But without anything to back it up, it's only an account. [quietly] I can't do more with it."
         },
         {
           "speaker": "narrator",
-          "image": "scenes/ending_storm.webp",
+          "image": "cutscenes/end_open_02.webp",
           "audio": "voice/cutscenes/end_open_02_narrator.ogg",
           "text": "The storm will pass, and the investigators will come aboard. But whatever Elena found, for now, stays beneath the surface.",
           "tts": "The storm will pass, and the investigators will come aboard. [pause] [softly] But whatever Elena found... for now, stays beneath the surface."
