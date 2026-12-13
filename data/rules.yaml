@@ -32,6 +32,7 @@ initial_state:
     sarah_shown_weather_note: false
     sarah_shown_recording: false
     engine_room_escort_granted: false   # no route designed yet (World §4.1); keeps engine_room closed
+    equipment_storage_opened: false     # nothing to find there; keeps equipment_storage (and the aft deck) closed
   # Personal storage the player may search (World §5.2). Their own belongings from the start (Story §7.3).
   personal_storage_search_authorized: [personal_storage_player]
 
