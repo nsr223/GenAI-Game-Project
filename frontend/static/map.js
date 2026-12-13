@@ -2,9 +2,8 @@ export const TRAVERSAL_ROOMS = new Set(["main_corridor", "lower_corridor", "uppe
 
 const point = (x, y) => ({x: x * 100 / 2048, y: y * 100 / 1152});
 const room = (x, y, deck, label) => ({...point(x, y), deck, label});
-const cabin = (x, y, label) => room(x, y, [2], label);
 
-// Coordinates are measured on the 2048 × 1152 master and stored as percentages.
+// Coordinates use the 2048 × 1152 plan grid and are stored as percentages.
 export const SHIP_MAP_NODES = {
   bridge: room(232, 212, [3], "Bridge"),
   upper_stairs: room(422, 514, [2, 3], "Upper stairs"),
@@ -13,7 +12,9 @@ export const SHIP_MAP_NODES = {
   dry_lab: room(916, 477, [2], "Dry Laboratory"),
   mess_hall: room(1120, 477, [2], "Mess Hall"),
   medical_bay: room(737, 661, [2], "Medical Bay"),
-  crew_quarters: room(1554, 554, [2], "Crew Quarters"),
+  crew_quarters: room(1349, 554, [2], "Crew Quarters"),
+  sleeping_room_a: room(1600, 477, [2], "Room A"),
+  sleeping_room_b: room(1600, 636, [2], "Room B"),
   editing_room: room(1036, 638, [2], "Editing Room"),
   lower_stairs: room(566, 604, [1, 2], "Lower stairs"),
   lower_corridor: room(908, 947, [1], "Lower corridor"),
@@ -21,14 +22,6 @@ export const SHIP_MAP_NODES = {
   engine_room: room(750, 869, [1], "Engine Room"),
   equipment_storage: room(1100, 1028, [1], "Equipment Storage"),
   aft_work_deck: room(1604, 1031, [1], "Aft Working Deck"),
-  cabin_player: cabin(1311, 479, "Your cabin"),
-  cabin_elena: cabin(1473, 479, "Elena's cabin"),
-  cabin_sarah: cabin(1635, 479, "Captain's cabin"),
-  cabin_daniel: cabin(1797, 479, "Daniel's cabin"),
-  cabin_maya: cabin(1311, 625, "Maya's cabin"),
-  cabin_thomas: cabin(1473, 625, "Thomas's cabin"),
-  cabin_olivia: cabin(1635, 625, "Olivia's cabin"),
-  cabin_lucas: cabin(1797, 625, "Lucas's cabin"),
 };
 
 const decks = [
@@ -47,6 +40,12 @@ const mainStairApproaches = {
   lower_stairs: point(492, 604),
 };
 
+// Trace each route through the painted doorway and along the clear floor past the bunks.
+const sleepingRoomApproaches = {
+  sleeping_room_a: [point(1443, 554), point(1443, 515), point(1600, 515)],
+  sleeping_room_b: [point(1443, 554), point(1443, 590), point(1600, 590)],
+};
+
 const stations = {
   bridge: ["sarah_morgan", "Capt. Sarah Morgan", point(287, 274)],
   medical_bay: ["olivia_hart", "Olivia Hart", point(795, 607)],
@@ -57,7 +56,6 @@ const stations = {
 };
 
 const svgNS = "http://www.w3.org/2000/svg";
-const isCabin = id => id.startsWith("cabin_");
 const shortLabels = {
   wet_lab: "Wet Lab",
   dry_lab: "Dry Lab",
@@ -92,7 +90,13 @@ function routeLine(originId, destinationId) {
   const bends = [];
   const fromLobby = originId === "main_corridor" && mainStairApproaches[destinationId];
   const toLobby = destinationId === "main_corridor" && mainStairApproaches[originId];
-  if (fromLobby) {
+  const fromQuarters = originId === "crew_quarters" && sleepingRoomApproaches[destinationId];
+  const toQuarters = destinationId === "crew_quarters" && sleepingRoomApproaches[originId];
+  if (fromQuarters) {
+    bends.push(...fromQuarters);
+  } else if (toQuarters) {
+    bends.push(...toQuarters.slice().reverse());
+  } else if (fromLobby) {
     bends.push({x: fromLobby.x, y: origin.y}, fromLobby);
   } else if (toLobby) {
     bends.push(toLobby, {x: toLobby.x, y: destination.y});
@@ -172,7 +176,6 @@ function buildMap(view, onMove, showStations = false, canMove = true, image = cr
     map.append(position(element("span", "ship-map-deck", label), anchor));
   }
   for (const [id, node] of Object.entries(SHIP_MAP_NODES)) {
-    if (isCabin(id)) continue;
     const exit = exits.get(id);
     const anchor = exit ? landingFor(id, currentId) : node;
     const label = shortLabels[id] ?? node.label;
@@ -289,16 +292,7 @@ export function createShipMapDialog({onMove}) {
   function render() {
     const focused = content.contains(document.activeElement) && document.activeElement.dataset.target;
     const map = buildMap(view, move, true, canMove, image);
-    // Keep cabin controls in a readable row below the deck plan.
-    const cabinExits = view.exits.filter(exit => isCabin(exit.id));
     content.replaceChildren(map);
-    if (cabinExits.length) {
-      const cabins = element("div", "ship-map-cabins");
-      cabins.setAttribute("role", "group");
-      cabins.setAttribute("aria-label", "Cabin exits from Crew Quarters");
-      for (const exit of cabinExits) cabins.append(exitButton(exit, move, canMove));
-      content.append(cabins);
-    }
     if (focused) {
       const replacement = [...content.querySelectorAll("button")].find(button => button.dataset.target === focused);
       (replacement && !replacement.disabled ? replacement : closeButton).focus({preventScroll: true});

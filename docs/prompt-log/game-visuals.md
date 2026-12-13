@@ -350,3 +350,17 @@ Live walkthrough of all 9 rooms confirmed smooth 60 FPS rendering and clear dist
 The screenshot pairs use Chromium with reduced motion and all nameplates revealed. The Playwright regression covers all 17 locations in both rendering modes and at both sizes, including checks before and after the Wet Lab gate opens. It checks marker visibility, clearance, and centre hit tests and clicks the Dry Lab internal door, Wet Lab viewing panel and locked Wet Lab exit.
 
 `uv run --with playwright python -m pytest -q` finished with **424 passed, 0 failed, 0 skipped** in 217.72 seconds.
+
+### 41. [Ship map shared sleeping rooms](game-visuals/41-map-crew-quarters.md)
+
+- **Purpose** — Bring the Deck 02 map and its location pins into line with the two shared sleeping rooms from Task 39.
+- **Edit** — One masked OpenAI image edit for Room A above and Room B below the passage, with two stacked bunk symbols and four lockers in each room and a desk in Room B. The lossless composite preserves every pixel outside the saved mask. Inspected at 1× and 3×. Estimated API cost $0.04223. [Image prompt and mask](../../prompts/assets/map/v3.md)
+- **Navigation** — The new Room A and Room B pins replace the eight cabin pins. Routes follow the pictured doorway openings. A regression test compares the map nodes with the location IDs in both directions.
+
+| Starting location | 1440 × 900 | 1280 × 720 |
+|---|---|---|
+| Room A | [Badge in upper room, route through upper door](game-visuals/img/41-room-a-1440x900.webp) | [Badge in upper room, route through upper door](game-visuals/img/41-room-a-1280x720.webp) |
+| Room B | [Badge in lower room, route through lower door](game-visuals/img/41-room-b-1440x900.webp) | [Badge in lower room, route through lower door](game-visuals/img/41-room-b-1280x720.webp) |
+| Crew Quarters | [Badge in passage, routes through both doors and to Main Corridor](game-visuals/img/41-crew-quarters-1440x900.webp) | [Badge in passage, routes through both doors and to Main Corridor](game-visuals/img/41-crew-quarters-1280x720.webp) |
+
+Full suite with `uv run --with playwright python -m pytest -q` reported **448 passed in 205.11s (0:03:25)**.
