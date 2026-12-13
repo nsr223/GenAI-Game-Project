@@ -38,6 +38,12 @@ did not change that with Gradio's middleware).
 **B. Automatic deploys from GitHub**: the repository owner installs the Vercel GitHub app for this
 repository; then import the repo in Vercel and set the production branch (e.g. `dev`).
 
+**C. Automatic deploys from GitHub Actions** (`.github/workflows/deploy.yml`): every push to `dev`
+(every merged PR) runs `tools/vercel_deploy.sh`, so the live game is updated 1 to 2 minutes after a merge.
+Needs one repository secret, `VERCEL_TOKEN` (a Vercel token from the account that owns the project;
+Settings > Secrets and variables > Actions). The project and team IDs are in the workflow file, they are not secret.
+Actions > Deploy to Vercel > Run workflow redeploys by hand (e.g. after changing environment variables).
+
 ## Running it like Vercel locally
 
 ```bash
