@@ -300,11 +300,21 @@ async function start() {
 }
 
 function toggle() {
+  // Before the first gesture the page is silent whatever the setting says, so the first press
+  // of a sound button means "let me hear it": it unlocks audio and leaves sound on.
+  if (!ctx && !muted) { start(); return; }
   muted = !muted;
   try { localStorage.setItem("audio.muted", muted ? "1" : "0"); } catch { /* not persisted */ }
   if (ctx) ramp(master.gain, muted ? 0 : 1, 0.2);
   showState();
   start();
+  wake();
+}
+
+// Browsers and phones can suspend audio (autoplay rules, switching apps, locking the screen).
+// Any later gesture or coming back to the tab resumes it.
+function wake() {
+  if (ctx && ctx.state !== "running" && !muted) ctx.resume().catch(() => {});
 }
 
 // The toggle lives in the HUD dock as a glyph button (aria-pressed carries on/off).
@@ -322,6 +332,7 @@ function showState() {
   tip.textContent = muted ? "Sound off" : "Sound on";
   button.setAttribute("aria-pressed", String(!muted));
   el("title-sound").setAttribute("aria-pressed", String(!muted));
+  el("title-sound").textContent = muted ? "Sound off" : "Sound on";
 }
 showState();
 button.onclick = toggle;
@@ -334,8 +345,16 @@ else {
   document.body.append(button);
 }
 
-// Browsers only allow sound after a user gesture.
-for (const type of ["pointerdown", "keydown"]) addEventListener(type, start, {once: true, capture: true});
+// Browsers only allow sound after a user gesture. Sound buttons are left to toggle(), so the
+// gesture that unlocks audio is not also counted as switching it off.
+const soundButtons = "#title-sound, #sound-toggle, #opt-sound";
+function unlock(event) {
+  if (event.target?.closest?.(soundButtons)) return;
+  start();
+  wake();
+}
+for (const type of ["pointerdown", "pointerup", "touchend", "keydown"]) addEventListener(type, unlock, {capture: true});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
 
 let lastRoom = document.body.dataset.room;
 new MutationObserver(() => {
