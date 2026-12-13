@@ -115,7 +115,7 @@ Sarah controls scene preservation and permission to review sensitive systems; Ol
 #### `EV-01` — M-17 experiment index (PROPOSED)
 - **Type / source:** Digital research catalog.
 - **Location / object:** `dry_lab` / `dry_lab_experiment_index`.
-- **Access:** Ordinary audit permissions; available before or after the murder.
+- **Access:** Sarah's dry-lab inspection grant after Elena's warning (team decision 2026-12-02, EV-01 card Q1), like EV-02 to EV-05; available before or after the murder.
 - **Player receives:** The experiment identifier, measurement dates, and links to the original dataset and reported summary.
 - **Supports:** The player is comparing records from the same experiment.
 - **Does not prove:** Any deliberate alteration.
@@ -141,8 +141,8 @@ Sarah controls scene preservation and permission to review sensitive systems; Ol
 #### `EV-04` — Revision / approval history (PROPOSED)
 - **Type / source:** Document metadata or tracked edits.
 - **Location / object:** `dry_lab` / `dry_lab_shared_workstation`.
-- **Access:** Specific audit-related record access; exact permission **TBD**.
-- **Player receives:** Revision/approval records documenting deliberate selection of early results, exclusion of poorer runs/later measurements, and the change from predicted uptake to verified removal. Exact text and author/approval chain remain TBD.
+- **Access:** Sarah's dry-lab inspection grant (team decision 2026-12-02, EV-01 card Q1).
+- **Player receives:** Revision/approval records documenting deliberate selection of early results, exclusion of poorer runs/later measurements, and the change from predicted uptake to verified removal. All tracked edits come from Thomas's account, days before the voyage, and he approved the final version (EV-04 card Q1, decided 2026-12-02). His laptop work in Room B around 22:10-22:15 is unrelated and leaves no trace here.
 - **Supports:** `m17_misrepresentation_deliberate`.
 - **Does not prove:** That Thomas killed Elena.
 
@@ -172,11 +172,11 @@ These optional testimony leads do not require finding Elena’s notes first and 
 - **Supports:** `previous_incident_lead_found`; explicit questions for Daniel and Sarah about Elena's renewed interest.
 - **Does not prove:** Environmental harm, a safeguard override, a cover-up, or murder by itself.
 
-#### `EV-07` — Follow-up testimony about the old incident (FIXED Sarah account; Daniel disclosure TBD)
+#### `EV-07` — Follow-up testimony about the old incident (FIXED Sarah account; Daniel disclosure conditions decided)
 - **Type / source:** Persisted, speaker-attributed responses to explicit questions, usually prompted by `EV-06`.
 - **Location / interaction:** Speak with Daniel or Sarah wherever each is legitimately present; no mandatory engineering-record inspection.
 - **Sarah's account:** There was a problem at C-2 about a year ago; Daniel said it was under control. Elena later asked Sarah about it, but Sarah could add little because she had considered the matter resolved. Sarah does not know the override, harm, or misleading report.
-- **Daniel's account:** Initially minimizes the incident; further discussion may lead him to acknowledge his unsafe decision and concealment. Exact admission conditions remain TBD. Preserve any actual admission as testimony, not as an independent document finding.
+- **Daniel's account:** Initially minimizes the incident. He acknowledges his unsafe decision and concealment only when the player shows him Elena's C-2 note (`EV-06`) after he has already been confronted with `EV-08` or `EV-09` (team decision 2026-12-02, EV-07 card Q1). Preserve the actual admission as testimony, not as an independent document finding.
 - **Supports:** Sarah's response corroborates the incident's existence and Elena's inquiry. Set `daniel_coverup_involvement_supported` only if Daniel's actual testimony supports it, not from the note or Sarah's response alone.
 - **Does not prove:** Murder or the timing of Elena's injury.
 - **Scope:** Original flow, biological, and incident records remain part of how Elena uncovered the truth in the backstory. The player need not read excerpts. This optional thread is not a mandatory prerequisite for the medical reconstruction or ending.

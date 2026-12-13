@@ -15,7 +15,8 @@
 # v1 (2026-12-02, Baran): first version, from Sarah §4-§8, Story §7.1-7.3 and cards EV-00, EV-07, EV-21, EV-23.
 # Locked secret (she let an operation continue under Thomas's pressure and asked Elena to keep it out of
 # the audit) is NOT in any always-fact. Authorizations are described as her policy only: the engine
-# grants them. Open authorization reasons (wet lab, engineering records, medical comparison) are left out.
+# grants them. v1.1 (2026-12-13): the weather decision now follows EV-21, not EV-17 (issue #38).
+# Open authorization reasons (wet lab, engineering records, medical comparison) are left out.
 
 npc_id: sarah_morgan
 facts:
@@ -134,7 +135,7 @@ facts:
 
   # ------------------------------------------------------------ unlocked by evidence
   - id: sarah_weather_decision
-    # Shown-flag: set when the player shows Sarah Elena's notebook (switch to EV-21 once it exists in data).
+    # Shown-flag: set when the player shows Sarah Elena's note about her (EV-21).
     text: >
       Several weeks ago Thomas pressured you to finish one final seawater-sampling operation before leaving a
       station. The weather was getting worse and you would have preferred to stop, but you let the deck team

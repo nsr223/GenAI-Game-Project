@@ -16,7 +16,8 @@
 # Locked secret (he knowingly approved the misleading M-17 summary) is NOT in any always-fact.
 # The laptop work in Room B (Story §7.1) is left out on purpose: what he did on it is an open
 # question (EV-04 Q1), and naming it invites invented details.
-# Facts that need EV-02-EV-05 wait in docs/prompt-log/evidence-baran.md under "Pending facts".
+# v1.1 (2026-12-13, Baran): EV-04/EV-05 facts and the fuller 21:10 memory added, on shown-flags (issue #38).
+# EV-04 Q1 is decided: the edits are from before the voyage and the laptop work is unrelated, so it stays out.
 
 npc_id: thomas_blake
 facts:
@@ -103,10 +104,40 @@ facts:
   # ------------------------------------------------------------ unlocked by investigation
   - id: thomas_concedes_gap
     # Evidence §6.2: thomas_motive_investigated = M-17 discrepancy established + Thomas confronted.
-    # Nothing sets this flag yet (handoff: confront_thomas_m17, see EV-03 card).
+    # Set by the topic confront_thomas_m17 (EV-03 card).
     text: >
       The auditor has compared the original M-17 readings with the investor summary and confronted you.
       You concede that the summary leads with the strongest early runs, leaves out weaker and later results
       and presents predicted uptake as if it were achieved removal. You argue these were presentation
       choices justified by the project's potential, and that delaying would have destroyed the financing.
     unlock: thomas_motive_investigated
+
+  - id: thomas_approval_record
+    # EV-04 card, Thomas §6: he must acknowledge documented edits and approval, and argues over intent.
+    text: >
+      The auditor has shown you the revision history of the M-17 investor summary. You can't deny what it
+      documents: in the days before the voyage you selected the early results, removed the poorer runs and
+      later measurements, changed "predicted uptake" to "verified removal" and approved the final version.
+      You argue about the intent: to you it was a way of presenting a promising technology to investors, not
+      a deception.
+    unlock: thomas_shown_approval_record
+
+  - id: thomas_pressure_message
+    # EV-05 card: he admits the message and defends it.
+    text: >
+      The auditor has shown you your message to Elena in the project records. You admit that you wrote that
+      message and wanted her to lead with the strongest runs before the financing round closes. You defend
+      it as normal commercial pressure: a delay could have cost the project its financing.
+    unlock: thomas_shown_pressure_message
+
+  - id: thomas_argument_2110_full
+    # Thomas §6: he concedes the intensity of the 21:10 argument only if corroborated. His own documents do that.
+    text: >
+      With your own documents on the table you stop playing down the 21:10 talk with Elena. She challenged the
+      omitted later results and the predicted uptake presented as verified removal, demanded a correction and
+      said she would tell the auditor. You argued that preliminary potential justified the presentation and
+      that a delay could destroy the financing. You felt cornered, and you regret how harsh you were. It was
+      an argument about the summary and nothing more; you did not see her again after she left to talk to
+      Daniel.
+    unlock:
+      any_of: [thomas_shown_approval_record, thomas_shown_pressure_message]
