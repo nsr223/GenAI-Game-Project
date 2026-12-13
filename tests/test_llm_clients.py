@@ -37,6 +37,38 @@ def test_openrouter_request_and_reply():
     assert body["model"] == "some/model"
     assert body["messages"][0] == {"role": "system", "content": "SYSTEM"}
     assert body["messages"][1:] == MESSAGES
+    assert "reasoning" not in body
+
+
+def test_openrouter_sends_reasoning_effort():
+    transport, seen = mock(lambda r: httpx.Response(200, json={"choices": [{"message": {"content": "Yes."}}]}))
+    OpenRouterClient("sk", "m", transport=transport, reasoning_effort="none").chat("S", MESSAGES)
+    assert seen["body"]["reasoning"] == {"effort": "none"}
+
+
+def test_openrouter_steps_up_when_reasoning_is_mandatory():
+    efforts = []
+
+    def reply(request):
+        effort = json.loads(request.content)["reasoning"]["effort"]
+        efforts.append(effort)
+        if effort == "none":
+            return httpx.Response(400, json={"error": {"message": "Reasoning is mandatory for this endpoint"}})
+        return httpx.Response(200, json={"choices": [{"message": {"content": "Asleep."}}]})
+
+    client = OpenRouterClient("sk", "m", transport=httpx.MockTransport(reply), reasoning_effort="none")
+    assert client.chat("S", MESSAGES) == "Asleep."
+    assert client.chat("S", MESSAGES) == "Asleep."
+    assert efforts == ["none", "minimal", "minimal"]
+
+
+def test_make_llm_openrouter_model_and_reasoning_come_from_env():
+    client, label = make_llm({"OPENROUTER_API_KEY": "sk"})
+    assert client.model == DEFAULT_OPENROUTER_MODEL == "anthropic/claude-haiku-5.5"
+    assert client.reasoning_effort is None and DEFAULT_OPENROUTER_MODEL in label
+    client, _ = make_llm({"OPENROUTER_API_KEY": "sk", "OPENROUTER_MODEL": "deepseek/deepseek-v4.1-flash-1017",
+                          "OPENROUTER_REASONING": "none"})
+    assert client.model == "deepseek/deepseek-v4.1-flash-1017" and client.reasoning_effort == "none"
 
 
 def test_openrouter_http_error_raises_llm_error():

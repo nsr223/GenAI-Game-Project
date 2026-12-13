@@ -3,6 +3,7 @@
 Environment variables (see .env.example):
     LLM_PROVIDER        openrouter | gemini | fake   (default: openrouter)
     OPENROUTER_API_KEY, OPENROUTER_MODEL
+    OPENROUTER_REASONING   none (thinking off) | minimal | low | medium | high. Empty = omit (model default)
     GEMINI_API_KEY, GEMINI_MODEL
     GEMINI_THINKING_LEVEL  minimal (default) | low | medium | high | none (= omit, model default)
     LLM_TEMPERATURE     default 0.7
@@ -43,8 +44,12 @@ def make_llm(env: Mapping[str, str] | None = None) -> tuple[LLMClient, str]:
     if provider == "openrouter":
         key = env.get("OPENROUTER_API_KEY", "").strip()
         model = (env.get("OPENROUTER_MODEL") or DEFAULT_OPENROUTER_MODEL).strip()
+        reasoning = (env.get("OPENROUTER_REASONING") or "").strip().lower()
+        reasoning_effort = None if reasoning in ("", "default", "omit") else reasoning
         if key:
-            client = OpenRouterClient(key, model, temperature=temperature, max_tokens=max_tokens)
+            client = OpenRouterClient(
+                key, model, temperature=temperature, max_tokens=max_tokens, reasoning_effort=reasoning_effort,
+            )
             return client, f"OpenRouter ({model})"
     elif provider == "gemini":
         key = env.get("GEMINI_API_KEY", "").strip()

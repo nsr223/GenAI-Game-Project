@@ -10,6 +10,7 @@ from pathlib import Path
 
 os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"
 
+import anyio
 import gradio as gr
 from dotenv import load_dotenv
 from fastapi import Request
@@ -45,6 +46,7 @@ async def lifespan(app, credentials=None):
     if getattr(app, "blocks", None) is not None:
         app.get_blocks().api_open = False
     app.state.voice = PlayerVoice(make_llm()[0])
+    app.state.dialogue_slots = anyio.CapacityLimiter(DIALOGUE_CONCURRENCY)
     yield
 
 
@@ -203,22 +205,48 @@ def topic(body: dict) -> dict:
     return act(body, app.state.key, app.state.content, endpoint="topic", voice=app.state.voice)
 
 
-@app.post("/action")
-async def action(request: Request):
-    # Bound incoming bytes even when the client streams without a Content-Length.
+async def read_body(request: Request):
+    """Decode a JSON body, bounding incoming bytes even without a Content-Length."""
     body = bytearray()
     async for chunk in request.stream():
         if len(body) + len(chunk) > MAX_TOKEN + 1024:
             return BAD_SAVE
         body.extend(chunk)
     try:
-        parsed = json.loads(body)
+        return json.loads(body)
     except (ValueError, RecursionError):
         return BAD_ACTION
+
+
+@app.post("/action")
+async def action(request: Request):
+    parsed = await read_body(request)
+    if parsed in (BAD_SAVE, BAD_ACTION):
+        return parsed
     state = request.app.state
     result = await run_in_threadpool(act, parsed, state.key, state.content)
     if state.temporary_save:
         return {**result, "temporary_save": state.temporary_save}
+    return result
+
+
+@app.post("/dialogue/{endpoint}")
+async def dialogue(endpoint: str, request: Request):
+    """Plain request/response route for talk and topic.
+
+    Unlike Gradio's two-step queue (POST, then an event stream from the same process), one request
+    carries the whole exchange, so it also works on serverless hosts such as Vercel.
+    """
+    if endpoint not in ("talk", "topic"):
+        return BAD_ACTION
+    parsed = await read_body(request)
+    if parsed in (BAD_SAVE, BAD_ACTION):
+        return parsed
+    state = request.app.state
+    result = await anyio.to_thread.run_sync(
+        partial(act, parsed, state.key, state.content, endpoint=endpoint, voice=state.voice),
+        limiter=state.dialogue_slots,
+    )
     return result
 
 
