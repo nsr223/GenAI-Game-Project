@@ -14,7 +14,7 @@ const titleSeenKey = "hud.title-dismissed";
 const pill = document.querySelector(".room-pill");
 const titleCard = document.querySelector(".title-card");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const PAUSING_DIALOGS = "#journal[open], #ship-map-dialog[open], #options[open], #case-file[open]";
+const PAUSING_DIALOGS = "#journal[open], #ship-map-dialog[open], #options[open], #case-file[open], #cutscene[open]";
 
 function remember(key, value) {
   try { localStorage.setItem("hud." + key, value); } catch { /* preference lasts for this page only */ }

@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/static/case.css">
   <link rel="stylesheet" href="/static/map.css">
   <link rel="stylesheet" href="/static/save-transfer.css">
+  <link rel="stylesheet" href="/static/cutscene.css">
   <script type="importmap">
   {
     "imports": {
@@ -25,6 +26,7 @@
   <script type="module" src="/static/audio.js"></script>
   <script type="module" src="/static/hud.js"></script>
   <script type="module" src="/static/viewport.js"></script>
+  <script type="module" src="/static/cutscene.js"></script>
 </head>
 <body>
   <section id="title-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading" aria-describedby="title-premise" hidden>
@@ -105,6 +107,7 @@
     <article id="ending-body" class="ending-card">
       <p class="eyebrow">RV Meridian · Captain’s record</p>
       <h1 id="ending-title" tabindex="-1">Investigation closed</h1>
+      <p id="ending-verdict"></p>
       <p id="ending-text"></p>
       <p id="ending-counts"></p>
       <div class="case-actions"><button id="ending-journal">Read the journal</button><button id="ending-new">New investigation</button></div>
@@ -247,9 +250,20 @@
         <p class="fine" id="save-transfer-status" role="status" aria-live="polite"></p>
       </section>
       <hr>
+      <button type="button" class="menu-button" id="replay-intro">Replay opening</button>
       <button type="button" class="menu-button" id="title-open">Title screen</button>
       <button type="button" class="menu-button" id="new-game" disabled>New investigation</button>
       <p class="fine" id="session-info"></p>
+    </div>
+  </dialog>
+  <dialog id="cutscene" aria-labelledby="cutscene-label" aria-describedby="cutscene-text">
+    <img id="cutscene-art" class="cutscene-art" alt="">
+    <p class="eyebrow cutscene-label" id="cutscene-label"></p>
+    <button type="button" id="cutscene-skip" class="cutscene-skip" aria-keyshortcuts="Escape">Skip <kbd>Esc</kbd></button>
+    <div class="cutscene-subtitle" aria-live="polite">
+      <p id="cutscene-speaker" class="cutscene-speaker" hidden></p>
+      <p id="cutscene-text"></p>
+      <p class="cutscene-hint" aria-hidden="true">Click or <kbd>Enter</kbd> to continue</p>
     </div>
   </dialog>
   <audio id="ambience" loop preload="none"></audio>

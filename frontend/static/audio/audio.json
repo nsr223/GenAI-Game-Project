@@ -311,5 +311,16 @@
       }
     ]
   },
+  "cutscene": {
+    "voice_volume": 1.0,
+    "music_duck": 0.85,
+    "ambience_duck": 0.25,
+    "_comment": "Voiced cutscenes (cutscene.js, cutscenes.json). Voice lines live in voice/cutscenes/ (-18 LUFS). `music` maps each scene to a track in the music section (the tense accusation loop for the opening, the ending themes for the endings); music and ambience are scaled by the duck factors while a cutscene runs.",
+    "music": {
+      "intro": "accusation",
+      "ending_substantiated": "ending",
+      "ending_inconclusive": "ending_wrong"
+    }
+  },
   "_levels": "Effect volumes are set from measured loudness (EBU R128, loudest 0.4 s at the in-game volume) so they sit under the NPC voices (about -12.5 LUFS): everyday sounds -26, story stings -21, storm and ship events -24, clicks -30. Re-measure with docs/prompt-log/audio/loudness.py after replacing a file."
 }

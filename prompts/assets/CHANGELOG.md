@@ -409,3 +409,15 @@ Every effect volume in `audio.json` is now set from its measurement so it lands 
 ## Task 41 · Shared rooms on the ship map
 
 - [Map v3](map/v3.md) replaces the eight cabin cells in the Deck 02 artwork with two shared rooms. Room A sits above the passage and Room B below, matching the Crew Quarters scene. One masked edit produced the painting. The lossless composite preserves every decoded pixel outside the saved mask.
+
+## Voiced cutscenes (12 Dec): intro and both endings
+
+Request: pre-generated voices for an opening and an ending cutscene, with emotional direct speech. ElevenLabs `eleven_v4` with inline audio tags, four library voices (narrator, Elena, Lucas, Sarah), 13 lines × 2 takes.
+
+| Asset | Version | Reason | Selection |
+|---|---|---|---|
+| Cutscene voices (13 lines) | [v1](voice/cutscenes/v1.md) | First version; Sarah's line is her fixed briefing (Story §7.3), the rest is PROPOSED | 13 of 26 takes, picked by Whisper transcript (no tags read aloud, names and "M-17" clear); loudness-normalised to -18 LUFS |
+| Cutscene voices, 2 lines | [v2](voice/cutscenes/v2.md) | Listening feedback: Elena's line and the last intro line sounded too quiet and oddly whispered (`[whispers]`, `[softly]`) | Re-generated without whisper tags (4 generations, 300 credits); take a of each |
+| Cutscene voices, longer opening and success ending (11 lines) | [v3](voice/cutscenes/v3.md) | Listening feedback: opening and success ending should be longer and clearly explain the story; inconclusive stays short | 22 generations, about 2,720 credits; picks by Whisper transcript |
+
+52 generations, about 4,450 credits in total. Played by `frontend/static/cutscene.js` from `frontend/static/cutscenes.json`.

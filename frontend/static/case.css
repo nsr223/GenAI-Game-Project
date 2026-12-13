@@ -135,6 +135,8 @@
 #ending .eyebrow { color: var(--paper-brass); }
 #ending-title { margin: 4px 0 14px; color: var(--ink-text); font: 400 calc(44px * var(--ui-scale))/1.05 var(--display); letter-spacing: -.02em; }
 #ending-title:focus { outline: none; }
+#ending-verdict { margin: 0 0 12px; color: var(--paper-brass); font: 600 calc(20px * var(--ui-scale))/1.4 var(--serif); }
+#ending[data-outcome="substantiated"] #ending-verdict { color: var(--ink-text); }
 #ending-text { margin: 0 0 18px; font: 400 calc(21px * var(--ui-scale))/1.5 var(--serif); white-space: pre-wrap; }
 #ending-counts {
   margin: 0 0 20px; padding-top: 12px; border-top: 1px solid var(--rule);
