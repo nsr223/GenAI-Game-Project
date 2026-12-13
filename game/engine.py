@@ -257,11 +257,7 @@ class Game:
             return ActionResult(False, inter.blocked_text, events=events)
         statement = next((e["text"] for e in events if e["type"] == "claim_recorded" and e["text"]), "")
         if statement:
-            if self.content.rules.get("prompts", {}).get("statement_delivery") == "verbatim":
-                # Pre-recorded voice lines say the fixed wording, so the NPC says exactly that.
-                reply = self._say_verbatim(inter, statement)
-            else:
-                reply = self._voice_statement(inter, statement)
+            reply = self._say_statement(inter, statement)
             return ActionResult(True, "" if reply else inter.result_text, reply=reply, events=events)
         # Plain questions (e.g. dinner: effects only collect evidence) are answered by the NPC in
         # their own voice from their unlocked knowledge; result_text stays as the narration.
@@ -298,9 +294,21 @@ class Game:
         events: list[dict] = []
         narration: list[str] = []
         # Only the player's own words count; the NPC's reply is never scanned.
-        for group in mentioned_groups(c, message):
+        groups = mentioned_groups(c, message)
+        for group in groups:
             if not s.has_mentioned(npc_id, group):
                 s.mentions.setdefault(npc_id, []).append(group)
+        # Asking for a fixed statement in your own words ("So where were you last night?") counts
+        # as choosing its topic: the engine records the statement and the NPC gives it.
+        if not present and (inter := self._statement_asked(npc_id, groups)) is not None:
+            self._run_interaction(inter, events)
+            self._refresh_derived(events)
+            statement = next((e["text"] for e in events if e["type"] == "claim_recorded" and e["text"]), "")
+            reply = self._say_statement(inter, statement, asked=message)
+            if reply is None:  # no voice: keep the question in the conversation, narrate the note
+                s.conversations.setdefault(npc_id, []).append({"role": "user", "content": message})
+                return ActionResult(True, inter.result_text, events=events)
+            return ActionResult(True, "", reply=reply, events=events)
         for ev_id in present:
             if not s.has_presented(npc_id, ev_id):
                 s.presented.setdefault(npc_id, []).append(ev_id)
@@ -426,18 +434,43 @@ class Game:
             events.append({"type": "interaction_completed", "id": inter.id})
         return True
 
-    def _say_verbatim(self, inter: Interaction, statement: str) -> str:
+    def _statement_asked(self, npc_id: str, groups: list[str]) -> Interaction | None:
+        """The statement topic for ``npc_id`` that the player's chat message asks for, if any.
+
+        Only topics the player could choose right now qualify: offered, not yet answered, their
+        requirements met, and a fixed (non-TBD) statement. ``groups`` come from the player's own
+        words (``mentioned_groups``), never from an NPC reply.
+        """
+        s = self.state
+        for inter in self.content.interactions.values():
+            claim = inter.effects.get("record_claim") or {}
+            if (inter.trigger == "topic" and inter.npc == npc_id and inter.ask_in_chat in groups
+                    and inter.id in s.offered_topics and inter.id not in s.completed_interactions
+                    and not s.has_claim(npc_id, claim.get("topic", "")) and not claim.get("tbd")
+                    and claim.get("text") and evaluate(inter.requires, s)):
+                return inter
+        return None
+
+    def _say_statement(self, inter: Interaction, statement: str, asked: str = "") -> str | None:
+        """The NPC gives a just-recorded statement: word for word with ``statement_delivery:
+        verbatim`` (it has a pre-recorded voice line), otherwise voiced by the LLM.
+        ``asked`` is the player's line for the history (default: the topic's question)."""
+        if self.content.rules.get("prompts", {}).get("statement_delivery") == "verbatim":
+            return self._say_verbatim(inter, statement, asked)
+        return self._voice_statement(inter, statement, asked)
+
+    def _say_verbatim(self, inter: Interaction, statement: str, asked: str = "") -> str:
         """The NPC says a just-recorded fixed statement word for word, without an LLM call.
 
         The question and the statement join the conversation history like a voiced reply, so
         later LLM turns see it as already said.
         """
         history = self.state.conversations.setdefault(inter.npc, [])
-        history.append({"role": "user", "content": inter.question or inter.label})
+        history.append({"role": "user", "content": asked or inter.question or inter.label})
         history.append({"role": "assistant", "content": statement})
         return statement
 
-    def _voice_statement(self, inter: Interaction, statement: str) -> str | None:
+    def _voice_statement(self, inter: Interaction, statement: str, asked: str = "") -> str | None:
         """Let the LLM say a statement the engine has just recorded, in the NPC's own voice.
         With an empty ``statement`` the NPC simply answers the topic's question from its prompt.
 
@@ -450,7 +483,7 @@ class Game:
 
         c, s = self.content, self.state
         history = s.conversations.setdefault(inter.npc, [])
-        history.append({"role": "user", "content": inter.question or inter.label})
+        history.append({"role": "user", "content": asked or inter.question or inter.label})
         system_prompt = build_npc_prompt(c, s, inter.npc, statement=statement)
         window = int(c.rules.get("prompts", {}).get("history_turns", 12))
         try:

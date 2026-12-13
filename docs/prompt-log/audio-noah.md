@@ -82,6 +82,12 @@ The round-by-round reasoning is in [`prompts/assets/CHANGELOG.md`](../../prompts
   > Make the footstep sound not overlap. If you change rooms twice in quick succession it plays twice. It should still play again, but the one from before should stop.
 - **Result:** Both sleeping rooms now play the living variation. Any effect that plays again fades out its previous copy in 40 ms instead of stacking (#32).
 
+## 10. Playtest feedback: two effects far too loud (2026-12-13)
+- **Asked:**
+  > The team says the sounds when you start talking to someone and when something is written in the journal are really loud.
+- **Result:** The agent measured every effect the way it is heard in the game (EBU R128 loudness at its in-game volume) instead of by peak level. It found that the chair scrape and pen scratch were only 2 dB quieter than the recorded NPC voices, and inspecting papers was even louder. All effect volumes are now set from the measurement into tiers under the voices: everyday sounds −26 LUFS, story stings −21, storm events −24.
+- **Why it mattered:** the levels had been matched by peak, which ignores how loud dense, scratchy sounds feel. Measuring perceived loudness fixed the whole set at once, not only the two sounds that were reported.
+
 ## What I learned about prompting
 - **Specific beats long.** The sound prompts are 5–41 words (median 13), because AudioLDM and MusicGen were trained on short captions. Fixes came from naming the right thing: "rolling open on its rails and stopping with a soft clunk" instead of "sliding open", "slow, calm, low" plus a ban on "splashing".
 - **Say what you don't want.** Negative prompts ("hiss", "silence", "fast percussion") fixed more failures than rewording.
