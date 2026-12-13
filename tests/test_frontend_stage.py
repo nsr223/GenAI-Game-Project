@@ -152,6 +152,26 @@ def test_no_hardcoded_room_ids_in_stage_or_builder():
         assert room_id not in builder_src
 
 
+def test_berth_hover_outlines_cover_the_whole_bunk():
+    """A bunk ladder must not cut the berth outline short (PR #42 review)."""
+    checked = 0
+    for room_id in BUILT_ROOMS:
+        scene = json.loads((ROOMS_DIR / room_id / "scene.json").read_text())
+        hotspots = scene.get("hotspots", {})
+        if isinstance(hotspots, list):
+            hotspots = {spot["id"]: spot for spot in hotspots}
+        for spot_id, spot in hotspots.items():
+            if not spot_id.startswith("berth_"):
+                continue
+            xs = [x for x, _ in spot["polygon"]]
+            ys = [y for _, y in spot["polygon"]]
+            left, top, right, bottom = spot["box"]
+            assert max(xs) - min(xs) >= 0.9 * (right - left), (room_id, spot_id)
+            assert max(ys) - min(ys) >= 0.9 * (bottom - top), (room_id, spot_id)
+            checked += 1
+    assert checked >= 8
+
+
 def test_bounded_animation_masks_match_room_schema():
     bounded = {"water_ripple", "radar_sweep", "weather_pulse", "diagnostic_trace", "screen_flicker"}
     rooms = json.loads(ROOMS_JSON.read_text())
@@ -986,6 +1006,99 @@ def test_all_unlocked_3d_rooms_mount_and_hit_test(webgl_browser, local_game, con
         assert visited == set(BUILT_ROOMS) - {"wet_lab"}
         assert not errors
         assert not external
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1280, 720)])
+@pytest.mark.parametrize("webgl", [True, False], ids=["3d", "2d"])
+def test_room_markers_stay_in_view(webgl_browser, local_game, content, width, height, webgl):
+    """Check all controls, including generic rooms and both states of the Wet Lab exit."""
+    failures = []
+    motion = "no-preference" if webgl and width == 1440 else "reduce"
+    with webgl_browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion) as page:
+        if not webgl:
+            page.add_init_script("""
+                const getContext = HTMLCanvasElement.prototype.getContext;
+                HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+                    return type.startsWith("webgl") ? null : getContext.call(this, type, ...args);
+                };
+            """)
+
+        enter_investigation(page, local_game)
+        rooms = [(room, True) for room in content.locations]
+        rooms.extend([("dry_lab", False), ("main_corridor", False)])
+        for room, lab_open in rooms:
+            game = Game.new(content=content)
+            game.state.location = room
+            game.state.turn = 1
+            game.state.flags.update(wet_lab_secured=True, wet_lab_inspection_authorized=lab_open)
+            game.state.personal_storage_search_authorized.append("personal_storage_elena")
+            token = pack_game(game, SAVE_SECRET.encode())
+            page.evaluate("([key, value]) => localStorage.setItem(key, value)", [SLOT, token])
+            enter_investigation(page, local_game)
+            page.locator(f"body[data-room={room}]").wait_for()
+            is_3d = webgl and room in BUILT_ROOMS
+            if is_3d:
+                page.locator(".eye-level-room canvas").wait_for(timeout=15000)
+                page.keyboard.down("Space")
+                page.wait_for_function(
+                    """() => [...document.querySelectorAll('.hotspot:not(.stage-edge) .hotspot-label')]
+                        .every(label => label.matches(':popover-open') && label.style.left)"""
+                )
+            elif room in BUILT_ROOMS:
+                page.locator("#room-image").wait_for()
+
+            controls = page.locator("button.hotspot")
+            view = game.view()
+            assert controls.count() == len(view["objects"]) + len(view["exits"]), room
+            problems = controls.evaluate_all("""buttons => {
+                const stage = document.querySelector('.scene').getBoundingClientRect();
+                const failures = [];
+                const labels = [...document.querySelectorAll('.hotspot-label:popover-open, .stage-pin-label:popover-open')]
+                    .map(label => label.getBoundingClientRect());
+                const drawn = element => element.getClientRects().length && getComputedStyle(element).visibility === 'visible';
+                for (const button of buttons) {
+                    const marker = button.querySelector('.symbol');
+                    const label = button.querySelector('.hotspot-label');
+                    for (const element of [marker, label]) {
+                        if (element === label && !drawn(label)) continue;
+                        const { left, top, right, bottom, width, height } = element.getBoundingClientRect();
+                        const name = button.dataset.target + ' ' + element.className;
+                        if (!drawn(element) || !width || !height || left < stage.left + 24 ||
+                            right > stage.right - 24 || top < stage.top + 24 || bottom > stage.bottom - 24) {
+                            failures.push([name, left, top, width, height]);
+                        }
+                        if (element === marker) {
+                            if (Number(getComputedStyle(marker).opacity) === 0) failures.push([name, 'invisible']);
+                            if (labels.some(label => left < label.right && right > label.left &&
+                                                     top < label.bottom && bottom > label.top)) {
+                                failures.push([name, 'covered by a label']);
+                            }
+                            const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+                            if (hit?.closest('.hotspot') !== button) failures.push([name, 'hit', hit?.outerHTML.slice(0, 200)]);
+                        }
+                    }
+                }
+                return failures;
+            }""")
+            failures.extend((room, lab_open, problem) for problem in problems)
+            if is_3d:
+                page.keyboard.up("Space")
+
+            if room == "wet_lab":
+                target = "wet_lab_viewing_panel"
+            elif room == "dry_lab":
+                target = "lab_internal_door" if lab_open else "wet_lab"
+            else:
+                continue
+            button = page.locator(f"button.hotspot[data-target={target}]")
+            label = button.locator(".hotspot-label").text_content()
+            box = button.locator(".symbol").bounding_box()
+            page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.locator("#observation").wait_for()
+            page.locator("body[data-mode=ready]").wait_for()
+            assert page.locator("#caption-subject").inner_text().casefold() == label.casefold()
+
+    assert not failures, failures
 
 
 def test_ship_map_traversal_and_dialog(webgl_browser, local_game, playwright):

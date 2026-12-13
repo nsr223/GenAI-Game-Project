@@ -1,0 +1,36 @@
+name: Deploy to Vercel
+
+# Every push to dev (= every merged PR) publishes the live game, see docs/deploy.md.
+# Needs one repository secret: VERCEL_TOKEN (Settings > Secrets and variables > Actions).
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      # Not secret: identify the Vercel project "beneath-the-surface" (team lennart02s-projects).
+      VERCEL_ORG_ID: team_ye2aSf0AItPqOOlr0bt9PJwE
+      VERCEL_PROJECT_ID: prj_0AGiWvlNkofXviDGLFDjibcE4aW0
+    steps:
+      - name: Check token
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Repository secret VERCEL_TOKEN is missing (see docs/deploy.md)"; exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy
+        run: tools/vercel_deploy.sh --yes

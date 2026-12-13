@@ -31,7 +31,14 @@ initial_state:
     daniel_shown_reconstruction: false
     sarah_shown_weather_note: false
     sarah_shown_recording: false
+    daniel_shown_fault_record: false       # EV-08 shown to Daniel
+    daniel_shown_c2_note: false            # EV-06 shown to Daniel
+    thomas_shown_approval_record: false    # EV-04 shown to Thomas
+    thomas_shown_pressure_message: false   # EV-05 shown to Thomas
+    # Set only by Daniel's own admission (ask_daniel_about_c2), never by the note or Sarah's account (EV-07).
+    daniel_coverup_involvement_supported: false
     engine_room_escort_granted: false   # no route designed yet (World §4.1); keeps engine_room closed
+    equipment_storage_opened: false     # nothing to find there; keeps equipment_storage (and the aft deck) closed
   # Personal storage the player may search (World §5.2). Their own belongings from the start (Story §7.3).
   personal_storage_search_authorized: [personal_storage_player]
 
@@ -46,6 +53,11 @@ derived_flags:
       - claim_recorded: {speaker: olivia_hart, topic: discovery_cover_exchange}
       - claim_recorded: {speaker: maya_chen, topic: discovery_cover_exchange}
       - claim_recorded: {speaker: thomas_blake, topic: discovery_cover_exchange}
+  # The comparison of the raw M-17 data with the investor summary (EV-03 card); no separate "compare" action.
+  m17_discrepancy_identified:
+    all_of:
+      - evidence_reviewed: EV-02
+      - evidence_reviewed: EV-03
   medical_reconstruction_available:
     # Evidence §10.2. The motive flags are deliberately NOT prerequisites (Evidence §6.1).
     all_of:
@@ -64,10 +76,66 @@ derived_flags:
 
 # Player-facing leads shown in the journal while `when` is true.
 leads:
+  # --- M-17 route (issue #38): EV-00 -> tell Sarah -> EV-01 -> EV-02 + EV-03 -> compare -> Thomas
   - id: check_m17_records
     when:
-      evidence_collected: EV-00
+      all_of:
+        - evidence_collected: EV-00
+        - not: m17_discrepancy_identified
     text: Elena asked you to compare the original M-17 readings with the investor-facing results.
+  - id: tell_sarah_about_m17
+    when:
+      all_of:
+        - evidence_collected: EV-00
+        - not: dry_lab_inspection_authorized
+    text: Tell Sarah what Elena told you about M-17. The captain decides who may go through the research records.
+  - id: look_up_m17_index
+    when:
+      all_of:
+        - dry_lab_inspection_authorized
+        - not:
+            evidence_collected: EV-01
+        - not:
+            all_of:
+              - evidence_collected: EV-02
+              - evidence_collected: EV-03
+    text: Look up M-17 in the experiment index in the dry lab.
+  - id: find_m17_records
+    when:
+      all_of:
+        - evidence_collected: EV-01
+        - not:
+            all_of:
+              - evidence_collected: EV-02
+              - evidence_collected: EV-03
+    text: Find both M-17 records in the dry lab, the original measurements on the analysis terminal and the investor summary on the document shelf.
+  - id: compare_m17_records
+    when:
+      all_of:
+        - evidence_collected: EV-02
+        - evidence_collected: EV-03
+        - not: m17_discrepancy_identified
+    text: Review the original M-17 measurements and the investor summary in your journal and compare them.
+  - id: ask_thomas_about_m17
+    when:
+      all_of:
+        - m17_discrepancy_identified
+        - not: thomas_motive_investigated
+    text: The investor summary leaves out the weaker runs and later losses in the raw M-17 data. Ask Thomas about the difference.
+  - id: check_m17_revisions
+    when:
+      all_of:
+        - m17_discrepancy_identified
+        - not:
+            evidence_collected: EV-04
+    text: Find out who changed the M-17 summary, and why. The shared workstation in the dry lab may hold its revision history.
+  - id: show_thomas_m17_documents
+    when:
+      all_of:
+        - evidence_collected: EV-04
+        - not:
+            all_of: [thomas_shown_approval_record, thomas_shown_pressure_message]
+    text: Show Thomas the revision history of the M-17 summary and his message to Elena.
   - id: search_elena_belongings
     # Story §7.3: Sarah's grant after hearing Elena's warning; playtest showed it left no journal trace.
     when:
@@ -76,6 +144,51 @@ leads:
         - not:
             evidence_collected: EV-17
     text: Sarah authorized you to investigate in the dry lab and to search Elena's belongings in Room A.
+  # --- Threads from Elena's notes (EV-06, EV-21, EV-23)
+  - id: ask_about_c2_trial
+    when:
+      all_of:
+        - evidence_collected: EV-06
+        - not:
+            all_of:
+              - evidence_collected: EV-07
+              - daniel_shown_c2_note
+    text: Ask Sarah and Daniel about the C-2 trial. Show Daniel what Elena wrote about it.
+  - id: check_apparatus_records
+    # EV-07 -> EV-08/EV-09 (card, lead out).
+    when:
+      all_of:
+        - daniel_shown_c2_note
+        - not:
+            evidence_collected: EV-08
+    text: Daniel plays the C-2 trial down. Look into the sampling apparatus he maintains; its records are on the terminal in the engineering workshop.
+  - id: confront_daniel_with_fault
+    when:
+      all_of:
+        - evidence_collected: EV-08
+        - not: daniel_shown_fault_record
+    text: Show Daniel the open fault entry for the apparatus cover and ask why the repair was put off.
+  - id: ask_daniel_again_about_c2
+    when:
+      all_of:
+        - daniel_shown_c2_note
+        - any_of: [daniel_shown_fault_record, daniel_shown_cycle_log]
+        - not: daniel_coverup_involvement_supported
+    text: Daniel is shaken by the apparatus records. Ask him about the C-2 trial again.
+  - id: ask_sarah_about_weather_note
+    when:
+      all_of:
+        - evidence_collected: EV-21
+        - not: sarah_shown_weather_note
+    text: Show Sarah what Elena wrote about her weather decision.
+  - id: ask_about_noah
+    when:
+      all_of:
+        - evidence_collected: EV-23
+        - not:
+            evidence_collected: EV-24
+    text: Elena wanted to follow up on an incident involving Noah Bennett. Ask Olivia about it.
+  # --- Wet lab and medical comparison
   - id: ask_for_wet_lab_access
     # Playtest 2026-12-12: the locked door only offered a Sarah topic and left no journal trace.
     when:

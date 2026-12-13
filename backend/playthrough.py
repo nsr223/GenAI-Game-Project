@@ -106,7 +106,7 @@ def run(rec: Recorder) -> None:
     rec.say("maya_chen", "Did you kill her?")
 
     rec.lines += ["## 5. The captain and the accusation", ""]
-    rec.say("sarah_morgan", "Elena wrote about you in her notebook too.", present=("EV-17",))
+    rec.say("sarah_morgan", "Elena wrote about you in her notebook too.", present=("EV-21",))
     for ev in ("EV-14", "EV-16", "EV-17", "EV-18", "EV-19"):
         if g.state.has_collected(ev):
             g.review(ev)
