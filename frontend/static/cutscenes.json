@@ -108,63 +108,63 @@
       "lines": [
         {
           "speaker": "narrator",
-          "image": "rooms/bridge.webp",
+          "image": "cutscenes/end_ok_01.webp",
           "audio": "voice/cutscenes/end_ok_01_narrator.ogg",
           "text": "On the bridge, you lay out your reconstruction for the captain, piece by piece. Sarah listens without a word.",
           "tts": "On the bridge, you lay out your reconstruction for the captain, piece by piece. [pause] Sarah listens without a word."
         },
         {
           "speaker": "narrator",
-          "image": "rooms/dry_lab.webp",
+          "image": "cutscenes/end_ok_02.webp",
           "audio": "voice/cutscenes/end_ok_01ba_narrator.ogg",
           "text": "First, the motive. Dr. Maya Chen had been negotiating in secret to hand her improvement to a competitor, Nereid Technologies.",
           "tts": "First, the motive. Dr. Maya Chen had been negotiating in secret to hand her improvement to a competitor, Nereid Technologies."
         },
         {
           "speaker": "narrator",
-          "image": "rooms/dry_lab.webp",
+          "image": "cutscenes/end_ok_03.webp",
           "audio": "voice/cutscenes/end_ok_01bb_narrator.ogg",
           "text": "Her own draft agreement says so. And Elena's notebook shows that Elena knew, and meant to stop it.",
           "tts": "Her own draft agreement says so. And Elena's notebook shows that Elena knew, and meant to stop it."
         },
         {
           "speaker": "narrator",
-          "image": "rooms/crew_quarters.webp",
+          "image": "cutscenes/end_ok_04.webp",
           "audio": "voice/cutscenes/end_ok_01ca_narrator.ogg",
           "text": "Maya swore she never left her bed that night.",
           "tts": "Maya swore she never left her bed that night."
         },
         {
           "speaker": "narrator",
-          "image": "rooms/editing_room.webp",
+          "image": "cutscenes/end_ok_05.webp",
           "audio": "voice/cutscenes/end_ok_01cb_narrator.ogg",
           "text": "But Lucas's camera caught her, by chance, inside the wet lab at about twenty-five to eleven.",
           "tts": "But Lucas's camera caught her, by chance, inside the wet lab at about twenty-five to eleven."
         },
         {
           "speaker": "narrator",
-          "image": "rooms/wet_lab.webp",
+          "image": "cutscenes/end_ok_06.webp",
           "audio": "voice/cutscenes/end_ok_01da_narrator.ogg",
           "text": "Then the machine. The apparatus did fail: its cover came down at ten past eleven.",
           "tts": "Then the machine. The apparatus did fail: its cover came down at ten past eleven."
         },
         {
           "speaker": "narrator",
-          "image": "rooms/wet_lab.webp",
+          "image": "cutscenes/end_ok_07.webp",
           "audio": "voice/cutscenes/end_ok_01db_narrator.ogg",
           "text": "But the cover could not have caused this injury, and Elena lay out of its reach. The machine only hid what had already happened.",
           "tts": "But the cover could not have caused this injury, and Elena lay out of its reach. The machine only hid what had already happened."
         },
         {
           "speaker": "narrator",
-          "image": "rooms/wet_lab.webp",
+          "image": "cutscenes/end_ok_08.webp",
           "audio": "voice/cutscenes/end_ok_01e_narrator.ogg",
           "text": "And the blow itself. The injury is consistent with a strike from a heavy calibration object, like the two kilo steel reference mass at the calibration station. That mass had been put back in a hurry, and not the way it is normally kept.",
           "tts": "And the blow itself. The injury is consistent with a strike from a heavy calibration object, like the two kilo steel reference mass at the calibration station. [pause] That mass had been put back in a hurry, and not the way it is normally kept."
         },
         {
           "speaker": "sarah",
-          "image": "rooms/bridge.webp",
+          "image": "cutscenes/end_ok_09.webp",
           "audio": "voice/cutscenes/end_ok_02_sarah.ogg",
           "text": "Maya hasn't confessed. She doesn't have to. That's enough. I'm recording all of it. Every piece. Nothing leaves this ship until the investigators are aboard.",
           "tts": "[quietly] Maya hasn't confessed. [pause] She doesn't have to. [firmly] That's enough. I'm recording all of it. Every piece. Nothing leaves this ship until the investigators are aboard."
@@ -178,7 +178,7 @@
         },
         {
           "speaker": "narrator",
-          "image": "scenes/ending_dawn.webp",
+          "image": "cutscenes/end_ok_11.webp",
           "audio": "voice/cutscenes/end_ok_03b_narrator.ogg",
           "text": "Elena wanted someone outside the company to see what was really in the data. In the end, someone did.",
           "tts": "Elena wanted someone outside the company to see what was really in the data. In the end, someone did."
