@@ -16,9 +16,11 @@
 #               authorize_search: private object id (adds to personal_storage_search_authorized;
 #                                 lets the player search that personal storage, World §3.6 / §5.1)
 #               record_claim: {topic, text, tbd}   (claim is stored with speaker = npc and the turn.
-#                                 A fixed (non-TBD) text is also voiced by the LLM in the
-#                                 conversation and shown in the chat; the record keeps this wording)
-#   result_text player-facing outcome text (for a voiced statement: shown only if the LLM is unavailable)
+#                                 A fixed (non-TBD) text is also the NPC's answer in the chat, word
+#                                 for word with a recorded voice (rules.yaml prompts.statement_delivery);
+#                                 the record keeps this wording. Rewording it needs a new voice line in
+#                                 frontend/static/audio/statements.json, or that line stays silent)
+#   result_text player-facing outcome text (for a statement: shown only if it isn't said in the chat)
 #   blocked_text player-facing text when `requires` (or an evidence gate) fails
 #   once        default true: effects apply only the first time; afterwards result_text is repeated
 #               (and a successful `once` topic leaves the topic menu)
@@ -72,7 +74,7 @@ interactions:
     npc: daniel_reyes
     requires: {}
     effects:
-      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      # PROPOSED wording (see tbd_note); said and recorded as written.
       record_claim:
         topic: whereabouts_critical_window
         text: "I was in my workshop most of the evening. A little after ten I did a routine check in the wet lab, and Elena was still working next door in the dry lab. After a glass of water and a few words with Olivia in the mess, I went to Room B. Thomas was already snoring, and I went to bed."
@@ -88,7 +90,7 @@ interactions:
     npc: thomas_blake
     requires: {}
     effects:
-      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      # PROPOSED wording (see tbd_note); said and recorded as written.
       record_claim:
         topic: whereabouts_critical_window
         text: "I stayed in the mess hall after dinner. Elena and I had a word about the project, nothing dramatic. Later I had a drink with Olivia, then went back to Room B and was in bed by about a quarter past ten."
@@ -104,7 +106,7 @@ interactions:
     npc: sarah_morgan
     requires: {}
     effects:
-      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      # PROPOSED wording (see tbd_note); said and recorded as written.
       record_claim:
         topic: whereabouts_critical_window
         text: "After dinner I checked the bridge and looked into the mess hall once more. From about a quarter past nine I was on the bridge for the rest of the night; I had the watch. Lucas was up there filming my preparations for part of the evening."
@@ -120,7 +122,7 @@ interactions:
     npc: olivia_hart
     requires: {}
     effects:
-      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      # PROPOSED wording (see tbd_note); said and recorded as written.
       record_claim:
         topic: whereabouts_critical_window
         text: "I finished my routine work in the medical bay, then sat in the mess hall with Thomas and later talked to Daniel for a few minutes. Maya was in bed when I came into Room A, around twenty past ten. Elena's bed was empty. I fell asleep soon afterward."
@@ -136,7 +138,7 @@ interactions:
     npc: lucas_weber
     requires: {}
     effects:
-      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      # PROPOSED wording (see tbd_note); said and recorded as written.
       record_claim:
         topic: whereabouts_critical_window
         text: "Most of the evening I was on the bridge, filming the captain's storm preparations. Afterwards I went back to the editing room and sorted my gear and the day's files, like every night. I got to Room A around eleven. Olivia and Maya looked asleep, and Elena's bunk was empty, so I assumed she was still working."

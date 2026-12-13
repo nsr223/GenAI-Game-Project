@@ -395,3 +395,7 @@ The private cabins (`cabin_*`) were replaced by the shared sleeping rooms A and 
 - All three first-pass edits were selected. The berth, locker and closed-door phrases worked across the applicable rooms. `cabinet with wooden top` resolved the desk after `wood top writing desk` returned no mask. `open passage entrance` resolved the Crew Quarters exit after `open arched doorway` returned no mask.
 - Room A uses `porthole glass`. Room B uses `sea inside porthole` because `porthole glass` included the brass bezel. Both masks are trimmed to the measured glazing circle.
 - [Crew Quarters v4](rooms/crew_quarters/v4.md) moves both cabin doors deeper along the side walls so the 1440 × 900 viewport shows their full frames and handles. The first edit preserved the v3 camera, sconces, ceiling and central passage. SAM 3 remapped both cabin doors and the passage in two requests.
+
+## Fixed NPC statements voiced (12 Dec)
+
+- [voice/statements v1](voice/statements/v1.md): the 12 fixed NPC statements (whereabouts, discovery exchange, Olivia's refusal) as ElevenLabs `eleven_v4` lines in six character voices; Sarah and Lucas reuse their cutscene voices. 24 takes, picked by Whisper transcript, -18 LUFS. The NPC now says these statements word for word (`statement_delivery: verbatim`) so the text matches the voice.

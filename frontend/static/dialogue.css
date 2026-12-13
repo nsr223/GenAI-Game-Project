@@ -130,6 +130,10 @@ body:is([data-room="medical_bay"], [data-room="wet_lab"]) {
   font: 500 calc(15px * var(--ui-scale))/1.45 var(--sans);
 }
 .line-assistant p { color: #f4ecdc; font: 400 calc(19.5px * var(--ui-scale))/1.45 var(--serif); text-wrap: pretty; }
+#dialogue .line-voice {
+  margin-top: 6px; padding: 2px 9px; border-color: rgb(188 144 88 / .4); color: var(--brass-hi);
+  font: 600 calc(11px * var(--ui-scale))/1.4 var(--sans);
+}
 .line-notice p {
   display: inline-block; padding: 5px 10px; border: 1px dashed rgb(188 144 88 / .4); border-radius: 8px;
   color: var(--brass-hi); font: 600 calc(12.5px * var(--ui-scale))/1.4 var(--sans);

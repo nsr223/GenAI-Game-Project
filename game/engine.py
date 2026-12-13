@@ -237,7 +237,8 @@ class Game:
 
         The effects are deterministic. If the topic records a fixed (non-TBD) statement, the LLM
         then voices that statement in the conversation (``reply``); the recorded wording stays
-        the engine's. Without an LLM, or if the call fails, ``message`` is ``result_text`` instead.
+        the engine's. With ``prompts.statement_delivery: verbatim`` in rules.yaml the NPC says the
+        fixed wording itself instead (it has a pre-recorded voice line), without an LLM call. Without an LLM, or if the call fails, ``message`` is ``result_text`` instead.
         A plain question (effects only collect evidence) is answered freely by the NPC (``reply``)
         next to ``result_text``; requests and TBD claims stay fixed text.
         """
@@ -256,7 +257,11 @@ class Game:
             return ActionResult(False, inter.blocked_text, events=events)
         statement = next((e["text"] for e in events if e["type"] == "claim_recorded" and e["text"]), "")
         if statement:
-            reply = self._voice_statement(inter, statement)
+            if self.content.rules.get("prompts", {}).get("statement_delivery") == "verbatim":
+                # Pre-recorded voice lines say the fixed wording, so the NPC says exactly that.
+                reply = self._say_verbatim(inter, statement)
+            else:
+                reply = self._voice_statement(inter, statement)
             return ActionResult(True, "" if reply else inter.result_text, reply=reply, events=events)
         # Plain questions (e.g. dinner: effects only collect evidence) are answered by the NPC in
         # their own voice from their unlocked knowledge; result_text stays as the narration.
@@ -420,6 +425,17 @@ class Game:
             s.completed_interactions.append(inter.id)
             events.append({"type": "interaction_completed", "id": inter.id})
         return True
+
+    def _say_verbatim(self, inter: Interaction, statement: str) -> str:
+        """The NPC says a just-recorded fixed statement word for word, without an LLM call.
+
+        The question and the statement join the conversation history like a voiced reply, so
+        later LLM turns see it as already said.
+        """
+        history = self.state.conversations.setdefault(inter.npc, [])
+        history.append({"role": "user", "content": inter.question or inter.label})
+        history.append({"role": "assistant", "content": statement})
+        return statement
 
     def _voice_statement(self, inter: Interaction, statement: str) -> str | None:
         """Let the LLM say a statement the engine has just recorded, in the NPC's own voice.
