@@ -152,6 +152,26 @@ def test_no_hardcoded_room_ids_in_stage_or_builder():
         assert room_id not in builder_src
 
 
+def test_berth_hover_outlines_cover_the_whole_bunk():
+    """A bunk ladder must not cut the berth outline short (PR #42 review)."""
+    checked = 0
+    for room_id in BUILT_ROOMS:
+        scene = json.loads((ROOMS_DIR / room_id / "scene.json").read_text())
+        hotspots = scene.get("hotspots", {})
+        if isinstance(hotspots, list):
+            hotspots = {spot["id"]: spot for spot in hotspots}
+        for spot_id, spot in hotspots.items():
+            if not spot_id.startswith("berth_"):
+                continue
+            xs = [x for x, _ in spot["polygon"]]
+            ys = [y for _, y in spot["polygon"]]
+            left, top, right, bottom = spot["box"]
+            assert max(xs) - min(xs) >= 0.9 * (right - left), (room_id, spot_id)
+            assert max(ys) - min(ys) >= 0.9 * (bottom - top), (room_id, spot_id)
+            checked += 1
+    assert checked >= 8
+
+
 def test_bounded_animation_masks_match_room_schema():
     bounded = {"water_ripple", "radar_sweep", "weather_pulse", "diagnostic_trace", "screen_flicker"}
     rooms = json.loads(ROOMS_JSON.read_text())
