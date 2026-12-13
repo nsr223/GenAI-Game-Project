@@ -211,6 +211,9 @@ def test_daniel_admits_c2_after_the_fault_evidence_and_the_note(game, fault_evid
     assert game.state.flag("daniel_coverup_involvement_supported")
     assert "ask_daniel_again_about_c2" not in leads(game)
     assert "plankton" in daniel_facts(game) and "you play it down" not in daniel_facts(game)
+    # EV-07 §4.2: the admission is kept as Daniel's own testimony.
+    (claim,) = [c for c in game.state.claims if c.topic == "c2_override"]
+    assert claim.speaker == "daniel_reyes" and "overrode the safeguard" in claim.text
 
 
 def test_daniel_plays_c2_down_without_the_fault_evidence(game):

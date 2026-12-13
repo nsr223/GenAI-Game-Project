@@ -470,12 +470,22 @@ interactions:
     effects:
       # Only Daniel's own admission may set this (Evidence §4.2 EV-07).
       set_flags: [daniel_coverup_involvement_supported]
+      # EV-07 §4.2: his admission is kept as his testimony, not as a document finding.
+      record_claim:
+        topic: c2_override
+        text: "During the C-2 trial I overrode the safeguard that stops the dosing at low water flow, sure I could watch it by hand. The flow dropped, the dosing went on, and plankton near the discharge was harmed. I told Sarah it was under control, left the override out of my report and helped keep the damage out of the final summary."
+        tbd: true
     result_text: >
       Daniel stops playing it down. During the trial he overrode the safeguard that stops the dosing at low
       water flow, sure he could watch it by hand. The flow dropped, the dosing went on, and plankton near the
       discharge was harmed. He told Sarah it was under control, left the override out of his report and helped
       keep the damage out of the final summary.
     blocked_text: Daniel calls it an old monitoring irregularity, long dealt with. He won't say more.
+    tbd: [effects]
+    tbd_note: >
+      The claim is marked tbd only because the game says fixed statements verbatim with a recorded voice and
+      this line has no recording yet (same as ask_sarah_about_c2). Record it, add it to statements.json,
+      then drop the claim's tbd.
 
   - id: ask_olivia_about_noah
     trigger: topic
