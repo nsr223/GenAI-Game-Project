@@ -12,66 +12,94 @@
       "lines": [
         {
           "speaker": "narrator",
-          "image": "scenes/title_storm.webp",
+          "image": "cutscenes/intro_01.webp",
           "audio": "voice/cutscenes/intro_01_narrator.ogg",
           "text": "Wednesday, before dawn. A gale holds the RV Meridian four hundred kilometres west of Ireland.",
           "tts": "[slowly] Wednesday, before dawn. [pause] A gale holds the RV Meridian four hundred kilometres west of Ireland."
         },
         {
           "speaker": "narrator",
-          "image": "scenes/title_storm.webp",
-          "audio": "voice/cutscenes/intro_01b_narrator.ogg",
-          "text": "You boarded in Galway on Sunday, as an independent auditor sent by the consortium that funds this expedition. Your task: to check that the raw measurements really support what the project reports.",
-          "tts": "You boarded in Galway on Sunday, as an independent auditor sent by the consortium that funds this expedition. [pause] Your task: to check that the raw measurements really support what the project reports."
+          "image": "cutscenes/intro_02.webp",
+          "audio": "voice/cutscenes/intro_01ba_narrator.ogg",
+          "text": "You boarded in Galway on Sunday, as an independent auditor sent by the consortium that funds this expedition.",
+          "tts": "You boarded in Galway on Sunday, as an independent auditor sent by the consortium that funds this expedition."
         },
         {
           "speaker": "narrator",
-          "image": "rooms/dry_lab.webp",
+          "image": "cutscenes/intro_03.webp",
+          "audio": "voice/cutscenes/intro_01bb_narrator.ogg",
+          "text": "Your task: to check that the raw measurements really support what the project reports.",
+          "tts": "Your task: to check that the raw measurements really support what the project reports."
+        },
+        {
+          "speaker": "narrator",
+          "image": "cutscenes/intro_04.webp",
           "audio": "voice/cutscenes/intro_02_narrator.ogg",
           "text": "Last evening, Dr. Elena Fischer took you aside in the dry lab. She kept her voice low.",
           "tts": "Last evening, Dr. Elena Fischer took you aside in the dry lab. [softly] She kept her voice low."
         },
         {
           "speaker": "elena",
-          "image": "rooms/dry_lab.webp",
-          "audio": "voice/cutscenes/intro_03_elena.ogg",
-          "text": "M-17 doesn't add up. The figures we sent to the investors don't match the original readings. Please compare them for me. I need to hear the people involved first, so I know what is a mistake and what is not. I'll explain more tomorrow. I promise.",
-          "tts": "[serious] [worried] M-17 doesn't add up. [pause] The figures we sent to the investors don't match the original readings. Please compare them for me. [pause] I need to hear the people involved first, so I know what is a mistake and what is not. [pause] I'll explain more tomorrow. [warmly] I promise."
+          "image": "cutscenes/intro_05.webp",
+          "audio": "voice/cutscenes/intro_03a_elena.ogg",
+          "text": "M-17 doesn't add up.",
+          "tts": "[serious] [worried] M-17 doesn't add up."
+        },
+        {
+          "speaker": "elena",
+          "image": "cutscenes/intro_06.webp",
+          "audio": "voice/cutscenes/intro_03b_elena.ogg",
+          "text": "The figures we sent to the investors don't match the original readings. Please compare them for me.",
+          "tts": "The figures we sent to the investors don't match the original readings. Please compare them for me."
+        },
+        {
+          "speaker": "elena",
+          "image": "cutscenes/intro_07.webp",
+          "audio": "voice/cutscenes/intro_03c_elena.ogg",
+          "text": "I need to hear the people involved first, so I know what is a mistake and what is not. I'll explain more tomorrow. I promise.",
+          "tts": "I need to hear the people involved first, so I know what is a mistake and what is not. [pause] I'll explain more tomorrow. [warmly] I promise."
         },
         {
           "speaker": "narrator",
-          "image": "scenes/ending_storm.webp",
+          "image": "cutscenes/intro_08.webp",
           "audio": "voice/cutscenes/intro_04_narrator.ogg",
           "text": "Tomorrow never came. This morning, a cry tore through the ship.",
           "tts": "[softly] Tomorrow never came. [pause] [dramatically] This morning, a cry tore through the ship."
         },
         {
           "speaker": "lucas",
-          "image": "rooms/wet_lab.webp",
+          "image": "cutscenes/intro_09.webp",
           "audio": "voice/cutscenes/intro_05_lucas.ogg",
           "text": "Help! Somebody, help! It's Elena… she's on the floor!",
           "tts": "[shouting] Help! Somebody, HELP! [breathless] [panicked] It's Elena... she's on the floor!"
         },
         {
           "speaker": "narrator",
-          "image": "rooms/wet_lab.webp",
+          "image": "cutscenes/intro_10.webp",
           "audio": "voice/cutscenes/intro_06_narrator.ogg",
           "text": "You arrive last, slowed by the sea. The captain stands at the open door of the wet lab.",
           "tts": "You arrive last, slowed by the sea. [pause] The captain stands at the open door of the wet lab."
         },
         {
           "speaker": "sarah",
-          "image": "rooms/wet_lab.webp",
+          "image": "cutscenes/intro_11.webp",
           "audio": "voice/cutscenes/intro_07_sarah.ogg",
           "text": "Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. She’s examining Elena now. Please leave the scene undisturbed.",
           "tts": "[serious] [shaken] Lucas saw Elena on the floor through the window and called for help. We rushed over. I opened the door and kept everyone outside except Olivia. [pause] She's examining Elena now. [firmly] Please leave the scene undisturbed."
         },
         {
           "speaker": "narrator",
-          "image": "rooms/crew_quarters.webp",
-          "audio": "voice/cutscenes/intro_09_narrator.ogg",
-          "text": "Start by telling the captain what Elena told you. She can open doors that are closed to you. Talk to everyone. Keep notes in your journal. And when you can prove what happened, present your case to the captain.",
-          "tts": "Start by telling the captain what Elena told you. She can open doors that are closed to you. [pause] Talk to everyone. Keep notes in your journal. [pause] And when you can prove what happened, present your case to the captain."
+          "image": "cutscenes/intro_12.webp",
+          "audio": "voice/cutscenes/intro_09a_narrator.ogg",
+          "text": "Start by telling the captain what Elena told you. She can open doors that are closed to you.",
+          "tts": "Start by telling the captain what Elena told you. She can open doors that are closed to you."
+        },
+        {
+          "speaker": "narrator",
+          "image": "cutscenes/intro_13.webp",
+          "audio": "voice/cutscenes/intro_09b_narrator.ogg",
+          "text": "Talk to everyone. Keep notes in your journal. And when you can prove what happened, present your case to the captain.",
+          "tts": "Talk to everyone. Keep notes in your journal. [pause] And when you can prove what happened, present your case to the captain."
         }
       ]
     },
@@ -88,34 +116,55 @@
         {
           "speaker": "narrator",
           "image": "rooms/dry_lab.webp",
-          "audio": "voice/cutscenes/end_ok_01b_narrator.ogg",
-          "text": "First, the motive. Dr. Maya Chen had been negotiating in secret to hand her improvement to a competitor, Nereid Technologies. Her own draft agreement says so. And Elena's notebook shows that Elena knew, and meant to stop it.",
-          "tts": "First, the motive. Dr. Maya Chen had been negotiating in secret to hand her improvement to a competitor, Nereid Technologies. [pause] Her own draft agreement says so. And Elena's notebook shows that Elena knew, and meant to stop it."
+          "audio": "voice/cutscenes/end_ok_01ba_narrator.ogg",
+          "text": "First, the motive. Dr. Maya Chen had been negotiating in secret to hand her improvement to a competitor, Nereid Technologies.",
+          "tts": "First, the motive. Dr. Maya Chen had been negotiating in secret to hand her improvement to a competitor, Nereid Technologies."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/dry_lab.webp",
+          "audio": "voice/cutscenes/end_ok_01bb_narrator.ogg",
+          "text": "Her own draft agreement says so. And Elena's notebook shows that Elena knew, and meant to stop it.",
+          "tts": "Her own draft agreement says so. And Elena's notebook shows that Elena knew, and meant to stop it."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/crew_quarters.webp",
+          "audio": "voice/cutscenes/end_ok_01ca_narrator.ogg",
+          "text": "Maya swore she never left her bed that night.",
+          "tts": "Maya swore she never left her bed that night."
         },
         {
           "speaker": "narrator",
           "image": "rooms/editing_room.webp",
-          "audio": "voice/cutscenes/end_ok_01c_narrator.ogg",
-          "text": "Maya swore she never left her bed that night. But Lucas's camera caught her, by chance, inside the wet lab at about twenty-five to eleven.",
-          "tts": "Maya swore she never left her bed that night. [pause] But Lucas's camera caught her, by chance, inside the wet lab at about twenty-five to eleven."
+          "audio": "voice/cutscenes/end_ok_01cb_narrator.ogg",
+          "text": "But Lucas's camera caught her, by chance, inside the wet lab at about twenty-five to eleven.",
+          "tts": "But Lucas's camera caught her, by chance, inside the wet lab at about twenty-five to eleven."
         },
         {
           "speaker": "narrator",
           "image": "rooms/wet_lab.webp",
-          "audio": "voice/cutscenes/end_ok_01d_narrator.ogg",
-          "text": "Then the machine. The apparatus did fail: its cover came down at ten past eleven. But the cover could not have caused this injury, and Elena lay out of its reach. The machine only hid what had already happened.",
-          "tts": "Then the machine. The apparatus did fail: its cover came down at ten past eleven. [pause] But the cover could not have caused this injury, and Elena lay out of its reach. The machine only hid what had already happened."
+          "audio": "voice/cutscenes/end_ok_01da_narrator.ogg",
+          "text": "Then the machine. The apparatus did fail: its cover came down at ten past eleven.",
+          "tts": "Then the machine. The apparatus did fail: its cover came down at ten past eleven."
         },
         {
           "speaker": "narrator",
-          "image": "rooms/medical_bay.webp",
+          "image": "rooms/wet_lab.webp",
+          "audio": "voice/cutscenes/end_ok_01db_narrator.ogg",
+          "text": "But the cover could not have caused this injury, and Elena lay out of its reach. The machine only hid what had already happened.",
+          "tts": "But the cover could not have caused this injury, and Elena lay out of its reach. The machine only hid what had already happened."
+        },
+        {
+          "speaker": "narrator",
+          "image": "rooms/wet_lab.webp",
           "audio": "voice/cutscenes/end_ok_01e_narrator.ogg",
           "text": "And the blow itself. The injury is consistent with a strike from a heavy calibration object, like the two kilo steel reference mass at the calibration station. That mass had been put back in a hurry, and not the way it is normally kept.",
           "tts": "And the blow itself. The injury is consistent with a strike from a heavy calibration object, like the two kilo steel reference mass at the calibration station. [pause] That mass had been put back in a hurry, and not the way it is normally kept."
         },
         {
           "speaker": "sarah",
-          "image": "scenes/ending_dawn.webp",
+          "image": "rooms/bridge.webp",
           "audio": "voice/cutscenes/end_ok_02_sarah.ogg",
           "text": "Maya hasn't confessed. She doesn't have to. That's enough. I'm recording all of it. Every piece. Nothing leaves this ship until the investigators are aboard.",
           "tts": "[quietly] Maya hasn't confessed. [pause] She doesn't have to. [firmly] That's enough. I'm recording all of it. Every piece. Nothing leaves this ship until the investigators are aboard."
@@ -123,9 +172,16 @@
         {
           "speaker": "narrator",
           "image": "scenes/ending_dawn.webp",
-          "audio": "voice/cutscenes/end_ok_03_narrator.ogg",
-          "text": "The gale still hammers the hull. But it will break. Elena wanted someone outside the company to see what was really in the data. In the end, someone did.",
-          "tts": "The gale still hammers the hull. But it will break. [pause] [softly] Elena wanted someone outside the company to see what was really in the data. [long pause] In the end... someone did."
+          "audio": "voice/cutscenes/end_ok_03a_narrator.ogg",
+          "text": "The gale still hammers the hull. But it will break.",
+          "tts": "The gale still hammers the hull. But it will break."
+        },
+        {
+          "speaker": "narrator",
+          "image": "scenes/ending_dawn.webp",
+          "audio": "voice/cutscenes/end_ok_03b_narrator.ogg",
+          "text": "Elena wanted someone outside the company to see what was really in the data. In the end, someone did.",
+          "tts": "Elena wanted someone outside the company to see what was really in the data. In the end, someone did."
         }
       ]
     },
