@@ -50,11 +50,14 @@ def notices(events, view, partner=None):
             # The topic is an internal id and can hint at the solution; only the fixed wording is shown.
             text = event.get("text")
             lines.append(f"Statement recorded · “{text}”" if text else "Statement recorded")
-        elif kind == "lead_added":
-            lead = next((lead for lead in view["leads"] if lead["id"] == event["id"]), None)
-            if lead:
-                lines.append("New lead · " + lead["text"])
-    return lines + topic_notices(events, view, partner)
+    return lines + lead_notices(events, view) + topic_notices(events, view, partner)
+
+
+def lead_notices(events, view):
+    """'New lead' lines for leads the engine opened on this action."""
+    texts = {lead["id"]: lead["text"] for lead in view.get("leads", [])}
+    return ["New lead · " + texts[event["id"]] for event in events
+            if event["type"] == "lead_added" and event["id"] in texts]
 
 
 def topic_notices(events, view, partner=None):

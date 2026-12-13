@@ -10,6 +10,7 @@ from pathlib import Path
 
 os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"
 
+import anyio
 import gradio as gr
 from dotenv import load_dotenv
 from fastapi import Request
@@ -20,7 +21,7 @@ from starlette.concurrency import run_in_threadpool
 from backend.config import make_llm
 from game import Game, load_content
 
-from .dialogue import NO_ANSWER, PlayerVoice, line, notices, record_notes, topic_notices, transcripts
+from .dialogue import NO_ANSWER, PlayerVoice, lead_notices, line, notices, record_notes, topic_notices, transcripts
 from .journal import journal_page, offered_topics, player_events, player_text, scene_view
 from .saves import MAX_TOKEN, InvalidSave, pack_snapshot, startup_secret, unpack
 
@@ -45,6 +46,7 @@ async def lifespan(app, credentials=None):
     if getattr(app, "blocks", None) is not None:
         app.get_blocks().api_open = False
     app.state.voice = PlayerVoice(make_llm()[0])
+    app.state.dialogue_slots = anyio.CapacityLimiter(DIALOGUE_CONCURRENCY)
     yield
 
 
@@ -67,7 +69,7 @@ def act(body, key, content, *, endpoint="action", voice=None):
         return BAD_ACTION
     action = body.get("action") if endpoint == "action" else endpoint
     token, target = body.get("save"), body.get("target")
-    if endpoint == "action" and action not in ("new", "resume", "move", "inspect", "review", "accuse"):
+    if endpoint == "action" and action not in ("new", "resume", "import", "move", "inspect", "review", "accuse"):
         return BAD_ACTION
     if action in ("move", "inspect", "topic", "talk", "review", "accuse"):
         if not isinstance(target, str) or not 0 < len(target) <= 128:
@@ -89,7 +91,8 @@ def act(body, key, content, *, endpoint="action", voice=None):
         case = secrets.token_hex(12)
     else:
         try:
-            data = unpack(token, key)
+            # An imported save may come from another server or SAVE_SECRET; it is re-signed below.
+            data = unpack(token, key, verify=action != "import")
             game = Game.from_dict(data, content=content, llm=voice)
             ending = data.get("closing_text")
             if game.state.game_over:
@@ -108,7 +111,7 @@ def act(body, key, content, *, endpoint="action", voice=None):
         if action == "new":
             return BAD_ACTION
 
-    if game.state.game_over and action != "resume":
+    if game.state.game_over and action not in ("resume", "import"):
         return {"error": "closed", "message": "The investigation is closed."}
 
     result = None
@@ -155,8 +158,8 @@ def act(body, key, content, *, endpoint="action", voice=None):
     if action == "talk" and not result.ok and any(not game.state.has_collected(item) for item in present):
         narration = "You don't have that evidence."
     if endpoint == "action" and narration:
-        # Moving or inspecting can reveal a new question for someone; say so in the field notes.
-        narration = "\n".join([narration, *topic_notices(events, view)])
+        # Moving or inspecting can open a lead or reveal a new question for someone; say so in the field notes.
+        narration = "\n".join([narration, *lead_notices(events, view), *topic_notices(events, view)])
     if narration:
         narration = player_text(narration)
     if endpoint != "action" and any(p["id"] == target for p in view["npcs_present"]):
@@ -202,22 +205,48 @@ def topic(body: dict) -> dict:
     return act(body, app.state.key, app.state.content, endpoint="topic", voice=app.state.voice)
 
 
-@app.post("/action")
-async def action(request: Request):
-    # Bound incoming bytes even when the client streams without a Content-Length.
+async def read_body(request: Request):
+    """Decode a JSON body, bounding incoming bytes even without a Content-Length."""
     body = bytearray()
     async for chunk in request.stream():
         if len(body) + len(chunk) > MAX_TOKEN + 1024:
             return BAD_SAVE
         body.extend(chunk)
     try:
-        parsed = json.loads(body)
+        return json.loads(body)
     except (ValueError, RecursionError):
         return BAD_ACTION
+
+
+@app.post("/action")
+async def action(request: Request):
+    parsed = await read_body(request)
+    if parsed in (BAD_SAVE, BAD_ACTION):
+        return parsed
     state = request.app.state
     result = await run_in_threadpool(act, parsed, state.key, state.content)
     if state.temporary_save:
         return {**result, "temporary_save": state.temporary_save}
+    return result
+
+
+@app.post("/dialogue/{endpoint}")
+async def dialogue(endpoint: str, request: Request):
+    """Plain request/response route for talk and topic.
+
+    Unlike Gradio's two-step queue (POST, then an event stream from the same process), one request
+    carries the whole exchange, so it also works on serverless hosts such as Vercel.
+    """
+    if endpoint not in ("talk", "topic"):
+        return BAD_ACTION
+    parsed = await read_body(request)
+    if parsed in (BAD_SAVE, BAD_ACTION):
+        return parsed
+    state = request.app.state
+    result = await anyio.to_thread.run_sync(
+        partial(act, parsed, state.key, state.content, endpoint=endpoint, voice=state.voice),
+        limiter=state.dialogue_slots,
+    )
     return result
 
 

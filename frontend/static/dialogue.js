@@ -1,5 +1,6 @@
 import {formatted, plain} from "./format.js";
 import {slot} from "./save-slot.js";
+import {hush, lineFor, speak} from "./statements.js";
 
 const el = id => document.getElementById(id);
 const panel = el("dialogue");
@@ -11,25 +12,19 @@ const limit = 500;
 const failedLine = "There is a pause. No answer comes.";
 
 async function queued(endpoint, body, signal) {
-  const path = "/gradio_api/call/" + endpoint;
-  const response = await fetch(path, {
-    method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({data: [body]}), signal
-  });
-  if (!response.ok) throw new Error("Queue unavailable");
-  const {event_id: id} = await response.json();
-  signal.throwIfAborted();
-  return new Promise((resolve, reject) => {
-    const stream = new EventSource(path + "/" + encodeURIComponent(id));
-    const close = () => { stream.close(); signal.removeEventListener("abort", abort); };
-    const abort = () => { close(); reject(new Error("Left conversation")); };
-    signal.addEventListener("abort", abort, {once: true});
-    stream.addEventListener("complete", event => {
-      close();
-      try { resolve(JSON.parse(event.data)[0]); } catch (error) { reject(error); }
+  // One plain request per exchange (no Gradio event stream), so it also works on serverless hosts.
+  let response;
+  try {
+    response = await fetch("/dialogue/" + endpoint, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body), signal
     });
-    stream.onerror = () => { close(); reject(new Error("Reply unavailable")); };
-  });
+  } catch (error) {
+    if (signal.aborted) throw new Error("Left conversation");
+    throw new Error("Reply unavailable");
+  }
+  if (!response.ok) throw new Error("Reply unavailable");
+  return response.json();
 }
 
 export function setupDialogue({currentSave, commit, canPlay, saving, refreshJournal}) {
@@ -70,6 +65,19 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     if (role === "user") text.textContent = content;
     else text.append(...formatted(content));
     item.append(text);
+    // Fixed statements have a recorded voice: offer a replay, once per statement.
+    const voiced = role === "user" ? null : lineFor(person.id, content);
+    if (voiced && el("lines").lastElementChild?.dataset.voice !== voiced.id) {
+      item.dataset.voice = voiced.id;
+      const replay = document.createElement("button");
+      replay.type = "button";
+      replay.className = "line-voice";
+      replay.textContent = "▶";
+      replay.title = "Play " + person.name + "'s voice";
+      replay.setAttribute("aria-label", replay.title);
+      replay.addEventListener("click", () => speak(voiced));
+      item.append(replay);
+    }
     el("lines").append(item);
     el("empty").hidden = true;
   }
@@ -154,6 +162,7 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     const origin = opener || el("people").querySelector('[data-npc="' + CSS.escape(person.id) + '"]');
     stopWaiting();
     clearReaction();
+    hush();
     person = null;
     remember();
     panel.close();
@@ -196,6 +205,7 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     const message = field.value;
     if (Array.from(message).length > limit || (endpoint === "talk" && !option && !message.trim())) return;
     clearReaction();
+    hush();
     const expected = currentSave();
     const ticket = new AbortController();
     const current = () => pending === ticket && !ticket.signal.aborted && currentSave() === expected;
@@ -252,10 +262,13 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
       }
       if (result.reply) tell(person.name + ": " + result.reply);
       if (result.message) tell(result.message);
+      const notices = [];
       for (const line of (result.history[person.id] || []).slice().reverse()) {
         if (line.role !== "notice") break;
         tell(line.content);
+        notices.push(line.content);
       }
+      speak(lineFor(person.id, result.reply, result.message, ...notices));
       note("");
     } catch (error) {
       if (!current()) return;

@@ -22,3 +22,16 @@ We use [uv](https://docs.astral.sh/uv/) to manage Python and dependencies.
 
 Add a dependency with `uv add <pkg>` (or `uv add --dev <pkg>`), and commit `uv.lock`.
 Without uv: `python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`.
+
+## Run the game
+
+```bash
+uv run python -m frontend.server
+```
+
+The LLM provider and model are set in `.env` (see `.env.example`).
+Without an API key the game falls back to a fake model.
+
+## Hosting
+
+See [docs/deploy.md](docs/deploy.md) (Vercel).

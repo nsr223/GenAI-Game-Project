@@ -16,9 +16,11 @@
 #               authorize_search: private object id (adds to personal_storage_search_authorized;
 #                                 lets the player search that personal storage, World §3.6 / §5.1)
 #               record_claim: {topic, text, tbd}   (claim is stored with speaker = npc and the turn.
-#                                 A fixed (non-TBD) text is also voiced by the LLM in the
-#                                 conversation and shown in the chat; the record keeps this wording)
-#   result_text player-facing outcome text (for a voiced statement: shown only if the LLM is unavailable)
+#                                 A fixed (non-TBD) text is also the NPC's answer in the chat, word
+#                                 for word with a recorded voice (rules.yaml prompts.statement_delivery);
+#                                 the record keeps this wording. Rewording it needs a new voice line in
+#                                 frontend/static/audio/statements.json, or that line stays silent)
+#   result_text player-facing outcome text (for a statement: shown only if it isn't said in the chat)
 #   blocked_text player-facing text when `requires` (or an evidence gate) fails
 #   once        default true: effects apply only the first time; afterwards result_text is repeated
 #               (and a successful `once` topic leaves the topic menu)
@@ -47,6 +49,12 @@ keyword_groups:
   wet_lab: [wet lab, wet laboratory, crime scene, the scene, where she died, where elena died]
   engineering_records: [record, records, log, logs, maintenance, terminal, apparatus, machine, machinery, fault, faults, service]
   footage: [footage, film, filming, filmed, camera, cameras, video, videos, recording, recordings, recorded, clip, clips]
+  # Asking someone where they were, in the player's own words (ask_in_chat on the whereabouts topics).
+  whereabouts: [where were you, where you were, where have you been, where had you been, where did you go,
+                where did you spend, whereabouts, alibi, what did you do last night, what were you doing last night,
+                what did you do after dinner, what were you doing after dinner, what did you do yesterday evening,
+                what were you doing yesterday evening, did you leave your room, did you leave the room,
+                when did you go to bed, account for your evening, account for last night]
 
 interactions:
   # ----------------------------------------------------------- Whereabouts (one per suspect)
@@ -55,6 +63,7 @@ interactions:
     trigger: topic
     label: Ask Maya where she was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: maya_chen
     requires: {}
     effects:
@@ -69,10 +78,11 @@ interactions:
     trigger: topic
     label: Ask Daniel where he was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: daniel_reyes
     requires: {}
     effects:
-      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      # PROPOSED wording (see tbd_note); said and recorded as written.
       record_claim:
         topic: whereabouts_critical_window
         text: "I was in my workshop most of the evening. A little after ten I did a routine check in the wet lab, and Elena was still working next door in the dry lab. After a glass of water and a few words with Olivia in the mess, I went to Room B. Thomas was already snoring, and I went to bed."
@@ -85,10 +95,11 @@ interactions:
     trigger: topic
     label: Ask Thomas where he was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: thomas_blake
     requires: {}
     effects:
-      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      # PROPOSED wording (see tbd_note); said and recorded as written.
       record_claim:
         topic: whereabouts_critical_window
         text: "I stayed in the mess hall after dinner. Elena and I had a word about the project, nothing dramatic. Later I had a drink with Olivia, then went back to Room B and was in bed by about a quarter past ten."
@@ -101,10 +112,11 @@ interactions:
     trigger: topic
     label: Ask Sarah where she was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: sarah_morgan
     requires: {}
     effects:
-      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      # PROPOSED wording (see tbd_note); said and recorded as written.
       record_claim:
         topic: whereabouts_critical_window
         text: "After dinner I checked the bridge and looked into the mess hall once more. From about a quarter past nine I was on the bridge for the rest of the night; I had the watch. Lucas was up there filming my preparations for part of the evening."
@@ -117,10 +129,11 @@ interactions:
     trigger: topic
     label: Ask Olivia where she was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: olivia_hart
     requires: {}
     effects:
-      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      # PROPOSED wording (see tbd_note); said and recorded as written.
       record_claim:
         topic: whereabouts_critical_window
         text: "I finished my routine work in the medical bay, then sat in the mess hall with Thomas and later talked to Daniel for a few minutes. Maya was in bed when I came into Room A, around twenty past ten. Elena's bed was empty. I fell asleep soon afterward."
@@ -133,10 +146,11 @@ interactions:
     trigger: topic
     label: Ask Lucas where he was last night
     question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
     npc: lucas_weber
     requires: {}
     effects:
-      # PROPOSED wording (see tbd_note); voiced by the LLM and recorded as written.
+      # PROPOSED wording (see tbd_note); said and recorded as written.
       record_claim:
         topic: whereabouts_critical_window
         text: "Most of the evening I was on the bridge, filming the captain's storm preparations. Afterwards I went back to the editing room and sorted my gear and the day's files, like every night. I got to Room A around eleven. Olivia and Maya looked asleep, and Elena's bunk was empty, so I assumed she was still working."
@@ -335,6 +349,17 @@ interactions:
     result_text: You confront Daniel with the 23:10 cycle log.
     blocked_text: You show Daniel the log.
 
+  - id: daniel_confronted_with_fault_record
+    trigger: present
+    npc: daniel_reyes
+    evidence: EV-08
+    requires: {}
+    effects:
+      # Evidence §6.2: fault evidence plus confrontation counts, like the cycle log.
+      set_flags: [daniel_motive_investigated, daniel_shown_fault_record]
+    result_text: You confront Daniel with the open fault entry.
+    blocked_text: You show Daniel the fault entry.
+
   # ----------------------------------------------------------- Shown-flags (team decision 2026-12-02)
   # An NPC learns from a piece of evidence only when the player shows it to them. These presentations
   # set a shown-flag; the NPC's knowledge file gates the fact on that flag, not on the player owning it.
@@ -349,16 +374,131 @@ interactions:
     result_text: You tell Daniel what Olivia's comparison showed.
     blocked_text: You show Daniel Olivia's findings.
 
-  - id: sarah_shown_elena_notes
+  - id: sarah_shown_weather_note
     trigger: present
     npc: sarah_morgan
-    evidence: EV-17
+    evidence: EV-21
     requires: {}
     effects:
       set_flags: [sarah_shown_weather_note]
-    result_text: You show Sarah Elena's notebook, including the entry about her.
-    blocked_text: You show Sarah Elena's notebook.
-    tbd_note: Switch to EV-21 once it exists in data/evidence.yaml (it is an entry in the same notebook).
+    result_text: You show Sarah what Elena wrote about her.
+    blocked_text: You show Sarah Elena's note.
+
+  - id: daniel_shown_c2_note
+    trigger: present
+    npc: daniel_reyes
+    evidence: EV-06
+    requires: {}
+    effects:
+      set_flags: [daniel_shown_c2_note]
+    result_text: You show Daniel Elena's note on the C-2 trial.
+    blocked_text: You show Daniel Elena's note.
+
+  - id: thomas_shown_approval_record
+    trigger: present
+    npc: thomas_blake
+    evidence: EV-04
+    requires: {}
+    effects:
+      set_flags: [thomas_shown_approval_record]
+    result_text: You show Thomas the revision history with his edits and his approval.
+    blocked_text: You show Thomas the revision history.
+
+  - id: thomas_shown_pressure_message
+    trigger: present
+    npc: thomas_blake
+    evidence: EV-05
+    requires: {}
+    effects:
+      set_flags: [thomas_shown_pressure_message]
+    result_text: You show Thomas his own message to Elena.
+    blocked_text: You show Thomas the message.
+
+  # ----------------------------------------------------------- M-17, C-2 and Noah threads (issue #38)
+  - id: confront_thomas_m17
+    trigger: topic
+    label: Ask Thomas about the M-17 discrepancy
+    question: The original M-17 measurements don't match the investor summary. How do you explain that?
+    npc: thomas_blake
+    # Evidence §6.2: greeting Thomas or hearing gossip never counts as investigating his motive.
+    offered_when: m17_discrepancy_identified
+    requires: m17_discrepancy_identified
+    effects:
+      set_flags: [thomas_motive_investigated]
+    result_text: >
+      You lay the original M-17 measurements next to the investor summary. Thomas challenges the comparison,
+      then concedes that the summary leads with the strongest early runs and leaves out the later results.
+      He calls it a question of presentation and insists that a delay would have destroyed the financing.
+    blocked_text: Thomas asks what exactly you are comparing. Review the original measurements and the summary first.
+
+  - id: ask_sarah_about_c2
+    trigger: topic
+    label: Ask Sarah about the C-2 trial
+    question: What happened at the C-2 trial?
+    npc: sarah_morgan
+    offered_when: {evidence_collected: EV-06}
+    requires: {evidence_collected: EV-06}
+    effects:
+      collect_evidence: [EV-07]
+      record_claim:
+        topic: c2_trial
+        text: "There was a technical problem at C-2 about a year ago. Daniel told me the release had stopped and the situation was under control. Elena asked me about that old trial. I couldn't tell her much. I thought Daniel had dealt with it at the time."
+        tbd: true
+    result_text: >
+      Sarah remembers a technical problem at C-2 about a year ago. Daniel told her the release had stopped and
+      the situation was under control. When Elena asked her about it later, she couldn't add much: she thought
+      Daniel had dealt with it. You make a note of her account.
+    blocked_text: Sarah isn't sure which trial you mean.
+    tbd: [effects]
+    tbd_note: >
+      The account is canon (Sarah §4.1, §6). The claim is marked tbd only because the game says fixed
+      statements verbatim with a recorded voice and this line has no recording yet. Record it
+      (prompts/assets/voice/statements/), add it to statements.json, then drop the claim's tbd.
+
+  - id: ask_daniel_about_c2
+    trigger: topic
+    label: Ask Daniel about the C-2 trial
+    question: What happened at the C-2 trial?
+    npc: daniel_reyes
+    offered_when: daniel_shown_c2_note
+    # EV-07 card Q1 (team decision 2026-12-02): he admits it only with Elena's note on the table and after
+    # the fault evidence has already shaken him. Until then he plays it down (blocked_text).
+    requires:
+      all_of:
+        - daniel_shown_c2_note
+        - any_of: [daniel_shown_fault_record, daniel_shown_cycle_log]
+    effects:
+      # Only Daniel's own admission may set this (Evidence §4.2 EV-07).
+      set_flags: [daniel_coverup_involvement_supported]
+      # EV-07 §4.2: his admission is kept as his testimony, not as a document finding.
+      record_claim:
+        topic: c2_override
+        text: "During the C-2 trial I overrode the safeguard that stops the dosing at low water flow, sure I could watch it by hand. The flow dropped, the dosing went on, and plankton near the discharge was harmed. I told Sarah it was under control, left the override out of my report and helped keep the damage out of the final summary."
+        tbd: true
+    result_text: >
+      Daniel stops playing it down. During the trial he overrode the safeguard that stops the dosing at low
+      water flow, sure he could watch it by hand. The flow dropped, the dosing went on, and plankton near the
+      discharge was harmed. He told Sarah it was under control, left the override out of his report and helped
+      keep the damage out of the final summary.
+    blocked_text: Daniel calls it an old monitoring irregularity, long dealt with. He won't say more.
+    tbd: [effects]
+    tbd_note: >
+      The claim is marked tbd only because the game says fixed statements verbatim with a recorded voice and
+      this line has no recording yet (same as ask_sarah_about_c2). Record it, add it to statements.json,
+      then drop the claim's tbd.
+
+  - id: ask_olivia_about_noah
+    trigger: topic
+    label: Ask Olivia about Noah Bennett
+    question: What happened to Noah Bennett?
+    npc: olivia_hart
+    # Hidden until Elena's note names him, so the button doesn't reveal the name. Free chat always works.
+    offered_when: {evidence_collected: EV-23}
+    requires: {evidence_collected: EV-23}
+    effects:
+      collect_evidence: [EV-24]
+    result_text: Olivia tells you what happened to Noah Bennett, and what she left out of her report.
+    blocked_text: Olivia doesn't want to talk about that right now.
 
   - id: ask_sarah_discovery_exchange
     trigger: topic
@@ -438,6 +578,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: olivia_hart
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]
@@ -448,6 +589,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: lucas_weber
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]
@@ -458,6 +600,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: maya_chen
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]
@@ -468,6 +611,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: daniel_reyes
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]
@@ -478,6 +622,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: thomas_blake
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]
@@ -488,6 +633,7 @@ interactions:
     trigger: topic
     label: Ask what they noticed at dinner
     npc: sarah_morgan
+    question: What do you remember about dinner last night?
     requires: {}
     effects:
       collect_evidence: [EV-20]

@@ -19,6 +19,9 @@ const MESH_SEGMENTS_Y = 128;
 const SAFE_ASPECT = 16 / 9;
 const MAX_OVERSCAN = 1.12;
 const MAX_EXIT_SPREAD = 22;
+// The ambient animation is slow (swell, sea, flicker), so 30 fps looks the same as the
+// display rate and halves the GPU work on 60 Hz screens (more on 120/144 Hz).
+const FRAME_INTERVAL_MS = 1000 / 30;
 
 let roomIndexPromise;
 
@@ -1191,24 +1194,60 @@ export async function renderStage(id, model, initialPeople = []) {
         return [(projVec.x * 0.5 + 0.5) * 100, (-projVec.y * 0.5 + 0.5) * 100];
       }
 
-      function markerPercent(anchor, min, max, offset, viewportSize, isDoor) {
-        const span = max - min;
-        const position = clamp((anchor - min) / span, .06, .94);
-        if (!isDoor) return position * 100;
-        const margin = 100 * Math.max(16 / viewportSize, .014);
-        const movedMin = min + 100 * offset / viewportSize;
-        const low = clamp((margin - movedMin) / span, .06, .94);
-        const high = clamp((100 - margin - movedMin) / span, .06, .94);
-        return clamp(position, low, high) * 100;
+      function fitsPolygon(x, y, polygon, radius) {
+        let inside = false;
+        let [ax, ay] = polygon.at(-1);
+        for (const [bx, by] of polygon) {
+          const vx = bx - ax;
+          const vy = by - ay;
+          const lengthSquared = vx * vx + vy * vy;
+          const t = lengthSquared ? clamp(((x - ax) * vx + (y - ay) * vy) / lengthSquared, 0, 1) : 0;
+          if (Math.hypot(x - ax - t * vx, y - ay - t * vy) < radius) return false;
+          if ((ay > y) !== (by > y) && x < ax + ((y - ay) * vx) / vy) inside = !inside;
+          ax = bx;
+          ay = by;
+        }
+        return inside;
       }
 
       function placeMarker(item, dx, dy) {
         const [left, top, right, bottom] = item.box;
-        const isDoor = item.button.dataset.action === "move";
-        const mx = markerPercent(item.homeAx, left, right, dx, viewW, isDoor).toFixed(2) + "%";
-        const my = markerPercent(item.homeAy, top, bottom, dy, viewH, isDoor).toFixed(2) + "%";
-        item.button.style.setProperty("--marker-x", mx);
-        item.button.style.setProperty("--marker-y", my);
+        // Allow for the marker's hover scale and ring, plus percentage rounding.
+        const radius = item.button.dataset.action === "move" ? 12 : 8;
+        const inset = 24 + radius;
+        const minX = Math.max(left + radius, inset - dx);
+        const maxX = Math.min(right - radius, viewW - inset - dx);
+        const minY = Math.max(top + radius, inset - dy);
+        const maxY = Math.min(bottom - radius, viewH - inset - dy);
+        if (minX > maxX || minY > maxY) return false;
+
+        const x = clamp(item.markerX, minX, maxX);
+        const y = clamp(item.markerY, minY, maxY);
+        let point = [x, y];
+        if (!fitsPolygon(x, y, item.polygon, radius)) {
+          // Concave outlines and diagonal edges can put a clamped point outside
+          // the object. Search the remaining safe region for the nearest fit.
+          const columns = Math.max(1, Math.ceil((maxX - minX) / 4));
+          const rows = Math.max(1, Math.ceil((maxY - minY) / 4));
+          let bestDistance = Infinity;
+          point = null;
+          for (let row = 0; row <= rows; row++) {
+            const py = minY + row * (maxY - minY) / rows;
+            for (let column = 0; column <= columns; column++) {
+              const px = minX + column * (maxX - minX) / columns;
+              const distance = (px - x) ** 2 + (py - y) ** 2;
+              if (distance < bestDistance && fitsPolygon(px, py, item.polygon, radius)) {
+                bestDistance = distance;
+                point = [px, py];
+              }
+            }
+          }
+        }
+        if (!point) return false;
+
+        item.button.style.setProperty("--marker-x", (point[0] - left).toFixed(2) + "px");
+        item.button.style.setProperty("--marker-y", (point[1] - top).toFixed(2) + "px");
+        return point;
       }
 
       function applyLighting(tSec) {
@@ -1271,6 +1310,16 @@ export async function renderStage(id, model, initialPeople = []) {
         camera.updateMatrixWorld();
 
         const controls = [];
+        const dock = item => {
+          const {button} = item;
+          item.isEdge = true;
+          button.classList.add("stage-edge");
+          button.classList.toggle("stage-exit", button.dataset.action === "move");
+          for (const prop of ["--clip-poly", "--marker-x", "--marker-y", "z-index"]) {
+            button.style.removeProperty(prop);
+          }
+          controls.push(button);
+        };
         for (const item of targets) {
           const { button, offscreenOnly, depthZ, anchor, poly3D } = item;
           button.style.removeProperty("transform");
@@ -1278,13 +1327,7 @@ export async function renderStage(id, model, initialPeople = []) {
           item.lastDy = 0;
 
           if (offscreenOnly) {
-            button.classList.add("stage-edge");
-            button.classList.toggle("stage-exit", button.dataset.action === "move");
-            button.style.removeProperty("--clip-poly");
-            button.style.removeProperty("--marker-x");
-            button.style.removeProperty("--marker-y");
-            button.style.removeProperty("z-index");
-            controls.push(button);
+            dock(item);
             continue;
           }
 
@@ -1307,17 +1350,21 @@ export async function renderStage(id, model, initialPeople = []) {
           const cMaxY = clamp(maxY, 0, 100);
           const bw = cMaxX - cMinX;
           const bh = cMaxY - cMinY;
-          if (bw < 0.25 || bh < 0.25) {
-            item.isEdge = true;
-            button.classList.add("stage-edge");
-            button.classList.toggle("stage-exit", button.dataset.action === "move");
-            button.style.removeProperty("--clip-poly");
-            controls.push(button);
+          const [ax, ay] = projectToPercent(anchor);
+          item.homeAx = ax;
+          item.homeAy = ay;
+          item.markerX = ax * viewW / 100;
+          item.markerY = ay * viewH / 100;
+          item.box = [cMinX * viewW / 100, cMinY * viewH / 100, cMaxX * viewW / 100, cMaxY * viewH / 100];
+          item.polygon = projectedPoly.map(([x, y]) => [x * viewW / 100, y * viewH / 100]);
+          const marker = bw >= 0.25 && bh >= 0.25 && placeMarker(item, 0, 0);
+          if (!marker) {
+            dock(item);
             continue;
           }
 
+          [item.markerX, item.markerY] = marker;
           item.isEdge = false;
-          item.box = [cMinX, cMinY, cMaxX, cMaxY];
           item.area = bw * bh;
           item.zIndex = 10 + Math.round((10 + depthZ) * 10);
           button.classList.remove("stage-edge", "stage-exit");
@@ -1331,11 +1378,6 @@ export async function renderStage(id, model, initialPeople = []) {
             .map(([px, py]) => `${(((px - cMinX) / bw) * 100).toFixed(2)}% ${(((py - cMinY) / bh) * 100).toFixed(2)}%`)
             .join(", ");
           button.style.setProperty("--clip-poly", `polygon(${polyStr})`);
-
-          const [ax, ay] = projectToPercent(anchor);
-          item.homeAx = ax;
-          item.homeAy = ay;
-          placeMarker(item, 0, 0);
         }
         // Keep smaller inset hotspots (e.g. a glazed viewing panel inside a door) clickable above their container.
         const placed = targets.filter(item => !item.offscreenOnly && !item.isEdge);
@@ -1343,7 +1385,7 @@ export async function renderStage(id, model, initialPeople = []) {
           for (const outer of placed) {
             if (inner === outer || inner.area >= outer.area * 0.6) continue;
             const [ox0, oy0, ox1, oy1] = outer.box;
-            if (inner.homeAx >= ox0 && inner.homeAx <= ox1 && inner.homeAy >= oy0 && inner.homeAy <= oy1) {
+            if (inner.markerX >= ox0 && inner.markerX <= ox1 && inner.markerY >= oy0 && inner.markerY <= oy1) {
               if (inner.zIndex <= outer.zIndex) {
                 inner.zIndex = outer.zIndex + 2;
                 inner.button.style.zIndex = String(inner.zIndex);
@@ -1351,7 +1393,7 @@ export async function renderStage(id, model, initialPeople = []) {
             }
           }
         }
-        // "Behind you" exits sit as a centred cluster of chips in the bottom exit strip.
+        // Controls outside the safe part of the painting share the bottom strip.
         const spread = Math.min(100 / Math.max(controls.length, 1), MAX_EXIT_SPREAD);
         controls.forEach((button, index) => {
           button.style.left = 50 + (index - (controls.length - 1) / 2) * spread + "%";
@@ -1377,12 +1419,12 @@ export async function renderStage(id, model, initialPeople = []) {
           const [ax, ay] = projectToPercent(item.anchor);
           const dxPx = ((ax - item.homeAx) / 100) * viewW;
           const dyPx = ((ay - item.homeAy) / 100) * viewH;
-          if (Math.abs(dxPx - item.lastDx) >= 0.02 || Math.abs(dyPx - item.lastDy) >= 0.02) {
-            item.lastDx = dxPx;
-            item.lastDy = dyPx;
-            item.button.style.transform = `translate3d(${dxPx.toFixed(2)}px, ${dyPx.toFixed(2)}px, 0)`;
-            if (item.button.dataset.action === "move") placeMarker(item, dxPx, dyPx);
-          }
+          if (Math.abs(dxPx - item.lastDx) < 0.02 && Math.abs(dyPx - item.lastDy) < 0.02) continue;
+          // Hold the last safe placement if parallax briefly crops the usable part.
+          if (!placeMarker(item, dxPx, dyPx)) continue;
+          item.lastDx = dxPx;
+          item.lastDy = dyPx;
+          item.button.style.transform = `translate3d(${dxPx.toFixed(2)}px, ${dyPx.toFixed(2)}px, 0)`;
         }
         for (const item of pins) {
           const [px, py] = projectToPercent(item.pos);
@@ -1428,6 +1470,11 @@ export async function renderStage(id, model, initialPeople = []) {
 
       function tick(now) {
         frame = 0;
+        // Skip display frames until a 30 fps slot is due; the 2 ms slack keeps 60 Hz at exactly every other frame.
+        if (previous !== undefined && now - previous < FRAME_INTERVAL_MS - 2) {
+          frame = requestAnimationFrame(tick);
+          return;
+        }
         const delta = previous === undefined ? 0 : Math.min(now - previous, 50);
         previous = now;
         elapsedMs += delta;
@@ -1449,12 +1496,14 @@ export async function renderStage(id, model, initialPeople = []) {
 
       // Full-screen dialogs (journal, map, menu) pause rendering; the canvas keeps its last frame.
       let paused = false;
+      // A window without focus (another app or browser window in front) also stops the loop.
+      let unfocused = false;
 
       function motionChanged() {
         cancelAnimationFrame(frame);
         frame = 0;
         previous = undefined;
-        if (document.hidden || paused) return;
+        if (document.hidden || paused || unfocused) return;
         if (reduced.matches) {
           curX = curY = targetX = targetY = elapsedMs = 0;
           try { draw(); } catch { onFailure(); }
@@ -1495,6 +1544,13 @@ export async function renderStage(id, model, initialPeople = []) {
         try { draw(); } catch { onFailure(); }
       };
 
+      function focusChanged(event) {
+        const next = event.type === "blur";
+        if (next === unfocused) return;
+        unfocused = next;
+        motionChanged();
+      }
+
       pauseFn = () => {
         if (paused) return;
         paused = true;
@@ -1509,6 +1565,8 @@ export async function renderStage(id, model, initialPeople = []) {
       detach = () => {
         cancelAnimationFrame(frame);
         document.removeEventListener("visibilitychange", motionChanged);
+        window.removeEventListener("blur", focusChanged);
+        window.removeEventListener("focus", focusChanged);
         document.removeEventListener("game:lightning", onLightning);
         reduced.removeEventListener("change", motionChanged);
         container.removeEventListener("pointermove", pointerMoved);
@@ -1526,6 +1584,8 @@ export async function renderStage(id, model, initialPeople = []) {
       layer.prepend(canvas);
       syncSize();
       document.addEventListener("visibilitychange", motionChanged);
+      window.addEventListener("blur", focusChanged);
+      window.addEventListener("focus", focusChanged);
       document.addEventListener("game:lightning", onLightning);
       reduced.addEventListener("change", motionChanged);
       container.addEventListener("pointermove", pointerMoved);

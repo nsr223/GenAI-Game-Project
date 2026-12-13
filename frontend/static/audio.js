@@ -48,6 +48,34 @@ async function voice(file, bus, {loop = false, volume = 1, fadeIn = 0.02} = {}) 
   };
 }
 
+// ---- recorded NPC statements -----------------------------------------------
+// statements.js plays the pre-recorded voice of a fixed NPC statement. One line at a time:
+// a new line or hush() cuts the current one. Music dips while a line is spoken.
+let speech = null;
+async function speak(file, {volume = 1, musicDuck = 0.6} = {}) {
+  hush(0.15);
+  if (!ctx || muted || !file) return null;
+  if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+  const handle = await voice(file, sfxBus, {volume, fadeIn: 0.03});
+  if (!handle) return null;
+  speech = handle;
+  ramp(musicBus.gain, musicDuck, 0.5);
+  const ended = new Promise(resolve => {
+    handle.source.onended = () => {
+      if (speech === handle) { speech = null; ramp(musicBus.gain, 1, 1.2); }
+      resolve();
+    };
+  });
+  return {ended, stop: fade => handle.stop(fade ?? 0.2)};
+}
+function hush(fade = 0.25) {
+  if (!speech) return;
+  speech.stop(fade);
+  speech = null;
+  ramp(musicBus.gain, 1, 1.2);
+}
+window.gameSpeech = {speak, hush, speaking: () => Boolean(speech)};
+
 // ---- music --------------------------------------------------------------
 let currentMusic = null, currentTrack = null, musicTicket = 0;
 async function music(name, fade = 1.5) {
@@ -324,11 +352,21 @@ async function start() {
 }
 
 function toggle() {
+  // Before the first gesture the page is silent whatever the setting says, so the first press
+  // of a sound button means "let me hear it": it unlocks audio and leaves sound on.
+  if (!ctx && !muted) { start(); return; }
   muted = !muted;
   try { localStorage.setItem("audio.muted", muted ? "1" : "0"); } catch { /* not persisted */ }
   if (ctx) ramp(master.gain, muted ? 0 : 1, 0.2);
   showState();
   start();
+  wake();
+}
+
+// Browsers and phones can suspend audio (autoplay rules, switching apps, locking the screen).
+// Any later gesture or coming back to the tab resumes it.
+function wake() {
+  if (ctx && ctx.state !== "running" && !muted) ctx.resume().catch(() => {});
 }
 
 // The toggle lives in the HUD dock as a glyph button (aria-pressed carries on/off).
@@ -346,6 +384,7 @@ function showState() {
   tip.textContent = muted ? "Sound off" : "Sound on";
   button.setAttribute("aria-pressed", String(!muted));
   el("title-sound").setAttribute("aria-pressed", String(!muted));
+  el("title-sound").textContent = muted ? "Sound off" : "Sound on";
 }
 showState();
 button.onclick = toggle;
@@ -358,8 +397,16 @@ else {
   document.body.append(button);
 }
 
-// Browsers only allow sound after a user gesture.
-for (const type of ["pointerdown", "keydown"]) addEventListener(type, start, {once: true, capture: true});
+// Browsers only allow sound after a user gesture. Sound buttons are left to toggle(), so the
+// gesture that unlocks audio is not also counted as switching it off.
+const soundButtons = "#title-sound, #sound-toggle, #opt-sound";
+function unlock(event) {
+  if (event.target?.closest?.(soundButtons)) return;
+  start();
+  wake();
+}
+for (const type of ["pointerdown", "pointerup", "touchend", "keydown"]) addEventListener(type, unlock, {capture: true});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
 
 let lastRoom = document.body.dataset.room;
 new MutationObserver(() => {

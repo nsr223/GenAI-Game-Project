@@ -108,6 +108,9 @@ class Interaction:
     npc: str
     label: str = ""
     question: str = ""  # topic only: the player's spoken line in the conversation (default: label)
+    # Statement topics only: a keyword group that, found in the player's own chat message to this
+    # NPC, runs the topic as if it had been chosen (so asking in your own words records it too).
+    ask_in_chat: str = ""
     evidence: str | None = None
     requires: Any = None
     effects: dict = field(default_factory=dict)
@@ -331,6 +334,7 @@ def load_content(data_dir: str | Path | None = None, root: str | Path | None = N
             npc=spec.get("npc", ""),
             label=spec.get("label", ""),
             question=(spec.get("question") or "").strip(),
+            ask_in_chat=(spec.get("ask_in_chat") or "").strip(),
             evidence=spec.get("evidence"),
             requires=spec.get("requires"),
             effects=dict(spec.get("effects") or {}),
@@ -477,6 +481,11 @@ def validate(content: Content) -> list[str]:
             errors.append(f"{where}: topic trigger needs a label")
         if inter.question and inter.trigger != "topic":
             errors.append(f"{where}: question only applies to topic interactions")
+        if inter.ask_in_chat:
+            if inter.trigger != "topic" or "record_claim" not in inter.effects:
+                errors.append(f"{where}: ask_in_chat only applies to topics that record a statement")
+            if inter.ask_in_chat not in content.keyword_groups:
+                errors.append(f"{where}: ask_in_chat names unknown keyword group {inter.ask_in_chat!r}")
         unknown = set(inter.effects) - EFFECT_KEYS
         if unknown:
             errors.append(f"{where}: unknown effects {sorted(unknown)}")

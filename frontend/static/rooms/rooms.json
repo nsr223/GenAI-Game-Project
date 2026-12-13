@@ -1323,67 +1323,81 @@
     "objects": {
       "sleeping_room_b": {
         "phrases": [
-          "steel door"
+          "closed steel cabin door"
         ],
         "hint_box": [
-          0.07031,
-          0.3125,
-          0.14551,
-          1.0
+          0.20459,
+          0.35938,
+          0.29199,
+          0.86354
         ]
       },
       "sleeping_room_a": {
         "phrases": [
-          "steel door"
+          "closed steel cabin door"
         ],
         "hint_box": [
-          0.85547,
-          0.3125,
-          0.92969,
-          1.0
+          0.70703,
+          0.35938,
+          0.79688,
+          0.86354
+        ]
+      },
+      "main_corridor": {
+        "phrases": [
+          "open passage entrance"
+        ],
+        "hint_box": [
+          0.43945,
+          0.38958,
+          0.56104,
+          0.73854
         ]
       }
     },
     "lights": [
       {
         "px": [
-          318,
-          284
+          319,
+          283
         ],
-        "radius": 2.8,
-        "intensity": 0.72,
+        "z_offset": 0.12,
+        "radius": 2.6,
+        "intensity": 0.68,
         "color": [
           1,
-          0.72,
-          0.36
+          0.77,
+          0.48
         ],
         "flicker": "warm_sconce"
       },
       {
         "px": [
-          576,
-          350
+          574,
+          347
         ],
-        "radius": 2.8,
-        "intensity": 0.72,
+        "z_offset": 0.12,
+        "radius": 2.6,
+        "intensity": 0.68,
         "color": [
           1,
-          0.72,
-          0.36
+          0.77,
+          0.48
         ],
         "flicker": "warm_sconce"
       },
       {
         "px": [
-          1532,
-          330
+          1536,
+          324
         ],
-        "radius": 2.8,
-        "intensity": 0.72,
+        "z_offset": 0.12,
+        "radius": 2.6,
+        "intensity": 0.68,
         "color": [
           1,
-          0.72,
-          0.36
+          0.77,
+          0.48
         ],
         "flicker": "warm_sconce"
       }
@@ -2144,5 +2158,298 @@
     "portholes": [],
     "windows": [],
     "people": {}
+  },
+  "sleeping_room_a": {
+    "objects": {
+      "berth_olivia": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.69092,
+          0.4375,
+          1.0,
+          0.575
+        ]
+      },
+      "berth_maya": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.69092,
+          0.72917,
+          1.0,
+          0.94167
+        ]
+      },
+      "berth_lucas": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.0,
+          0.42917,
+          0.21875,
+          0.57292
+        ]
+      },
+      "berth_elena": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.0,
+          0.7375,
+          0.21973,
+          0.96042
+        ]
+      },
+      "personal_storage_olivia": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.38623,
+          0.61146,
+          0.44092,
+          0.77708
+        ]
+      },
+      "personal_storage_maya": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.38623,
+          0.77917,
+          0.44092,
+          0.93646
+        ]
+      },
+      "personal_storage_lucas": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.44336,
+          0.61146,
+          0.50586,
+          0.77708
+        ]
+      },
+      "personal_storage_elena": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.44336,
+          0.78021,
+          0.50586,
+          0.93646
+        ]
+      },
+      "crew_quarters": {
+        "phrases": [
+          "closed steel cabin door"
+        ],
+        "hint_box": [
+          0.23096,
+          0.31771,
+          0.35107,
+          0.93333
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          1255,
+          350
+        ],
+        "z_offset": 0.12,
+        "radius": 2.6,
+        "intensity": 0.5,
+        "color": [
+          1,
+          0.86,
+          0.63
+        ],
+        "flicker": "warm_sconce"
+      }
+    ],
+    "portholes": [
+      {
+        "px": [
+          893,
+          380
+        ],
+        "radius_px": 81,
+        "beam_dir": [
+          0.12,
+          -0.4,
+          0.91
+        ],
+        "range": 4.4
+      }
+    ],
+    "windows": [],
+    "people": {},
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
+    }
+  },
+  "sleeping_room_b": {
+    "objects": {
+      "berth_sarah": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.0,
+          0.41458,
+          0.28955,
+          0.57083
+        ]
+      },
+      "berth_thomas": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.0,
+          0.72917,
+          0.28955,
+          0.96354
+        ]
+      },
+      "berth_daniel": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.77734,
+          0.43854,
+          1.0,
+          0.57292
+        ]
+      },
+      "berth_player": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.77783,
+          0.73021,
+          1.0,
+          0.96354
+        ]
+      },
+      "personal_storage_sarah": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.46582,
+          0.60208,
+          0.53027,
+          0.75833
+        ]
+      },
+      "personal_storage_thomas": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.46582,
+          0.7625,
+          0.53027,
+          0.92083
+        ]
+      },
+      "personal_storage_daniel": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.53223,
+          0.60208,
+          0.59277,
+          0.75833
+        ]
+      },
+      "personal_storage_player": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.53223,
+          0.7625,
+          0.59277,
+          0.92083
+        ]
+      },
+      "player_desk": {
+        "phrases": [
+          "cabinet with wooden top"
+        ],
+        "hint_box": [
+          0.28955,
+          0.69792,
+          0.4502,
+          0.94375
+        ]
+      },
+      "crew_quarters": {
+        "phrases": [
+          "closed steel cabin door"
+        ],
+        "hint_box": [
+          0.6377,
+          0.30208,
+          0.76807,
+          0.92604
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          755,
+          559
+        ],
+        "z_offset": 0.12,
+        "radius": 2.6,
+        "intensity": 0.88,
+        "color": [
+          1,
+          0.77,
+          0.48
+        ],
+        "flicker": "warm_sconce"
+      }
+    ],
+    "portholes": [
+      {
+        "px": [
+          1052,
+          379
+        ],
+        "radius_px": 81,
+        "beam_dir": [
+          -0.1,
+          -0.4,
+          0.91
+        ],
+        "range": 4.4
+      }
+    ],
+    "windows": [],
+    "people": {},
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
+    }
   }
 }

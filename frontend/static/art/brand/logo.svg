@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Beneath the Surface">
+  <defs>
+    <clipPath id="port"><circle cx="32" cy="32" r="25"/></clipPath>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c5a64"/>
+      <stop offset="1" stop-color="#0c1519"/>
+    </linearGradient>
+  </defs>
+  <!-- Porthole: brass ring with four bolts -->
+  <circle cx="32" cy="32" r="29" fill="#111c21" stroke="#bc9058" stroke-width="4"/>
+  <g fill="#f4d284">
+    <circle cx="32" cy="5.5" r="1.6"/><circle cx="58.5" cy="32" r="1.6"/>
+    <circle cx="32" cy="58.5" r="1.6"/><circle cx="5.5" cy="32" r="1.6"/>
+  </g>
+  <g clip-path="url(#port)">
+    <!-- Night sky above, deep water below the waterline -->
+    <rect x="0" y="0" width="64" height="64" fill="#18262b"/>
+    <path d="M0 27 Q8 22 16 27 T32 27 T48 27 T64 27 V64 H0Z" fill="url(#deep)"/>
+    <path d="M0 27 Q8 22 16 27 T32 27 T48 27 T64 27" fill="none" stroke="#f4d284" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- Sounding line dropping beneath the surface -->
+    <path d="M32 28 V42" stroke="#efe7d6" stroke-width="1.6" stroke-dasharray="2.6 2.4"/>
+    <path d="M29.2 43 h5.6 l-0.9 6.4 q-1.9 2.2 -3.8 0z" fill="#efe7d6"/>
+  </g>
+</svg>

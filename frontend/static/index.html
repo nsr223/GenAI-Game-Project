@@ -2,15 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="theme-color" content="#111c21">
   <title>Beneath the Surface · RV Meridian</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="/static/art/brand/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/art/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/static/art/brand/apple-touch-icon.png">
   <link rel="stylesheet" href="/static/scene.css">
   <link rel="stylesheet" href="/static/dialogue.css">
   <link rel="stylesheet" href="/static/journal.css">
   <link rel="stylesheet" href="/static/case.css">
   <link rel="stylesheet" href="/static/map.css">
+  <link rel="stylesheet" href="/static/save-transfer.css">
   <link rel="stylesheet" href="/static/cutscene.css">
   <script type="importmap">
   {
@@ -22,12 +25,14 @@
   <script type="module" src="/static/player.js"></script>
   <script type="module" src="/static/audio.js"></script>
   <script type="module" src="/static/hud.js"></script>
+  <script type="module" src="/static/viewport.js"></script>
   <script type="module" src="/static/cutscene.js"></script>
 </head>
 <body>
   <section id="title-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading" aria-describedby="title-premise" hidden>
     <img class="title-art" src="/static/art/scenes/title_storm.webp" alt="" loading="lazy">
     <div class="title-copy">
+      <img class="title-logo" src="/static/art/brand/logo.svg" alt="" width="72" height="72">
       <p class="eyebrow">RV Meridian · 53°N, 16°W · Mid-December</p>
       <h1 id="title-heading">Beneath the Surface</h1>
       <p id="title-premise"><span>Dr. Elena Fischer was found dead in the wet laboratory before dawn.</span> <span>Seven others are aboard, and the North Atlantic gale will not break for hours.</span></p>
@@ -226,6 +231,23 @@
           <dt><kbd>Esc</kbd></dt><dd>Close the open window or note, or open this menu</dd>
           <dt><kbd>?</kbd></dt><dd>Open this help</dd>
         </dl>
+      </section>
+      <hr>
+      <section class="option-group" id="save-transfer" aria-labelledby="save-transfer-title">
+        <p class="eyebrow" id="save-transfer-title">Save file</p>
+        <p class="fine">Export this investigation to continue it in another browser or on another device.</p>
+        <div class="save-buttons">
+          <button type="button" class="menu-button" id="save-export" disabled>Download save</button>
+          <button type="button" class="menu-button" id="save-copy" disabled>Copy save code</button>
+        </div>
+        <label class="save-code-label" for="save-code">Import a save code</label>
+        <textarea id="save-code" rows="3" spellcheck="false" autocomplete="off" placeholder="Paste a save code here"></textarea>
+        <div class="save-buttons">
+          <button type="button" class="menu-button" id="save-import" disabled>Import code</button>
+          <button type="button" class="menu-button" id="save-import-file" disabled>Import file…</button>
+        </div>
+        <input type="file" id="save-file" accept=".txt,text/plain" hidden>
+        <p class="fine" id="save-transfer-status" role="status" aria-live="polite"></p>
       </section>
       <hr>
       <button type="button" class="menu-button" id="replay-intro">Replay opening</button>

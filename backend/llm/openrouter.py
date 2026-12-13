@@ -29,12 +29,16 @@ class OpenRouterClient:
         backoff: float = 1.5,
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
+        reasoning_effort: str | None = None,
     ):
         if not api_key:
             raise ValueError("OpenRouter API key is missing")
         self.model = model
         self.temperature = temperature
         self.max_tokens = max_tokens
+        # None = model default; "none" switches thinking off (faster, cheaper, and thinking tokens
+        # would otherwise count against max_tokens and cut NPC replies short).
+        self.reasoning_effort = reasoning_effort
         self.retries = retries
         self.max_retry_wait = MAX_RETRY_WAIT  # tools may raise it (leak_probe, playthrough)
         self.backoff = backoff
@@ -43,13 +47,26 @@ class OpenRouterClient:
         self._http = httpx.Client(timeout=timeout, transport=transport)
 
     def chat(self, system_prompt: str, messages: list[dict]) -> str:
+        try:
+            return self._chat(system_prompt, messages)
+        except LLMError as exc:
+            # Some models can't switch thinking off (HTTP 400 "Reasoning is mandatory for this
+            # endpoint", e.g. meta/muse-ember-1.1:free). Fall back to the smallest effort for good.
+            if self.reasoning_effort != "none" or "reasoning is mandatory" not in str(exc).lower():
+                raise
+            self.reasoning_effort = "minimal"
+            return self._chat(system_prompt, messages)
+
+    def _chat(self, system_prompt: str, messages: list[dict]) -> str:
         payload = {
             "model": self.model,
             "messages": [{"role": "system", "content": system_prompt}, *messages],
             "temperature": self.temperature,
             "max_tokens": self.max_tokens,
         }
-        headers = {"Authorization": f"Bearer {self._api_key}"}
+        if self.reasoning_effort:
+            payload["reasoning"] = {"effort": self.reasoning_effort}
+        headers = {"Authorization": f"Bearer {self._api_key}", "X-Title": "Beneath the Surface"}
         data = post_json(
             self._http, OPENROUTER_URL, payload, headers,
             provider="OpenRouter", retries=self.retries, backoff=self.backoff, sleep=self._sleep,

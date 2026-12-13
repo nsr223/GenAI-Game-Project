@@ -94,6 +94,7 @@ h3 { color: #48615e; margin: 16px 0 4px; }
 #title-screen.leaving { pointer-events: none; }
 body[data-layer="title"] .hud { display: none; }
 .title-copy { max-width: 48rem; }
+.title-logo { display: block; width: clamp(56px, 6vw, 76px); height: auto; margin: 0 0 18px; filter: drop-shadow(0 6px 18px rgb(0 0 0 / .45)); }
 .title-copy .eyebrow { color: var(--brass-hi); }
 #title-heading { margin: 10px 0 16px; font: 400 clamp(48px, 6vw, 76px)/1 var(--display); letter-spacing: -.025em; }
 #title-premise { margin: 0 0 27px; font: 400 clamp(18px, 1.45vw, 20px)/1.45 var(--serif); }
@@ -371,7 +372,9 @@ body.reveal-markers .eye-level-room #hotspots .hotspot:not(.stage-edge) > .symbo
 .scene.eye-level-room #hotspots .stage-edge > .symbol.move::after {
   content: "BACK ·"; font: 600 .68em/1 var(--mono); letter-spacing: .08em;
 }
-.scene.eye-level-room #hotspots .stage-edge.locked > .symbol { color: var(--alert); }
+.scene.eye-level-room #hotspots .stage-edge.inspect > .hotspot-label::before { content: "Inspect · "; }
+.scene.eye-level-room #hotspots .stage-edge > .symbol.inspect::before { content: "🔍"; }
+.scene.eye-level-room #hotspots .stage-edge > .symbol.locked::before { content: "🔒"; }
 .scene.eye-level-room #hotspots .stage-edge:is(:hover, :focus-visible),
 body.reveal-markers .scene.eye-level-room #hotspots .stage-edge {
   background: rgb(24 38 43 / .94); border-color: var(--brass-hi);
@@ -499,16 +502,15 @@ body:has(#ending:not([hidden])) .hud-dock > :not(#sound-toggle, #menu-open) { di
 
 /* ---------- Layer 2 · Observation caption (#observation) -----------------
    Hidden at rest; rises above the exit strip on inspect, locked doors and warnings.
-   The card lets clicks through to the room (only its controls take the pointer), so it
-   never blocks a hotspot that happens to sit behind it. */
+   The card takes the pointer, so a click on it never reaches a hotspot or exit hidden
+   behind it (playtest: clicking a field note triggered the exit underneath). */
 .caption {
   position: absolute; z-index: var(--z-caption); left: 50%; bottom: 104px; translate: -50% 0;
   width: min(46rem, calc(100vw - 2 * var(--gutter)));
   max-height: calc(100% - 104px - var(--hud-band) - 8px); overflow: auto; overscroll-behavior: contain;
   padding: 14px 18px 14px 22px; border-radius: 14px; color: var(--on-glass);
-  border-left: 3px solid var(--brass); pointer-events: none;
+  border-left: 3px solid var(--brass); pointer-events: auto;
 }
-.caption :is(button, .notes, a) { pointer-events: auto; }
 .caption.rise { animation: caption-rise .18s var(--ease); }
 @keyframes caption-rise { from { opacity: 0; transform: translateY(8px); } }
 .caption.warn, .caption.locked { border-left-color: var(--alert); }

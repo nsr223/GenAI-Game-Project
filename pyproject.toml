@@ -22,3 +22,7 @@ package = false
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra"
+
+# Vercel (see docs/deploy.md): the game is one FastAPI/Gradio app in frontend/server.py.
+[tool.vercel]
+entrypoint = "frontend.server:app"

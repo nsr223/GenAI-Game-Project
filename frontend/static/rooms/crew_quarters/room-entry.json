@@ -1,0 +1,89 @@
+{
+  "crew_quarters": {
+    "objects": {
+      "sleeping_room_b": {
+        "phrases": [
+          "closed steel cabin door"
+        ],
+        "hint_box": [
+          0.20459,
+          0.35938,
+          0.29199,
+          0.86354
+        ]
+      },
+      "sleeping_room_a": {
+        "phrases": [
+          "closed steel cabin door"
+        ],
+        "hint_box": [
+          0.70703,
+          0.35938,
+          0.79688,
+          0.86354
+        ]
+      },
+      "main_corridor": {
+        "phrases": [
+          "open passage entrance"
+        ],
+        "hint_box": [
+          0.43945,
+          0.38958,
+          0.56104,
+          0.73854
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          319,
+          283
+        ],
+        "z_offset": 0.12,
+        "radius": 2.6,
+        "intensity": 0.68,
+        "color": [
+          1,
+          0.77,
+          0.48
+        ],
+        "flicker": "warm_sconce"
+      },
+      {
+        "px": [
+          574,
+          347
+        ],
+        "z_offset": 0.12,
+        "radius": 2.6,
+        "intensity": 0.68,
+        "color": [
+          1,
+          0.77,
+          0.48
+        ],
+        "flicker": "warm_sconce"
+      },
+      {
+        "px": [
+          1536,
+          324
+        ],
+        "z_offset": 0.12,
+        "radius": 2.6,
+        "intensity": 0.68,
+        "color": [
+          1,
+          0.77,
+          0.48
+        ],
+        "flicker": "warm_sconce"
+      }
+    ],
+    "portholes": [],
+    "windows": [],
+    "people": {}
+  }
+}

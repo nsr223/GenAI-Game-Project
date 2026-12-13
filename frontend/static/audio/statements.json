@@ -1,0 +1,79 @@
+{
+  "_comment": "Pre-recorded voice lines for the fixed (not LLM-generated) NPC statements in data/interactions.yaml. Read by /static/statements.js; a line plays when the NPC's reply, the narration or the 'Statement recorded' notice has exactly this text (quotes and spacing ignored), so a changed wording in interactions.yaml goes silent instead of playing the old take (tests/test_statement_voices.py catches it). Paths are relative to /static/audio/. ElevenLabs eleven_v4, -18 LUFS; prompts in prompts/assets/voice/statements/.",
+  "volume": 1.0,
+  "music_duck": 0.6,
+  "lines": [
+    {
+      "id": "ask_maya_whereabouts",
+      "npc": "maya_chen",
+      "text": "I was already in bed when Olivia came in. I did not leave the room again that night.",
+      "file": "voice/statements/maya_whereabouts.ogg"
+    },
+    {
+      "id": "ask_daniel_whereabouts",
+      "npc": "daniel_reyes",
+      "text": "I was in my workshop most of the evening. A little after ten I did a routine check in the wet lab, and Elena was still working next door in the dry lab. After a glass of water and a few words with Olivia in the mess, I went to Room B. Thomas was already snoring, and I went to bed.",
+      "file": "voice/statements/daniel_whereabouts.ogg"
+    },
+    {
+      "id": "ask_thomas_whereabouts",
+      "npc": "thomas_blake",
+      "text": "I stayed in the mess hall after dinner. Elena and I had a word about the project, nothing dramatic. Later I had a drink with Olivia, then went back to Room B and was in bed by about a quarter past ten.",
+      "file": "voice/statements/thomas_whereabouts.ogg"
+    },
+    {
+      "id": "ask_sarah_whereabouts",
+      "npc": "sarah_morgan",
+      "text": "After dinner I checked the bridge and looked into the mess hall once more. From about a quarter past nine I was on the bridge for the rest of the night; I had the watch. Lucas was up there filming my preparations for part of the evening.",
+      "file": "voice/statements/sarah_whereabouts.ogg"
+    },
+    {
+      "id": "ask_olivia_whereabouts",
+      "npc": "olivia_hart",
+      "text": "I finished my routine work in the medical bay, then sat in the mess hall with Thomas and later talked to Daniel for a few minutes. Maya was in bed when I came into Room A, around twenty past ten. Elena's bed was empty. I fell asleep soon afterward.",
+      "file": "voice/statements/olivia_whereabouts.ogg"
+    },
+    {
+      "id": "ask_lucas_whereabouts",
+      "npc": "lucas_weber",
+      "text": "Most of the evening I was on the bridge, filming the captain's storm preparations. Afterwards I went back to the editing room and sorted my gear and the day's files, like every night. I got to Room A around eleven. Olivia and Maya looked asleep, and Elena's bunk was empty, so I assumed she was still working.",
+      "file": "voice/statements/lucas_whereabouts.ogg"
+    },
+    {
+      "id": "ask_sarah_discovery_exchange",
+      "npc": "sarah_morgan",
+      "text": "Daniel said, \"That cover was up when I left.\" I stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.",
+      "file": "voice/statements/sarah_discovery.ogg"
+    },
+    {
+      "id": "ask_daniel_discovery_exchange",
+      "npc": "daniel_reyes",
+      "text": "That cover was up when I left. I started toward the apparatus, but Sarah stopped me before I touched it. I asked Olivia whether the cover could have done that; she said she could not tell yet.",
+      "file": "voice/statements/daniel_discovery.ogg"
+    },
+    {
+      "id": "ask_olivia_discovery_exchange",
+      "npc": "olivia_hart",
+      "text": "Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked me whether the cover could have caused the injury. I could not tell yet.",
+      "file": "voice/statements/olivia_discovery.ogg"
+    },
+    {
+      "id": "ask_maya_discovery_exchange",
+      "npc": "maya_chen",
+      "text": "Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.",
+      "file": "voice/statements/maya_discovery.ogg"
+    },
+    {
+      "id": "ask_thomas_discovery_exchange",
+      "npc": "thomas_blake",
+      "text": "Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.",
+      "file": "voice/statements/thomas_discovery.ogg"
+    },
+    {
+      "id": "discuss_reconstruction_with_olivia.blocked",
+      "npc": "olivia_hart",
+      "text": "I can't give you a reliable cause yet. We need to know exactly what that apparatus did, and compare it with the injuries. The initial scene isn't enough.",
+      "file": "voice/statements/olivia_reconstruction_blocked.ogg"
+    }
+  ]
+}

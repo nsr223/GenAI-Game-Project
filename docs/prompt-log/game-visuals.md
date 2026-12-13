@@ -328,3 +328,39 @@ Live walkthrough of all 9 rooms confirmed smooth 60 FPS rendering and clear dist
 - **Technique:** SAM 3 "window glass" / "porthole glass" masks (`window_mask.png`, 8 rooms, $0.055); the room shader uses the same mask to decide where the live sea shows. Rerun with `uv run python -m tools.build_window_masks --apply`.
 - **Follow-ups (Claude, at user request):** `--grow 2` widens the glass mask 2 px toward the frame ("a little more aggressive"); with reduced motion the room shows the painting's own sea with no cutouts or live sea; a flaky mask test was traced (Sonnet subagent) to screenshots taken during the 180 ms room-entry fade, and now waits for it.
 - **Result:** sea meets painted frames and rounded pane corners ([Bridge](game-visuals/img/38-bridge-after-1440.webp), [Mess Hall rim](game-visuals/img/38-mess-hall-rim-after.webp), [report](game-visuals/evidence/38-report.md)). 184 passed / 55 skipped offline, 239/239 in Chrome ANGLE Metal, 60 FPS at 1440×900.
+
+### 39. [Shared sleeping rooms A and B (39)](game-visuals/39-sleeping-rooms-a-b.md) · `codex/gpt-6.2-sol` (`medium`) + follow-up
+- **Purpose:** PR #20/#30 replaced the private cabins with two shared four-person rooms (World §3.6), leaving Room B (start room) flat with a one-bunk painting, Room A unrendered, and Crew Quarters still showing eight cabin doors; 3 browser tests failed on `dev`.
+- **Technique:** 40 mm pinhole guides + `swatch/v1.webp` via `gpt-image-2.6-sunburst`; SHARP depth; SAM 3 hotspots for every berth, locker, desk and door; glass masks via Task 38 tooling. Crew Quarters repainted with two doors (v3), then v4 at user request because v3's doors were cut off by the 16:10 viewport.
+- **Result:** Rooms A and B and Crew Quarters in 3D at 60 FPS, every object separately clickable ([Room B](game-visuals/img/39-sleeping-room-b-frame.webp), [Room A](game-visuals/img/39-sleeping-room-a-frame.webp), [Crew Quarters](game-visuals/img/39-crew-quarters-frame.webp), [report](game-visuals/evidence/39-report.md)). 420/420 tests passed. About $0.35 in API calls.
+
+### 40. [Hotspot markers in view](game-visuals/40-hotspot-markers-in-view.md)
+
+- **Cause:** Projected 3D anchors could land at the cropped edge of their hotspot, and the original viewport inset applied only to exits. When an inspection or locked exit landed in the bottom strip, its icon had neither an explicit size nor any glyph to give it dimensions.
+- **Change:** Keep each 3D marker inside the visible portion of its hotspot with room for its hover size. Use the bottom strip when the projected hotspot has too little space, including during the lab crop. Correct the four berth anchors whose outlines covered only the outer ends of the mattresses, give the strip's inspection and lock icons visible glyphs, and keep revealed nameplates inside the 24 px margin and clear of markers.
+- **Visual review:** All berth, locker, desk and exit markers in Rooms A and B sit on their objects at both sizes. In the Wet Lab, the internal door and equipment markers sit on their objects at both sizes, and the main door does at 1440 × 900. The viewing-panel inspect control, the main-door inspect control at 1280 × 720, and the back exits appear in the strip. In the Dry Lab, analysis terminal, experiment index, document shelf and shared workstation sit on their objects. The internal-door and viewing-panel inspect controls appear in the strip with the Main Corridor back exit and the locked Wet Lab exit shown here.
+
+| Room | 1440 × 900 | 1280 × 720 |
+| --- | --- | --- |
+| Dry Lab | [Before](game-visuals/img/40-dry-lab-before-1440.webp) · [After](game-visuals/img/40-dry-lab-after-1440.webp) | [Before](game-visuals/img/40-dry-lab-before-1280.webp) · [After](game-visuals/img/40-dry-lab-after-1280.webp) |
+| Wet Lab | [Before](game-visuals/img/40-wet-lab-before-1440.webp) · [After](game-visuals/img/40-wet-lab-after-1440.webp) | [Before](game-visuals/img/40-wet-lab-before-1280.webp) · [After](game-visuals/img/40-wet-lab-after-1280.webp) |
+| Room A | [Before](game-visuals/img/40-room-a-before-1440.webp) · [After](game-visuals/img/40-room-a-after-1440.webp) | [Before](game-visuals/img/40-room-a-before-1280.webp) · [After](game-visuals/img/40-room-a-after-1280.webp) |
+| Room B | [Before](game-visuals/img/40-room-b-before-1440.webp) · [After](game-visuals/img/40-room-b-after-1440.webp) | [Before](game-visuals/img/40-room-b-before-1280.webp) · [After](game-visuals/img/40-room-b-after-1280.webp) |
+
+The screenshot pairs use Chromium with reduced motion and all nameplates revealed. The Playwright regression covers all 17 locations in both rendering modes and at both sizes, including checks before and after the Wet Lab gate opens. It checks marker visibility, clearance, and centre hit tests and clicks the Dry Lab internal door, Wet Lab viewing panel and locked Wet Lab exit.
+
+`uv run --with playwright python -m pytest -q` finished with **424 passed, 0 failed, 0 skipped** in 217.72 seconds.
+
+### 41. [Ship map shared sleeping rooms](game-visuals/41-map-crew-quarters.md)
+
+- **Purpose** — Bring the Deck 02 map and its location pins into line with the two shared sleeping rooms from Task 39.
+- **Edit** — One masked OpenAI image edit for Room A above and Room B below the passage, with two stacked bunk symbols and four lockers in each room and a desk in Room B. The lossless composite preserves every pixel outside the saved mask. Inspected at 1× and 3×. Estimated API cost $0.04223. [Image prompt and mask](../../prompts/assets/map/v3.md)
+- **Navigation** — The new Room A and Room B pins replace the eight cabin pins. Routes follow the pictured doorway openings. A regression test compares the map nodes with the location IDs in both directions.
+
+| Starting location | 1440 × 900 | 1280 × 720 |
+|---|---|---|
+| Room A | [Badge in upper room, route through upper door](game-visuals/img/41-room-a-1440x900.webp) | [Badge in upper room, route through upper door](game-visuals/img/41-room-a-1280x720.webp) |
+| Room B | [Badge in lower room, route through lower door](game-visuals/img/41-room-b-1440x900.webp) | [Badge in lower room, route through lower door](game-visuals/img/41-room-b-1280x720.webp) |
+| Crew Quarters | [Badge in passage, routes through both doors and to Main Corridor](game-visuals/img/41-crew-quarters-1440x900.webp) | [Badge in passage, routes through both doors and to Main Corridor](game-visuals/img/41-crew-quarters-1280x720.webp) |
+
+Full suite with `uv run --with playwright python -m pytest -q` reported **448 passed in 205.11s (0:03:25)**.

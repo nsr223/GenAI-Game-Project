@@ -5,6 +5,7 @@ import {createShipMapDialog} from "./map.js";
 import {clearRoom, hotspotName, loadLayout, showRoom, trackInspection} from "./scene.js";
 import {caption, showFreshTitle} from "./hud.js";
 import {isSlotChange, openFallback, readSave, slot, StorageUnavailable, writeSave} from "./save-slot.js";
+import {setupSaveTransfer} from "./save-transfer.js";
 
 const locks = navigator.locks;
 const channel = locks && typeof BroadcastChannel === "function" ? new BroadcastChannel(slot) : null;
@@ -41,6 +42,8 @@ let mode = "busy";
 let lastObservation = defaultMessage;
 let timer;
 let seenTemporaryKey;
+// Outcome of the latest "import" action: undefined while running, null on success, else a message.
+let importOutcome;
 // The amber "saving is off" note shows once in the caption when it first appears.
 let sessionNoteFresh = false;
 
@@ -65,6 +68,27 @@ const shipMap = createShipMapDialog({
   onMove: id => { if (!closed && mode === "ready") perform("move", id); }
 });
 document.getElementById("ship-map-open")?.addEventListener("click", () => shipMap.open());
+const saveTransfer = setupSaveTransfer({
+  currentSave: () => displayed,
+  canExport: () => mode === "ready" || mode === "readonly",
+  canImport: () => mode === "ready",
+  importSave
+});
+document.getElementById("options").addEventListener("close", () => saveTransfer.reset());
+
+async function importSave(token) {
+  await dialogue.afterReply();
+  while (running) await actionDone;
+  if (mode !== "ready") return "The game is busy. Try again in a moment.";
+  importOutcome = undefined;
+  await perform("import", token, displayed);
+  if (importOutcome === undefined) {
+    // Another tab changed the save first, or the request failed.
+    return mode === "ready" ? "The save changed in another tab. Try the import again." :
+      "The save could not be imported. Check the connection, then try again.";
+  }
+  return importOutcome;
+}
 
 function status(next, text) {
   mode = next;
@@ -77,6 +101,7 @@ function status(next, text) {
   for (const button of document.querySelectorAll("#people button")) button.disabled = next !== "ready";
   message.textContent = text;
   caseFile.mode(next);
+  saveTransfer.sync();
   if (warningSubjects[next]) caption.show(warningSubjects[next], {tone: "warn"});
   else if (next === "ready" && caption.tone === "warn" && !sessionNoteFresh) caption.hide();
   if (next === "busy") {
@@ -256,7 +281,8 @@ async function perform(intent = "sync", target, expected = displayed, button) {
 
       if (action !== "resume" && !sessionOnly) channel?.postMessage("updating");
       await loadLayout();
-      let result = await request(action, action === "new" ? null : stored, target);
+      let result = action === "import" ? await request(action, target) :
+        await request(action, action === "new" ? null : stored, target);
       if (action === "accuse" && !result.error) {
         result = {...latest, ...result, view: {...latest.view, turn: result.turn}, events: [], reply: null};
       }
@@ -271,6 +297,12 @@ async function perform(intent = "sync", target, expected = displayed, button) {
           intent = "sync";
           continue;
         }
+      }
+      if (result.error && action === "import") {
+        // A refused import leaves the current investigation as it was.
+        importOutcome = result.error === "invalid_save" ? "This is not a valid save for this game." : result.message;
+        status("ready", lastObservation);
+        return;
       }
       if (result.error) {
         if (result.error === "invalid_save") {
@@ -300,8 +332,9 @@ async function perform(intent = "sync", target, expected = displayed, button) {
           writeSave(result.save);
         }
       }
+      if (action === "import") importOutcome = null;
       render(result, action === "resume" ? stored : result.save, writable, false, intent === "review",
-        action === "accuse", {action, target, fresh: intent === "sync" && action === "new"});
+        action === "accuse", {action, target: action === "import" ? undefined : target, fresh: intent === "sync" && action === "new"});
       return;
     }
   };

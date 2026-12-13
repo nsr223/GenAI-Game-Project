@@ -19,7 +19,8 @@ def send(content, action, token=None, target=None):
 
 def test_review_is_idempotent_and_preserves_later_actions(content):
     fresh = send(content, "new")
-    assert len(fresh["journal"]["leads"]) == 1
+    # Two opening leads (EV-00 card): what Elena asked for, and who can open the research records.
+    assert [text.split(" ")[0] for text in fresh["journal"]["leads"]] == ["Elena", "Tell"]
     assert fresh["journal"]["evidence"][0]["questions"] == ["What do the original M-17 readings show?"]
     with patch.object(Game, "review", autospec=True, side_effect=Game.review) as review:
         first = send(content, "review", fresh["save"], "EV-00")
@@ -60,6 +61,10 @@ def test_every_collected_entry_uses_player_projection(content):
     play_full_chain(g)
     goto(g, g.state.npc_locations["olivia_hart"])
     do(g, "ask_olivia_about_dinner")  # EV-20 is optional testimony
+    for obj in ("experiment_index", "analysis_terminal", "document_shelf", "shared_workstation"):
+        inspect_at(g, "dry_lab", f"dry_lab_{obj}")  # EV-01 to EV-05
+    do(g, "ask_sarah_about_c2")  # EV-07
+    do(g, "ask_olivia_about_noah")  # EV-24
     result = send(content, "resume", pack_game(g, KEY))
     entries = result["journal"]["evidence"]
     assert {e["id"] for e in entries} == set(content.evidence)

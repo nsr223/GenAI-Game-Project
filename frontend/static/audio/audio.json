@@ -115,71 +115,71 @@
   "sfx": {
     "move_room": {
       "file": "sfx/footsteps_metal.ogg",
-      "volume": 0.5
+      "volume": 0.33
     },
     "door": {
       "file": "sfx/door_steel.ogg",
-      "volume": 0.5
+      "volume": 0.15
     },
     "journal_open": {
       "file": "sfx/page_turn.ogg",
-      "volume": 0.6
+      "volume": 0.27
     },
     "accusation_open": {
       "file": "sfx/accusation_open.ogg",
-      "volume": 0.7
+      "volume": 0.72
     },
     "evidence_found": {
       "file": "sfx/evidence_found.ogg",
-      "volume": 0.5
+      "volume": 0.49
     },
     "locked_hint": {
       "file": "sfx/locked_hint.ogg",
-      "volume": 0.6
+      "volume": 0.35
     },
     "thunder": {
       "file": "sfx/thunder.ogg",
-      "volume": 0.5
+      "volume": 0.54
     },
     "radio": {
       "file": "sfx/radio_crackle.ogg",
-      "volume": 0.5
+      "volume": 0.29
     },
     "hull_groan": {
       "file": "sfx/hull_groan.ogg",
-      "volume": 0.5
+      "volume": 0.46
     },
     "present_evidence": {
       "file": "sfx/present_evidence.ogg",
-      "volume": 0.6
+      "volume": 0.69
     },
     "pen_scratch": {
       "file": "sfx/pen_scratch.ogg",
-      "volume": 0.5
+      "volume": 0.13
     },
     "chair_scrape": {
       "file": "sfx/chair_scrape.ogg",
-      "volume": 0.4
+      "volume": 0.11
     },
     "inspect_paper": {
       "file": "sfx/inspect_paper.ogg",
-      "volume": 0.5
+      "volume": 0.09
     },
     "inspect_drawer": {
       "file": "sfx/inspect_drawer.ogg",
-      "volume": 0.5
+      "volume": 0.53
     },
     "inspect_device": {
       "file": "sfx/inspect_device.ogg",
-      "volume": 0.5
+      "volume": 0.41
     },
     "ui_click": {
       "file": "sfx/ui_click.ogg",
-      "volume": 0.35
+      "volume": 0.54
     },
     "opening": {
       "file": "sfx/opening_swell.ogg",
-      "volume": 0.6
+      "volume": 0.52
     }
   },
   "thinking": {
@@ -321,5 +321,6 @@
       "ending_substantiated": "ending",
       "ending_inconclusive": "ending_wrong"
     }
-  }
+  },
+  "_levels": "Effect volumes are set from measured loudness (EBU R128, loudest 0.4 s at the in-game volume) so they sit under the NPC voices (about -12.5 LUFS): everyday sounds -26, story stings -21, storm and ship events -24, clicks -30. Re-measure with docs/prompt-log/audio/loudness.py after replacing a file."
 }

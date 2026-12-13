@@ -388,6 +388,28 @@ All eleven requests resolved with the first text phrase. The fallback sequence i
 
 The private cabins (`cabin_*`) were replaced by the shared sleeping rooms A and B (#20, #30), but `audio.json` still mapped music and ambience to the old cabin IDs, so Room B (where the game starts) and Room A played the original investigation music. Both sleeping rooms now use the **living** variation like the crew quarters; the eight old `cabin_*` entries are removed. Their ambience was already set to the crew-quarters layer. Checked in headless Chrome: Room B → living, crew quarters → living.
 
+## Task 39 · Shared sleeping rooms
+
+- [Room A v1](rooms/sleeping_room_a/v1.md) uses a cool mirrored layout with four berths, four closed lockers and a passage door. [Room B v1](rooms/sleeping_room_b/v1.md) adds the shared desk under a warm lamp.
+- [Crew Quarters v3](rooms/crew_quarters/v3.md) keeps the v2 camera and sconces and paints one cabin door on each side of the passage and an open exit to Main Corridor.
+- All three first-pass edits were selected. The berth, locker and closed-door phrases worked across the applicable rooms. `cabinet with wooden top` resolved the desk after `wood top writing desk` returned no mask. `open passage entrance` resolved the Crew Quarters exit after `open arched doorway` returned no mask.
+- Room A uses `porthole glass`. Room B uses `sea inside porthole` because `porthole glass` included the brass bezel. Both masks are trimmed to the measured glazing circle.
+- [Crew Quarters v4](rooms/crew_quarters/v4.md) moves both cabin doors deeper along the side walls so the 1440 × 900 viewport shows their full frames and handles. The first edit preserved the v3 camera, sconces, ceiling and central passage. SAM 3 remapped both cabin doors and the passage in two requests.
+
+## Fixed NPC statements voiced (12 Dec)
+
+- [voice/statements v1](voice/statements/v1.md): the 12 fixed NPC statements (whereabouts, discovery exchange, Olivia's refusal) as ElevenLabs `eleven_v4` lines in six character voices; Sarah and Lucas reuse their cutscene voices. 24 takes, picked by Whisper transcript, -18 LUFS. The NPC now says these statements word for word (`statement_delivery: verbatim`) so the text matches the voice.
+
+### Effect levels (13 Dec): balanced against the NPC voices
+
+Playtest feedback: the sound when a conversation opens (chair scrape) and when the journal gets a new entry (pen scratch) were far too loud. All one-shots had been levelled by **peak**, but dense scratchy noise in the 1–4 kHz range sounds much louder than a click or chime at the same peak. Measured as heard in the game (EBU R128, loudest 0.4 s at the in-game volume, [`loudness.py`](../../docs/prompt-log/audio/loudness.py)), the scrape and the pen were only 2 dB under the recorded NPC voices (−12.5 LUFS), and inspecting papers was louder than the voices.
+
+Every effect volume in `audio.json` is now set from its measurement so it lands in a tier under the voices: **everyday sounds −26 LUFS** (chair, pen, papers, drawer, device, door, footsteps, page turn, locked thump), **story stings −21** (evidence found, presenting evidence, accusation, opening), **storm and ship events −24** (thunder, hull groan, radio), **click −30**. Biggest changes: papers −15 dB, pen −12 dB, chair −11 dB, door −10 dB. No audio files changed.
+
+## Task 41 · Shared rooms on the ship map
+
+- [Map v3](map/v3.md) replaces the eight cabin cells in the Deck 02 artwork with two shared rooms. Room A sits above the passage and Room B below, matching the Crew Quarters scene. One masked edit produced the painting. The lossless composite preserves every decoded pixel outside the saved mask.
+
 ## Voiced cutscenes (12 Dec): intro and both endings
 
 Request: pre-generated voices for an opening and an ending cutscene, with emotional direct speech. ElevenLabs `eleven_v4` with inline audio tags, four library voices (narrator, Elena, Lucas, Sarah), 13 lines × 2 takes.
