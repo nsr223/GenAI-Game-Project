@@ -159,6 +159,11 @@ export function setupCase({journal, perform, canAct, sessionOnly}) {
         el("ending-recovery").append(el("recovery"), el("without-saving"));
         el("ending-text").textContent = result.ending;
         ending.dataset.outcome = result.outcome || ""; // audio.js picks the ending music
+        const solved = ending.dataset.outcome === "substantiated";
+        el("ending-title").textContent = solved ? "Case solved" : "Case not solved";
+        el("ending-verdict").textContent = solved
+          ? "Congratulations! You found Elena's killer and proved it."
+          : "Your case did not hold up. Elena's killer is still free aboard the Meridian. Start a new investigation to try again.";
         const art = ending.dataset.outcome === "substantiated" ? "ending_dawn" : "ending_storm";
         const artUrl = `/static/art/scenes/${art}.webp`;
         if (el("ending-art").getAttribute("src") !== artUrl) el("ending-art").src = artUrl;
