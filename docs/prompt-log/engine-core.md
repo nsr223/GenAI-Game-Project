@@ -128,3 +128,11 @@ User requested implementation after reviewing the explanation of the scene-detai
 - **Discovery and grant are separate.** `dev`'s `offered_when` topic discovery was kept on his three grants and flagged `tbd: [offered_when]`.
 - **Knowledge.** Lennart's detailed dinner memories were merged into `dev`'s knowledge files: they replace Maya's short dinner line, and Olivia's and Lucas's evening facts no longer say "you don't go into the rest".
 - **Duplicates.** One `sarah_shown_recording` sets the knowledge flag and grants Maya's belongings.
+
+## 10. Follow-up: statements asked in free chat (`feature/chat-statement-fixes`, 2026-12-13)
+
+| Owner prompt (summary) | What was done |
+|---|---|
+| "Statements are only recorded if you click on the topic; they should also be recorded if it is asked similarly directly in chat." | New optional topic field `ask_in_chat: <keyword group>`. When the player's own chat message matches it, `talk()` runs the topic as if it had been clicked: the statement is recorded and the NPC gives it, with the typed question kept in the history. The whereabouts topics use a new `whereabouts` group ("where were you", "what did you do after dinner", "alibi", …). The NPC's reply is never scanned. |
+
+**Rule applied:** the discovery-exchange topics stay click-only. The EV-09 card records the team decision that free chat alone does not set the engineering-records basis, and recording that claim would set it. To change that, update the card and the summary first.
