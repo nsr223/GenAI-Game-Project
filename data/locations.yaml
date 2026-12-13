@@ -347,6 +347,10 @@ locations:
     kind: room
     mvp: false
     connects_to: [lower_corridor, aft_work_deck]
+    access: equipment_storage_opened
+    locked_text: The equipment storage is locked for the storm. Nothing in there concerns the case.
+    tbd: [access]
+    tbd_note: Kept closed because the room is not painted or needed (World §4.2). Holds no evidence.
     objects: {}
 
   aft_work_deck:

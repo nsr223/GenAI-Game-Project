@@ -38,6 +38,7 @@ initial_state:
     # Set only by Daniel's own admission (ask_daniel_about_c2), never by the note or Sarah's account (EV-07).
     daniel_coverup_involvement_supported: false
     engine_room_escort_granted: false   # no route designed yet (World §4.1); keeps engine_room closed
+    equipment_storage_opened: false     # nothing to find there; keeps equipment_storage (and the aft deck) closed
   # Personal storage the player may search (World §5.2). Their own belongings from the start (Story §7.3).
   personal_storage_search_authorized: [personal_storage_player]
 

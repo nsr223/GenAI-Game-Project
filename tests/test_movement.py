@@ -67,11 +67,15 @@ def test_room_a_opens_after_telling_sarah_about_the_warning(game):
     assert game.state.location == "sleeping_room_a"
 
 
-def test_aft_deck_closed_by_storm_and_engine_room_locked(game):
-    goto(game, "equipment_storage")
-    assert not game.move("aft_work_deck").ok
+def test_equipment_storage_and_engine_room_locked(game):
     goto(game, "lower_corridor")
+    assert not game.move("equipment_storage").ok
     assert not game.move("engine_room").ok
+
+
+def test_aft_deck_closed_by_storm(game):
+    game.state.location = "equipment_storage"
+    assert not game.move("aft_work_deck").ok
 
 
 def test_view_marks_locked_exits(game):

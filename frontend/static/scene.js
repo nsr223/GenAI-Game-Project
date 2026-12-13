@@ -53,7 +53,7 @@ export function trackInspection(caseId, objectId) {
 // to a safe rect that keeps clear of the HUD band and the bottom exit strip.
 const SAFE_TOP = 72;
 const SAFE_BOTTOM = 88;
-const INSET = 6;
+const INSET = 25;
 const GAP = 7;
 const SVG_NS = "http://www.w3.org/2000/svg";
 let revealAll = false;
@@ -115,20 +115,24 @@ function positionLabels() {
     y = Math.max(safe.top + INSET, Math.min(y, safe.bottom - h - INSET));
     boxes.push({label, x, y, w, h, active});
   }
-  if (boxes.length > 1) nudge(boxes, safe);
+  const markers = [...hotspots.querySelectorAll(".hotspot:not(.stage-edge) > .symbol, .stage-pin:not([hidden])")]
+    .map(marker => {
+      const {x, y, width: w, height: h} = marker.getBoundingClientRect();
+      return {x, y, w, h};
+    });
+  nudge(boxes, safe, markers);
   for (const box of boxes) {
     box.label.style.left = box.x.toFixed(1) + "px";
     box.label.style.top = box.y.toFixed(1) + "px";
   }
 }
 
-// Simple vertical collision nudge: push overlapping plates down, then back up if they
-// ran past the safe rect. The focused or hovered plate keeps its place.
-function nudge(boxes, safe) {
+// Push plates away from markers and earlier plates, preferring the active plate's position.
+function nudge(boxes, safe, markers) {
   const settle = (order, step) => {
-    const placed = [];
+    const placed = [...markers];
     for (const box of order) {
-      for (let guard = 0; guard < boxes.length; guard++) {
+      for (let guard = 0; guard < placed.length; guard++) {
         const hit = placed.find(other => overlaps(box, other));
         if (!hit) break;
         box.y = step > 0 ? hit.y + hit.h + 4 : hit.y - box.h - 4;
