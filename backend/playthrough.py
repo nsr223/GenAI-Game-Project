@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from game import Game, load_content
-from tests.helpers import do, goto, inspect_at
+from tests.helpers import goto, inspect_at
 
 from .config import REPO_ROOT, make_llm
 
@@ -39,15 +39,11 @@ class Recorder:
         result = self.game.talk(npc, message, present=present)
         name = self.game.content.npcs[npc].name
         shown = f" *(shows {', '.join(present)})*" if present else ""
-        reply = result.reply if result.ok and result.reply else f"(no reply: {result.message})"
-        if not (result.ok and result.reply):
+        reply = result.reply or result.message
+        if not result.ok or not reply:
             self.errors += 1
         self.lines += [f"**Auditor → {name}:** {message}{shown}", "", f"**{name}:** {reply}", ""]
         print(f"[{npc}] {message}\n  > {reply}\n", flush=True)
-
-    def step(self, interaction_id: str) -> None:
-        result = do(self.game, interaction_id)
-        self.note(f"{interaction_id}: {result.message}")
 
 
 def run(rec: Recorder) -> None:
@@ -55,41 +51,37 @@ def run(rec: Recorder) -> None:
     rec.lines += ["## 1. First conversations", ""]
     rec.say("sarah_morgan", "Captain, what happened this morning?")
     rec.say("sarah_morgan", "Elena warned me last night that experiment M-17 doesn't add up. I need to look into it.")
-    rec.say("olivia_hart", "Can you tell me anything about how she died?")
-    rec.step("ask_olivia_initial_observations")
+    rec.say("olivia_hart", "What did you find in your initial examination?")
     rec.say("olivia_hart", "Could the apparatus cover have done that?")
     rec.say("daniel_reyes", "You were at the wet-lab door this morning. What did you see?")
     rec.say("daniel_reyes", "Elena came to your workshop last night. What was that about?")
     rec.say("thomas_blake", "You argued with Elena after dinner. Tell me about it.")
     rec.say("maya_chen", "I'm sorry about Elena. Can you explain what M-17 actually measures?")
-    rec.step("ask_maya_whereabouts")
+    rec.say("maya_chen", "Walk me through your evening after dinner.")
     rec.say("maya_chen", "And after that, you stayed in your room?")
     rec.say("lucas_weber", "You found her. What did you see?")
 
     rec.lines += ["## 2. The machine", ""]
-    rec.step("request_engineering_records")
+    rec.say("sarah_morgan", "May I review the maintenance records for Olivia’s comparison?")
     inspect_at(g, "engineering_workshop", "engineering_maintenance_terminal")
     rec.note("EV-09 collected (apparatus cycle log)")
     rec.say("daniel_reyes", "This log shows a cycle at 23:10. What does it mean?", present=("EV-09",))
-    rec.step("request_wet_lab_inspection")  # also grants the medical comparison (A/A decision)
+    rec.say("sarah_morgan", "May I inspect the wet lab? Olivia needs the scene details.")
     inspect_at(g, "wet_lab", "wet_lab_sampling_apparatus")
     rec.note("EV-12 collected (wet-lab scene observations)")
     g.review("EV-12")
     g.review("EV-09")
     g.review("EV-10")
-    rec.step("discuss_reconstruction_with_olivia")
-    rec.say("olivia_hart", "So what does the comparison tell us?")
+    rec.say("olivia_hart", "Can we compare your findings with the cycle log?")
     rec.say("daniel_reyes", "Olivia compared the injury with the apparatus. Look.", present=("EV-11",))
 
     rec.lines += ["## 3. Method, motive, alibi", ""]
     inspect_at(g, "wet_lab", "wet_lab_calibration_station")
-    rec.step("compare_injury_with_calibration_object")
-    rec.say("olivia_hart", "What about the reference mass?")
+    rec.say("olivia_hart", "Does the mark at the calibration station match the injury?", present=("EV-13",))
     # Story §7.3: the warning opens the dry lab and Elena's belongings; the clip opens Maya's.
-    rec.step("tell_sarah_about_warning")
     inspect_at(g, "sleeping_room_a", "personal_storage_elena")
     rec.note("EV-17 collected (Elena's belongings, Room A)")
-    rec.step("ask_lucas_for_footage")
+    rec.say("lucas_weber", "Can I see what you recorded?")
     inspect_at(g, "editing_room", "editing_workstation")
     rec.note("EV-18 collected")
     rec.say("lucas_weber", "Anything else on your mind about last night?")

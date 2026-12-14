@@ -73,3 +73,5 @@ Incoming Baran evidence cards, Daniel/Thomas/Sarah knowledge files, presentation
 - EV-12 is now implemented: authorized apparatus/scene inspection collects wet-lab observations, and reviewed EV-09/10/12 plus comparison authorization gates reconstruction. The scene-detail placeholder is removed. The dry-lab goggles detail is not automatically revealed by wet-lab inspection.
 
 Other earlier dialogue, ending and access decisions remain documentation handoffs where not separately implemented. Main-bible proof wording, door-log TBDs and other runtime migrations are outside this change.
+
+The five recorded discovery accounts also accept explicit typed requests. The same attributed testimony can support the EV-09 records request. Ordinary NPC replies do not count as recorded testimony.

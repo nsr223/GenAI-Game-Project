@@ -67,3 +67,5 @@ Run them with `python -m backend.leak_probe --npc <npc_id> --pace 4` (probes liv
 
 
 **2026-12-02 decision handoff:** See `story-evidence.md` → “Approved dialogue and permissions update” and Sarah §8 for accepted access/ending rules, innocent truthful movement accounts, Lucas’s optional notebook lead and Maya’s revised claim. The A/A inspection/comparison and engineering-record gates are now implemented (see the integration comparison in `story-evidence.md`); other main-bible/content/prompt migrations remain pending.
+
+Sarah’s EV-00 permission reply is fixed dialogue from her character bible. The engine delivers it after the same grant succeeds through the topic, free text, or evidence presentation. Later prompts include the confirmed scope only after the grant is recorded.
