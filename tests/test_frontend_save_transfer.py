@@ -28,6 +28,8 @@ def test_export_then_import_restores_the_investigation(browser, local_game, play
         page.locator("#new-game").click()
         page.locator("#decision-confirm").click()
         playwright.expect(page.locator("#turn")).to_have_text("0")
+        page.locator("#title-begin").click()
+        page.locator("#title-screen").wait_for(state="hidden")
 
         open_menu(page)
         page.locator("#save-code").fill("not a save")
