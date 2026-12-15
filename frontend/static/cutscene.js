@@ -141,8 +141,16 @@ document.addEventListener("game:result", ({detail: result}) => {
     pendingIntro = result.case;
     if (!titleShown()) startPendingIntro();
   }
-  const accusation = (result.events || []).find(e => e.type === "accusation");
-  const ending = {substantiated: "ending_substantiated", inconclusive: "ending_inconclusive"}[accusation?.outcome];
+  if (result.case_feedback && !result.ending) {
+    const attempt = `case_feedback_${result.view.turn}`;
+    if (!wasSeen(result.case, attempt)) {
+      markSeen(result.case, attempt);
+      play("ending_inconclusive").then(played => {
+        if (played && el("dialogue")?.open) el("reaction")?.focus({preventScroll: true});
+      });
+    }
+  }
+  const ending = {substantiated: "ending_substantiated", inconclusive: "ending_inconclusive"}[result.outcome];
   if (ending && result.ending && !wasSeen(result.case, ending)) {
     markSeen(result.case, ending);
     play(ending).then(played => { if (played) el("ending-title")?.focus({preventScroll: true}); });

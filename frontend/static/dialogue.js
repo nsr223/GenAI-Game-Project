@@ -29,6 +29,7 @@ async function queued(endpoint, body, signal) {
 
 export function setupDialogue({currentSave, commit, canPlay, saving, refreshJournal}) {
   let state, person, opener, pending, timer, retry, menu, opening = true;
+  let selectedEvidence = null;
 
   let replyDone, finishReply;
   function remember(waiting = false) {
@@ -99,7 +100,9 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     field.readOnly = Boolean(pending);
     el("send").textContent = retry ? "Retry" : "Send";
     el("send").setAttribute("aria-disabled", String(Boolean(pending) || invalid ||
-      (!field.value.trim() && !retry)));
+      (!field.value.trim() && !retry && !selectedEvidence)));
+    el("evidence-toggle").textContent = selectedEvidence ? "Evidence selected" : "Evidence";
+    el("evidence-toggle").title = selectedEvidence ? selectedEvidence.name : "Select evidence to present";
     el("present-case").hidden = person?.id !== "sarah_morgan";
     el("present-case").disabled = Boolean(pending);
     el("topics-toggle").hidden = !state?.view.topics.some(t => t.npc === person?.id);
@@ -133,7 +136,14 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
         label.className = "chip-label";
         label.textContent = topics ? option.label : option.name;
         button.append(label);
-        button.onclick = () => submit(topics ? "topic" : "talk", option);
+        if (!topics) button.setAttribute("aria-pressed", String(selectedEvidence?.id === option.id));
+        button.onclick = () => {
+          if (topics) return submit("topic", option);
+          selectedEvidence = selectedEvidence?.id === option.id ? null : option;
+          retry = null;
+          showMenu(null);
+          field.focus();
+        };
         choices.append(button);
       }
       if (!options.length) choices.textContent = "You have no evidence to show.";
@@ -190,6 +200,7 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     portrait.src = "/static/art/characters/" + person.id + ".webp";
     retry = null;
     field.value = "";
+    selectedEvidence = null;
     showMenu(null);
     el("spoken").replaceChildren();
     panel.showModal();
@@ -259,6 +270,8 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
       if (result.retryable) {
         field.value = message;
         retry = {endpoint, option};
+      } else if (endpoint === "talk") {
+        selectedEvidence = null;
       }
       if (result.reply) tell(person.name + ": " + result.reply);
       if (result.message) tell(result.message);
@@ -319,7 +332,10 @@ export function setupDialogue({currentSave, commit, canPlay, saving, refreshJour
     if (retry && !retry.option) retry = null;
     buttons();
   };
-  el("composer").onsubmit = e => { e.preventDefault(); submit(retry?.endpoint || "talk", retry?.option); };
+  el("composer").onsubmit = e => {
+    e.preventDefault();
+    submit(retry?.endpoint || "talk", retry?.option || selectedEvidence);
+  };
   for (const id of ["topics-toggle", "evidence-toggle"]) {
     el(id).onclick = () => { clearReaction(); showMenu(menu === id ? null : id); };
   }

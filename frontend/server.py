@@ -178,10 +178,11 @@ def act(body, key, content, *, endpoint="action", voice=None):
     except InvalidSave:
         return {"error": "save_limit", "message": "This action would exceed the save size limit."}
     if action == "accuse":
-        # Accusing changes only the turn and closure. Never retransmit the notebook
+        # Return the updated conversation, but never retransmit the notebook
         # or the engine's diagnostic distinction between two unsupported cases.
         return {"save": save, "turn": view["turn"], "message": narration, "ending": ending,
-                "outcome": view["ending"]}
+                "outcome": view["ending"], "case_feedback": result.reply,
+                "history": transcripts(view, conversations, notes)}
     history = transcripts(view, conversations, notes)
     if action == "talk" and not result.ok and not failed and target in history:
         history[target].extend(extra)

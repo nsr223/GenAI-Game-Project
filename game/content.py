@@ -108,9 +108,11 @@ class Interaction:
     npc: str
     label: str = ""
     question: str = ""  # topic only: the player's spoken line in the conversation (default: label)
-    # Statement topics only: a keyword group that, found in the player's own chat message to this
-    # NPC, runs the topic as if it had been chosen (so asking in your own words records it too).
+    # A keyword group in the player's message can invoke a topic.
     ask_in_chat: str = ""
+    present_in_chat: str = ""  # showing this evidence invokes the same topic and its gates
+    statement_markers: tuple[str, ...] = ()  # distinctive fragments for offline diagnostics
+    reply_text: str = ""  # approved NPC wording after the engine confirms a successful topic
     evidence: str | None = None
     requires: Any = None
     effects: dict = field(default_factory=dict)
@@ -335,6 +337,9 @@ def load_content(data_dir: str | Path | None = None, root: str | Path | None = N
             label=spec.get("label", ""),
             question=(spec.get("question") or "").strip(),
             ask_in_chat=(spec.get("ask_in_chat") or "").strip(),
+            present_in_chat=(spec.get("present_in_chat") or "").strip(),
+            statement_markers=_tuple(spec.get("statement_markers")),
+            reply_text=(spec.get("reply_text") or "").strip(),
             evidence=spec.get("evidence"),
             requires=spec.get("requires"),
             effects=dict(spec.get("effects") or {}),
@@ -482,10 +487,14 @@ def validate(content: Content) -> list[str]:
         if inter.question and inter.trigger != "topic":
             errors.append(f"{where}: question only applies to topic interactions")
         if inter.ask_in_chat:
-            if inter.trigger != "topic" or "record_claim" not in inter.effects:
-                errors.append(f"{where}: ask_in_chat only applies to topics that record a statement")
+            if inter.trigger != "topic":
+                errors.append(f"{where}: ask_in_chat only applies to topics")
             if inter.ask_in_chat not in content.keyword_groups:
                 errors.append(f"{where}: ask_in_chat names unknown keyword group {inter.ask_in_chat!r}")
+        if inter.present_in_chat and (inter.trigger != "topic" or inter.present_in_chat not in evs):
+            errors.append(f"{where}: present_in_chat needs a topic and a defined evidence id")
+        if inter.reply_text and inter.trigger != "topic":
+            errors.append(f"{where}: reply_text only applies to topics")
         unknown = set(inter.effects) - EFFECT_KEYS
         if unknown:
             errors.append(f"{where}: unknown effects {sorted(unknown)}")
@@ -496,6 +505,14 @@ def validate(content: Content) -> list[str]:
         if storage is not None and storage not in storages:
             errors.append(f"{where}: authorize_search {storage!r} is not a private personal-storage object")
         claim = inter.effects.get("record_claim")
+        if inter.statement_markers:
+            fixed = claim and not claim.get("tbd") and claim.get("text")
+            if not fixed or len(inter.statement_markers) < 2 or any(
+                not isinstance(marker, str) or len(normalize_words(marker).split()) < 3
+                or f" {normalize_words(marker)} " not in f" {normalize_words(claim['text'])} "
+                for marker in inter.statement_markers
+            ):
+                errors.append(f"{where}: statement_markers need two distinctive fragments from a fixed claim")
         if claim is not None and not claim.get("topic"):
             errors.append(f"{where}: record_claim needs a topic")
         check_condition(f"{where} requires", inter.requires)

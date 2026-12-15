@@ -1,13 +1,17 @@
 """Voiced cutscenes: script/asset consistency (offline) and the opening/ending flow in a browser."""
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 import re
 from pathlib import Path
 
 import pytest
 
-from tests.test_frontend_journal_tabs import browser, enter_investigation, local_game, playwright  # noqa: F401 (fixtures)
+from frontend.saves import pack_game
+from frontend.server import app
+from tests.test_frontend_accusation import KEY, bridge
+from tests.test_frontend_journal_tabs import SLOT, browser, enter_investigation, local_game, playwright  # noqa: F401 (fixtures)
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "frontend/static"
@@ -129,37 +133,77 @@ def test_intro_follows_the_title_once_and_can_be_skipped(browser, local_game):
         assert cutscene.is_hidden()
 
 
-def test_ending_plays_for_a_closing_accusation_and_returns_to_the_ending(browser, local_game):
+@pytest.mark.parametrize("outcome", ["substantiated", "inconclusive"])
+def test_ending_plays_for_a_closing_accusation_and_returns_to_the_ending(browser, local_game, content, outcome, monkeypatch):
+    closing = deepcopy(content)
+    closing.rules["accusation"]["allow_continue_after_failure"] = False
     with browser.new_page(viewport={"width": 1280, "height": 760}) as page:
+        _autoplay(page)
+        token = pack_game(bridge(content, full=outcome == "substantiated"), KEY)
+        page.add_init_script(f"if (!localStorage.getItem({SLOT!r})) localStorage.setItem({SLOT!r}, {token!r})")
         enter_investigation(page, local_game)
-        page.evaluate("localStorage.setItem('cutscene.autoplay', 'on')")
-        page.reload()
-        page.locator("body[data-mode=ready]").wait_for()
-        if page.locator("#title-screen").is_visible():
-            page.locator("#title-begin").click()
-        page.wait_for_timeout(300)
-        if page.locator("#cutscene").is_visible():
-            page.keyboard.press("Escape")
-            page.locator("#cutscene").wait_for(state="hidden")
-        page.evaluate("""() => document.dispatchEvent(new CustomEvent("game:result", {detail: {
-            case: "test-case", view: {turn: 9}, ending: "closed",
-            events: [{type: "accusation", suspect: "x", outcome: "inconclusive"}]}}))""")
-        page.locator("#cutscene").wait_for(state="visible")
-        assert page.locator("#cutscene-speaker").inner_text().strip().lower() == "capt. sarah morgan"
+        monkeypatch.setattr(app.state, "content", closing)
+        page.locator("#people [data-npc=sarah_morgan]").click()
+        page.locator("#present-case").click()
+        page.get_by_role("radio", name="Dr. Maya Chen", exact=True).check()
+        page.locator("#case-next").click()
+        page.locator("#decision-confirm").click()
+        cutscene = page.locator("#cutscene")
+        cutscene.wait_for(state="visible")
+        assert cutscene.get_attribute("data-scene") == f"ending_{outcome}"
         page.locator("#cutscene-skip").click()
-        page.locator("#cutscene").wait_for(state="hidden")
-        # The same case does not replay its ending.
-        page.evaluate("""() => document.dispatchEvent(new CustomEvent("game:result", {detail: {
-            case: "test-case", view: {turn: 9}, ending: "closed",
-            events: [{type: "accusation", suspect: "x", outcome: "inconclusive"}]}}))""")
-        page.wait_for_timeout(500)
-        assert page.locator("#cutscene").is_hidden()
+        cutscene.wait_for(state="hidden")
+        assert page.locator("#ending").is_visible()
+        assert page.locator("#ending").get_attribute("data-outcome") == outcome
+        assert page.evaluate("document.activeElement.id") == "ending-title"
+        # The same case does not replay its ending on reload.
+        page.reload()
+        page.locator("#ending").wait_for(state="visible")
+        page.wait_for_timeout(800)
+        assert cutscene.is_hidden()
 
 
 def test_cutscenes_stay_out_of_webdriver_sessions_by_default(browser, local_game):
     """Other browser tests click through the title; the cutscene must not cover the stage for them."""
     with browser.new_page() as page:
         enter_investigation(page, local_game)
+        page.wait_for_timeout(800)
+        assert page.locator("#cutscene").is_hidden()
+
+
+@pytest.mark.parametrize("skip", [True, False])
+def test_unsupported_case_returns_to_sarah_and_can_be_retried(browser, local_game, content, playwright, skip):
+    with browser.new_page(viewport={"width": 1280, "height": 760}) as page:
+        _autoplay(page)
+        token = pack_game(bridge(content), KEY)
+        page.add_init_script(f"if (!localStorage.getItem({SLOT!r})) localStorage.setItem({SLOT!r}, {token!r})")
+        enter_investigation(page, local_game)
+        page.locator("#people [data-npc=sarah_morgan]").click()
+        for attempt in range(2):
+            page.locator("#present-case").click()
+            page.get_by_role("radio", name="Dr. Maya Chen", exact=True).check()
+            page.locator("#case-next").click()
+            page.locator("#decision-confirm").click()
+            cutscene = page.locator("#cutscene")
+            cutscene.wait_for(state="visible")
+            assert cutscene.get_attribute("data-scene") == "ending_inconclusive"
+            if skip:
+                page.keyboard.press("Escape")
+            else:
+                # Advance through both lines to exercise normal completion.
+                playwright.expect(page.locator("#cutscene-speaker")).to_have_text("Capt. Sarah Morgan")
+                page.keyboard.press("Enter")
+                playwright.expect(page.locator("#cutscene-text")).to_contain_text("The storm will pass")
+                page.keyboard.press("Enter")
+            cutscene.wait_for(state="hidden")
+            assert page.locator("#dialogue").is_visible()
+            assert page.locator("#ending").is_hidden()
+            for category in ("Motive:", "Opportunity:", "Means — accident:", "Means — object:"):
+                playwright.expect(page.locator("#lines")).to_contain_text(category)
+            assert page.locator("#present-case").is_enabled()
+        page.reload()
+        page.locator("#dialogue").wait_for(state="visible")
+        playwright.expect(page.locator("#lines")).to_contain_text("Motive:")
         page.wait_for_timeout(800)
         assert page.locator("#cutscene").is_hidden()
 

@@ -1,6 +1,6 @@
 # Deterministic interactions: conversation topics and evidence presentations.
-# Free-text chat with an NPC never changes game state. State changes in conversations happen only
-# through these entries, after the engine has checked their conditions (Evidence §6.2, §7.1, §7.4).
+# Topic buttons, recognized player requests and designated evidence can invoke these rules.
+# The engine checks all conditions before applying effects (Evidence §6.2, §7.1, §7.4).
 #
 # Fields
 #   id          stable snake_case ID
@@ -45,22 +45,68 @@
 
 # Words or phrases the player may use; matched case-insensitively as whole words ("M-17" -> "m 17").
 keyword_groups:
+  # Explicit accounts of EV-00; generic access requests or mere mentions of Elena/M-17 do not qualify.
+  elena_warning: ["Elena's warning", "Elena warned me", "Elena warned us", "Elena raised concerns",
+                 "Elena had concerns", "Elena was concerned about M-17", "Elena was worried about M-17",
+                 "Elena told me something didn't add up", "Elena said something didn't add up",
+                 "Elena told me something doesn't add up", "Elena said something doesn't add up",
+                 "Elena said M-17 didn't add up", "Elena said M-17 doesn't add up",
+                 "Elena told me M-17 didn't add up", "Elena told me M-17 doesn't add up",
+                 "Elena said the M-17 results didn't add up", "Elena said the M-17 results don't add up",
+                 "Elena told me the M-17 results didn't add up", "Elena told me the M-17 results don't add up"]
   medical: [injury, injuries, wound, wounds, medical, examination, cause of death, autopsy, post mortem, body]
   wet_lab: [wet lab, wet laboratory, crime scene, the scene, where she died, where elena died]
   engineering_records: [record, records, log, logs, maintenance, terminal, apparatus, machine, machinery, fault, faults, service]
   footage: [footage, film, filming, filmed, camera, cameras, video, videos, recording, recordings, recorded, clip, clips]
-  # Asking someone where they were, in the player's own words (ask_in_chat on the whereabouts topics).
-  whereabouts: [where were you, where you were, where have you been, where had you been, where did you go,
-                where did you spend, whereabouts, alibi, what did you do last night, what were you doing last night,
-                what did you do after dinner, what were you doing after dinner, what did you do yesterday evening,
-                what were you doing yesterday evening, did you leave your room, did you leave the room,
-                when did you go to bed, account for your evening, account for last night]
+  # Whereabouts uses a combined activity and time matcher in game/chat_matching.py.
+  whereabouts: [whereabouts, alibi]
+  initial_observations: [initial observations, preliminary observations, preliminary findings, initial examination,
+                         first examination, what did you find, what did you notice about, what injuries, cause of death,
+                         examine elena, examined elena, examine the body, autopsy, what happened to elena s head,
+                         how did elena die, what did elena die of, what killed elena]
+  apparatus_comparison: [compare the injury with the apparatus, compare the injuries with, compare the injury to the log,
+                         compare the apparatus, compare the log, compare the machine, medical reconstruction,
+                         reconstruct the accident, rule out the apparatus, could the apparatus have, could the cover have,
+                         could the machine have, compare your findings with the cycle log]
+  object_comparison: [calibration station, calibration object, reference mass, compare the object, compare the weight,
+                      compare the injury with what i saw, match the injuries to the object]
+  wet_lab_request: [inspect the wet lab, examine the wet lab, enter the wet lab, go into the wet lab,
+                    access to the wet lab, wet lab access, inspect the scene, examine the scene, inspect the crime scene,
+                    olivia needs scene details, olivia needs apparatus details, see the scene, look at the scene,
+                    look around the wet lab, look in the wet lab]
+  records_request: [maintenance records, engineering records, apparatus records, apparatus log, maintenance log,
+                    cycle log, cycle records, share the records, review the records, see the records,
+                    check the logs, look at the records, see the logs, review the logs, show me the logs]
+  footage_request: [see your footage, look at your footage, share your footage, show me the footage,
+                    share his recordings, footage from last night, recordings from last night,
+                    film anything last night, review your recordings, may i see the recording, watch your footage,
+                    see last night s footage, see what you recorded, show me your recordings]
+  footage_preservation: [preserve lucas s footage, preserving lucas s footage, preserve the footage,
+                         authorize review of the footage, authorize preserving, secure the footage,
+                         lucas may have footage from last night, lucas s footage, access to the footage]
+  m17_comparison: [m-17 discrepancy, m-17 measurements don t match, original measurements don t match,
+                   measurements do not match, discrepancies in the m-17, investor summary leaves out,
+                   difference between the original measurements and the investor summary,
+                   explain the difference between the raw data and the summary]
+  c2_question: [c-2 trial, what happened at c-2, tell me about c-2, explain c-2, c-2 incident]
+  noah_question: [noah, noah bennett, what happened to noah, injury report on noah]
+  discovery_account: [what happened when elena was found, what did you see when elena was found,
+                      what did you see when you arrived, what did you witness when elena was found,
+                      tell me what happened at the discovery, when elena was discovered,
+                      what did daniel say about the cover, what was said about the cover,
+                      what happened when you found elena, describe what happened when you got to the wet lab,
+                      what did you notice when elena was found]
+  dinner_account: [what happened at dinner, what was discussed at dinner, what did you notice at dinner,
+                   what do you remember about dinner, what do you remember from dinner, tell me about dinner,
+                   what did elena say at dinner, what did thomas say at dinner, what was said at dinner,
+                   what did you talk about over dinner]
 
 interactions:
   # ----------------------------------------------------------- Whereabouts (one per suspect)
   # Everyone gets the same basic question, so asking Maya is not singled out.
   - id: ask_maya_whereabouts
     trigger: topic
+    statement_markers: ["already in bed when Olivia came in", "did not leave the room again"]
     label: Ask Maya where she was last night
     question: Where were you last night?
     ask_in_chat: whereabouts   # typing the question in chat records it too
@@ -76,6 +122,7 @@ interactions:
 
   - id: ask_daniel_whereabouts
     trigger: topic
+    statement_markers: ["routine check in the wet lab", "Thomas was already snoring"]
     label: Ask Daniel where he was last night
     question: Where were you last night?
     ask_in_chat: whereabouts   # typing the question in chat records it too
@@ -93,6 +140,7 @@ interactions:
 
   - id: ask_thomas_whereabouts
     trigger: topic
+    statement_markers: ["had a word about the project", "in bed by about a quarter past ten"]
     label: Ask Thomas where he was last night
     question: Where were you last night?
     ask_in_chat: whereabouts   # typing the question in chat records it too
@@ -110,6 +158,7 @@ interactions:
 
   - id: ask_sarah_whereabouts
     trigger: topic
+    statement_markers: ["on the bridge for the rest of the night", "filming my preparations"]
     label: Ask Sarah where she was last night
     question: Where were you last night?
     ask_in_chat: whereabouts   # typing the question in chat records it too
@@ -127,6 +176,7 @@ interactions:
 
   - id: ask_olivia_whereabouts
     trigger: topic
+    statement_markers: ["Maya was in bed when I came into Room A", "Elena’s bed was empty"]
     label: Ask Olivia where she was last night
     question: Where were you last night?
     ask_in_chat: whereabouts   # typing the question in chat records it too
@@ -144,6 +194,7 @@ interactions:
 
   - id: ask_lucas_whereabouts
     trigger: topic
+    statement_markers: ["sorted my gear and the day's files", "Olivia and Maya looked asleep"]
     label: Ask Lucas where he was last night
     question: Where were you last night?
     ask_in_chat: whereabouts   # typing the question in chat records it too
@@ -162,6 +213,7 @@ interactions:
   # ----------------------------------------------------------- Olivia / medical chain
   - id: ask_olivia_initial_observations
     trigger: topic
+    ask_in_chat: initial_observations
     label: Ask about her initial observations
     npc: olivia_hart
     requires: {}
@@ -172,6 +224,7 @@ interactions:
 
   - id: discuss_reconstruction_with_olivia
     trigger: topic
+    ask_in_chat: apparatus_comparison
     label: Compare the injury with the apparatus record
     npc: olivia_hart
     offered_when: {completed: ask_olivia_initial_observations}
@@ -192,6 +245,7 @@ interactions:
 
   - id: compare_injury_with_calibration_object
     trigger: topic
+    ask_in_chat: object_comparison
     label: Compare the injury with what you saw at the calibration station
     npc: olivia_hart
     # Hidden until both pieces exist: the label itself would point at the calibration station.
@@ -214,19 +268,27 @@ interactions:
   - id: tell_sarah_about_warning
     trigger: topic
     label: Tell Sarah about Elena's warning last night
+    question: Elena warned me that the M-17 results didn't add up. May I follow that up?
+    ask_in_chat: elena_warning
+    present_in_chat: EV-00
     npc: sarah_morgan
-    requires: {}
+    requires: {evidence_collected: EV-00}
     effects:
       set_flags: [dry_lab_inspection_authorized]
       authorize_search: personal_storage_elena
     result_text: >
       Sarah listens to your account of Elena's warning. She authorizes you to investigate in the dry lab
       and to search Elena's belongings in Room A.
+    reply_text: >
+      If Elena raised concerns about the M-17 results, follow them up. You may examine the project records
+      in the dry lab and Elena's personal belongings in Room A. Bring me what you find.
+      That permission doesn't extend to anyone else's belongings.
     blocked_text: Sarah isn't ready to hear that now.
 
   # ----------------------------------------------------------- Approved investigation access
   - id: request_wet_lab_inspection
     trigger: topic
+    ask_in_chat: wet_lab_request
     label: Explain Olivia's need for scene details and request wet-lab inspection
     npc: sarah_morgan
     offered_when:
@@ -249,6 +311,7 @@ interactions:
 
   - id: request_engineering_records
     trigger: topic
+    ask_in_chat: records_request
     label: Explain the need to review the engineering maintenance records
     npc: sarah_morgan
     offered_when:
@@ -267,6 +330,7 @@ interactions:
 
   - id: ask_daniel_for_records
     trigger: topic
+    ask_in_chat: records_request
     label: Explain the need for the apparatus records and ask Daniel to share them
     npc: daniel_reyes
     offered_when:
@@ -285,6 +349,7 @@ interactions:
 
   - id: ask_lucas_for_footage
     trigger: topic
+    ask_in_chat: footage_request
     label: Ask Lucas to share his recordings from last night
     npc: lucas_weber
     offered_when:
@@ -301,6 +366,7 @@ interactions:
 
   - id: request_media_preservation
     trigger: topic
+    ask_in_chat: footage_preservation
     label: Ask Sarah to authorize preserving Lucas's footage
     npc: sarah_morgan
     offered_when:
@@ -417,6 +483,7 @@ interactions:
   # ----------------------------------------------------------- M-17, C-2 and Noah threads (issue #38)
   - id: confront_thomas_m17
     trigger: topic
+    ask_in_chat: m17_comparison
     label: Ask Thomas about the M-17 discrepancy
     question: The original M-17 measurements don't match the investor summary. How do you explain that?
     npc: thomas_blake
@@ -433,6 +500,8 @@ interactions:
 
   - id: ask_sarah_about_c2
     trigger: topic
+    ask_in_chat: c2_question
+    present_in_chat: EV-06
     label: Ask Sarah about the C-2 trial
     question: What happened at the C-2 trial?
     npc: sarah_morgan
@@ -457,6 +526,7 @@ interactions:
 
   - id: ask_daniel_about_c2
     trigger: topic
+    ask_in_chat: c2_question
     label: Ask Daniel about the C-2 trial
     question: What happened at the C-2 trial?
     npc: daniel_reyes
@@ -489,6 +559,8 @@ interactions:
 
   - id: ask_olivia_about_noah
     trigger: topic
+    ask_in_chat: noah_question
+    present_in_chat: EV-23
     label: Ask Olivia about Noah Bennett
     question: What happened to Noah Bennett?
     npc: olivia_hart
@@ -502,6 +574,8 @@ interactions:
 
   - id: ask_sarah_discovery_exchange
     trigger: topic
+    ask_in_chat: discovery_account
+    statement_markers: ["cover was up when I left", "stopped him before he touched the apparatus"]
     label: Ask what happened when Elena was found
     npc: sarah_morgan
     requires: {}
@@ -516,6 +590,8 @@ interactions:
 
   - id: ask_daniel_discovery_exchange
     trigger: topic
+    ask_in_chat: discovery_account
+    statement_markers: ["cover was up when I left", "Sarah stopped me before I touched it"]
     label: Ask what happened when Elena was found
     npc: daniel_reyes
     requires: {}
@@ -530,6 +606,8 @@ interactions:
 
   - id: ask_olivia_discovery_exchange
     trigger: topic
+    ask_in_chat: discovery_account
+    statement_markers: ["cover had been up when he left", "asked me whether the cover could have caused the injury"]
     label: Ask what happened when Elena was found
     npc: olivia_hart
     requires: {}
@@ -544,6 +622,8 @@ interactions:
 
   - id: ask_maya_discovery_exchange
     trigger: topic
+    ask_in_chat: discovery_account
+    statement_markers: ["cover had been up when he left", "Sarah stopped him before he touched the apparatus"]
     label: Ask what happened when Elena was found
     npc: maya_chen
     requires: {}
@@ -558,6 +638,8 @@ interactions:
 
   - id: ask_thomas_discovery_exchange
     trigger: topic
+    ask_in_chat: discovery_account
+    statement_markers: ["cover had been up when he left", "Sarah stopped him before he touched the apparatus"]
     label: Ask what happened when Elena was found
     npc: thomas_blake
     requires: {}
@@ -576,6 +658,7 @@ interactions:
 
   - id: ask_olivia_about_dinner
     trigger: topic
+    ask_in_chat: dinner_account
     label: Ask what they noticed at dinner
     npc: olivia_hart
     question: What do you remember about dinner last night?
@@ -587,6 +670,7 @@ interactions:
 
   - id: ask_lucas_about_dinner
     trigger: topic
+    ask_in_chat: dinner_account
     label: Ask what they noticed at dinner
     npc: lucas_weber
     question: What do you remember about dinner last night?
@@ -598,6 +682,7 @@ interactions:
 
   - id: ask_maya_about_dinner
     trigger: topic
+    ask_in_chat: dinner_account
     label: Ask what they noticed at dinner
     npc: maya_chen
     question: What do you remember about dinner last night?
@@ -609,6 +694,7 @@ interactions:
 
   - id: ask_daniel_about_dinner
     trigger: topic
+    ask_in_chat: dinner_account
     label: Ask what they noticed at dinner
     npc: daniel_reyes
     question: What do you remember about dinner last night?
@@ -620,6 +706,7 @@ interactions:
 
   - id: ask_thomas_about_dinner
     trigger: topic
+    ask_in_chat: dinner_account
     label: Ask what they noticed at dinner
     npc: thomas_blake
     question: What do you remember about dinner last night?
@@ -631,6 +718,7 @@ interactions:
 
   - id: ask_sarah_about_dinner
     trigger: topic
+    ask_in_chat: dinner_account
     label: Ask what they noticed at dinner
     npc: sarah_morgan
     question: What do you remember about dinner last night?

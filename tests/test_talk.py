@@ -86,7 +86,7 @@ def test_casual_talk_does_not_unlock_ev11(content):
 
 
 def test_free_text_reconstruction_request_does_not_bypass_the_gate(content):
-    """Even with every prerequisite met, only the explicit interaction unlocks EV-11."""
+    """The same typed request fails before review and succeeds afterwards."""
     llm = FakeLLM(default="Yes, I've compared everything: the cover can't have done it.")
     game = Game.new(content=content, llm=llm)
     # EV-10 supports the record request and the combined inspection/comparison grant.
@@ -95,13 +95,14 @@ def test_free_text_reconstruction_request_does_not_bypass_the_gate(content):
     inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
     do(game, "request_wet_lab_inspection")
     inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
-    assert game.review("EV-12").ok
     game.review("EV-09")
     game.review("EV-10")
     goto(game, "medical_bay")
-    game.talk("olivia_hart", "Let's compare the injury with the apparatus log.")
+    question = "Let’s compare the injury with the apparatus log."
+    assert not game.talk("olivia_hart", question).ok
     assert not game.state.has_collected("EV-11")
-    assert game.interact("discuss_reconstruction_with_olivia").ok
+    assert game.review("EV-12").ok
+    assert game.talk("olivia_hart", question).ok
     assert game.state.has_collected("EV-11")
 
 

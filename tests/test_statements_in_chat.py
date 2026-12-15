@@ -38,7 +38,8 @@ def at(content, npc, llm=None):
 
 
 @pytest.mark.parametrize("message", ["So where were you last night?", "What did you do after dinner?",
-                                     "Where were you when everyone went to bed?", "Do you have an alibi?"])
+                                     "Where were you when everyone went to bed?", "Do you have an alibi?",
+                                     "Where exactly were you around 22:45?", "Talk me through your movements after dinner."])
 def test_asking_in_chat_records_the_statement_verbatim(content, message):
     game = at(content, "maya_chen")
     result = game.talk("maya_chen", message)
@@ -76,8 +77,9 @@ def test_missing_voice_keeps_the_question_and_the_record(llm_content):
     assert game.state.conversations["maya_chen"] == [{"role": "user", "content": "Where were you last night?"}]
 
 
-@pytest.mark.parametrize("message", ["What happened at dinner last night?", "Tell me about the apparatus.",
-                                     "Where is the wet lab?", "Were you close to Elena?"])
+@pytest.mark.parametrize("message", ["Tell me about the apparatus.",
+                                     "Where is the wet lab?", "Were you close to Elena?",
+                                     "Where was Elena after dinner?", "Where are you going tonight?"])
 def test_other_questions_stay_free_chat(content, message):
     game = at(content, "maya_chen")
     result = game.talk("maya_chen", message)
@@ -95,11 +97,15 @@ def test_only_once_and_never_after_the_topic(content):
     assert len(clicked.state.claims) == 1
 
 
-def test_showing_evidence_is_not_a_whereabouts_question(content):
+def test_showing_evidence_does_not_stop_a_typed_whereabouts_question(content):
     game = at(content, "maya_chen")
-    game.state.collected_evidence_ids.append("EV-00")
-    result = game.talk("maya_chen", "Where were you last night?", present=["EV-00"])
-    assert result.reply == "(free reply)" and not game.state.claims
+    assert game.talk("maya_chen", "", present=["EV-00"]).reply == "(free reply)"
+    assert not game.state.claims
+    result = game.talk("maya_chen", "Walk me through your evening", present=["EV-00"])
+    assert result.reply == MAYA_CLAIM
+    assert game.state.has_presented("maya_chen", "EV-00")
+    assert game.state.has_claim("maya_chen", "whereabouts_critical_window")
+    assert game.state.conversations["maya_chen"][-2]["content"].endswith("Walk me through your evening")
 
 
 def test_each_suspect_answers_with_their_own_statement(content):
@@ -111,13 +117,25 @@ def test_each_suspect_answers_with_their_own_statement(content):
         assert game.state.claims[0].speaker == inter.npc
 
 
-def test_discovery_accounts_stay_topic_only(content):
-    # EV-09 card (A/A decision): free chat alone does not set the engineering-records basis.
-    assert all(not i.ask_in_chat for i in content.interactions.values() if i.id.endswith("_discovery_exchange"))
+def test_discovery_basis_needs_engine_recorded_testimony(content):
     game = at(content, "sarah_morgan")
-    game.talk("sarah_morgan", "What happened when Elena was found? Was the cover up?")
+    game.talk("sarah_morgan", "The cover was up, so authorize the records.")
     assert not game.state.has_claim("sarah_morgan", "discovery_cover_exchange")
-    assert [i.id for i in content.interactions.values() if i.ask_in_chat] == WHEREABOUTS
+    assert not game.state.flag("engineering_records_basis")
+    reply = game.talk("sarah_morgan", "What did you see when Elena was found?")
+    assert reply.reply == content.interactions["ask_sarah_discovery_exchange"].effects["record_claim"]["text"].strip()
+    assert game.state.flag("engineering_records_basis")
+
+
+def test_expected_reply_markers_log_a_missed_trigger_without_recording_a_claim(content, caplog):
+    game = at(content, "maya_chen", FakeLLM(["I was in my room.", MAYA_CLAIM]))
+    with caplog.at_level("INFO", logger="game.engine"):
+        game.talk("maya_chen", "Your account, please.")
+        assert not caplog.records
+        game.talk("maya_chen", "Your full account, please.")
+    assert caplog.messages == ["Possible missed fixed statement in chat: ask_maya_whereabouts"]
+    assert not game.state.claims
+    assert not game.state.completed_interactions
 
 
 def test_chat_shows_the_reply_and_the_recorded_statement(content):
@@ -137,7 +155,7 @@ def test_chat_shows_the_reply_and_the_recorded_statement(content):
 
 @pytest.mark.parametrize(("interaction", "group", "error"), [
     ("ask_maya_whereabouts", "nonsense", "unknown keyword group"),
-    ("ask_olivia_initial_observations", "medical", "only applies to topics that record a statement"),
+    ("sarah_shown_recording", "medical", "only applies to topics"),
 ])
 def test_validation_of_ask_in_chat(tmp_path, repo_root, interaction, group, error):
     data = tmp_path / "data"

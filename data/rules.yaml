@@ -340,6 +340,17 @@ accusation:
   # cannot reveal the culprit.
   not_substantiated_text: >
     Sarah hears you out, then asks for corroboration. She won't record an accusation she can't support.
+  feedback_intro: "I can't support this accusation yet. Keep investigating. We need a supported reconstruction, not just a name."
+  feedback_requests:
+    - flag: maya_motive_established
+      text: "Motive: bring me evidence of a reason for the killing, not just unrelated misconduct."
+    - flag: maya_alibi_contradicted
+      text: "Opportunity: check the account of their whereabouts against independent evidence. Suspicion alone doesn't disprove an alibi."
+    - flag: machinery_cause_excluded
+      text: "Means — accident: establish whether the apparatus could account for Elena's injuries. We need a medical and technical comparison."
+    - flag: blunt_force_method_supported
+      text: "Means — object: establish what could have caused the injuries and support it with a physical comparison."
+  feedback_connection: "Then explain how the evidence connects the person you accuse to Elena's death. Findings about someone else aren't enough. Bring the case back when you can support that connection."
   inconclusive_text: >
     Sarah records your account, but without corroboration it remains inconclusive.
   requires_npc_text: You need to present your case to the captain.
@@ -347,7 +358,7 @@ accusation:
 
 # Prompt assembly (game/prompts.py). Paths are relative to the repo root.
 prompts:
-  npc_rules: prompts/system/npc_rules/v5.md
+  npc_rules: prompts/system/npc_rules/v6.md
   npc_template: prompts/system/npc_template/v2.md
   npc_statement: prompts/system/npc_statement/v2.md   # added on the turn a topic records a fixed statement
   history_turns: 12             # last N messages of a conversation sent to the LLM

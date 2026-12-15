@@ -15,6 +15,12 @@ def test_main_case_leads_guide_player_to_substantiated_accusation(content):
     assert "request_evening_footage" not in active(game)
     assert all("Maya" not in lead["text"] for lead in opening)
 
+    goto(game, "bridge")
+    rejected = game.accuse("maya_chen")
+    assert rejected.outcome == "not_substantiated"
+    assert rejected.reply and "Motive:" in rejected.reply
+    assert game.leads() == opening
+
     do(game, "ask_olivia_initial_observations")
     assert "consult_olivia" not in active(game)
     assert {"request_apparatus_log", "ask_for_wet_lab_access", "review_medical_and_cycle_records"} <= active(game)

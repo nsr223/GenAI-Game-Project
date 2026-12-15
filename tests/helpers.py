@@ -6,11 +6,11 @@ from game import Game
 
 # What a player might say to make a request topic appear (keyword discovery, data/interactions.yaml).
 ASK = {
-    "request_engineering_records": "Could I look at the maintenance records?",
-    "ask_daniel_for_records": "Can you show me the apparatus log?",
-    "request_wet_lab_inspection": "May I inspect the wet lab?",
-    "ask_lucas_for_footage": "Did you film anything last night?",
-    "request_media_preservation": "Lucas may have footage from last night.",
+    "request_engineering_records": "I heard something about maintenance.",
+    "ask_daniel_for_records": "I heard something about maintenance.",
+    "request_wet_lab_inspection": "I passed the wet lab.",
+    "ask_lucas_for_footage": "We should talk about filming.",
+    "request_media_preservation": "We should talk about filming.",
 }
 
 

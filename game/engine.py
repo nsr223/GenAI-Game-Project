@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Iterable
 
+from .chat_matching import asks_whereabouts, includes_statement_markers, requests_access
 from .conditions import evaluate
 from .content import Content, Evidence, Interaction, load_content, mentioned_groups
 from .llm import LLMClient
@@ -250,29 +251,50 @@ class Game:
             return ActionResult(False, "That isn't something you can do here.")
         if not self.state.npc_present(inter.npc):
             return ActionResult(False, f"{self.content.npcs[inter.npc].name} isn't here.")
-        events: list[dict] = []
+        return self._resolve_topic(inter)
+
+    def _resolve_topic(self, inter: Interaction, asked: str = "", presented: Iterable[str] = (),
+                       events: list[dict] | None = None) -> ActionResult:
+        """One engine-checked topic, whether chosen in the menu or invoked in chat."""
+        events = events if events is not None else []
         ok = self._run_interaction(inter, events)
         self._refresh_derived(events)
         if not ok:
             return ActionResult(False, inter.blocked_text, events=events)
+        shown = "".join(f"[I show you: {self.content.evidence[e].name}] " for e in presented)
+        chat_line = (shown + asked).strip()
+        if inter.reply_text:
+            question = chat_line or inter.question or inter.label
+            reply = strip_tbd(inter.reply_text)
+            self.state.conversations.setdefault(inter.npc, []).extend([
+                {"role": "user", "content": question},
+                {"role": "assistant", "content": reply},
+            ])
+            return ActionResult(True, inter.result_text, reply=reply, events=events)
         statement = next((e["text"] for e in events if e["type"] == "claim_recorded" and e["text"]), "")
         if statement:
-            reply = self._say_statement(inter, statement)
+            reply = self._say_statement(inter, statement, asked=chat_line)
+            if not reply and chat_line:
+                self.state.conversations.setdefault(inter.npc, []).append({"role": "user", "content": chat_line})
             return ActionResult(True, "" if reply else inter.result_text, reply=reply, events=events)
         # Plain questions (e.g. dinner: effects only collect evidence) are answered by the NPC in
         # their own voice from their unlocked knowledge; result_text stays as the narration.
         # Requests that grant something, and TBD claims, stay fixed text (NPC rules, rule 8).
         if set(inter.effects) <= FREE_ANSWER_EFFECTS:
-            reply = self._voice_statement(inter, "")
-            return ActionResult(True, inter.result_text, reply=reply, events=events)
+            reply = self._voice_statement(inter, "", asked=chat_line, presented=presented)
+            if reply:
+                return ActionResult(True, inter.result_text, reply=reply, events=events)
+        if chat_line:
+            self.state.conversations.setdefault(inter.npc, []).append({"role": "user", "content": chat_line})
         return ActionResult(True, inter.result_text, events=events)
 
     def talk(self, npc_id: str, message: str, present: Iterable[str] = ()) -> ActionResult:
         """Say something to an NPC who is present, optionally presenting collected evidence.
 
-        1. Presentation rules (``trigger: present`` interactions) run deterministically.
-        2. The NPC's system prompt is rebuilt from scratch (persona + unlocked facts + presented evidence).
-        3. The LLM voices the reply. Its text is returned and stored in the conversation history,
+        1. Presentation rules and matching chat topics run deterministically.
+        2. A fixed topic reply is returned as written. Otherwise the NPC's system prompt is rebuilt
+           from persona, unlocked facts and presented evidence.
+        3. Any LLM reply is returned and stored in the conversation history,
            but never interpreted: it cannot set flags, collect evidence or grant access.
         Without an LLM client the deterministic part still runs and ``reply`` is None.
         """
@@ -293,22 +315,16 @@ class Game:
 
         events: list[dict] = []
         narration: list[str] = []
-        # Only the player's own words count; the NPC's reply is never scanned.
+        # Log player mentions for discovery and resolve topics from player input only.
         groups = mentioned_groups(c, message)
+        chat_groups = set(groups) - {"whereabouts"}
+        if asks_whereabouts(message):
+            chat_groups.add("whereabouts")
+        if not requests_access(message):
+            chat_groups.difference_update({"records_request", "wet_lab_request", "footage_preservation"})
         for group in groups:
             if not s.has_mentioned(npc_id, group):
                 s.mentions.setdefault(npc_id, []).append(group)
-        # Asking for a fixed statement in your own words ("So where were you last night?") counts
-        # as choosing its topic: the engine records the statement and the NPC gives it.
-        if not present and (inter := self._statement_asked(npc_id, groups)) is not None:
-            self._run_interaction(inter, events)
-            self._refresh_derived(events)
-            statement = next((e["text"] for e in events if e["type"] == "claim_recorded" and e["text"]), "")
-            reply = self._say_statement(inter, statement, asked=message)
-            if reply is None:  # no voice: keep the question in the conversation, narrate the note
-                s.conversations.setdefault(npc_id, []).append({"role": "user", "content": message})
-                return ActionResult(True, inter.result_text, events=events)
-            return ActionResult(True, "", reply=reply, events=events)
         for ev_id in present:
             if not s.has_presented(npc_id, ev_id):
                 s.presented.setdefault(npc_id, []).append(ev_id)
@@ -317,6 +333,18 @@ class Game:
                     ok = self._run_interaction(inter, events)
                     narration.append(inter.result_text if ok else inter.blocked_text)
         self._refresh_derived(events)
+
+        topics = [inter for inter in c.interactions.values()
+                  if inter.trigger == "topic" and inter.npc == npc_id and inter.id in s.offered_topics]
+        # Prefer an explicit typed request, then check whether the shown clue invokes a topic.
+        typed = next((inter for inter in topics if inter.ask_in_chat in chat_groups
+                      and (not inter.once or inter.reply_text or inter.id not in s.completed_interactions)), None)
+        evidence_topic = next((inter for inter in topics if inter.present_in_chat in present), None)
+        inter = typed or evidence_topic
+        if inter:
+            result = self._resolve_topic(inter, message, present, events)
+            result.message = "\n".join(filter(None, [*narration, result.message]))
+            return result
 
         shown = "".join(f"[I show you: {c.evidence[e].name}] " for e in present)
         user_turn = {"role": "user", "content": (shown + message).strip()}
@@ -339,6 +367,10 @@ class Game:
             return ActionResult(False, text, events=events)
         reply = (reply or "").strip()
         history.append({"role": "assistant", "content": reply})
+        for topic in topics:
+            if (topic.id not in s.completed_interactions and evaluate(topic.requires, s)
+                    and includes_statement_markers(reply, topic.statement_markers)):
+                log.info("Possible missed fixed statement in chat: %s", topic.id)
         return ActionResult(True, "\n".join(narration), reply=reply, events=events)
 
     def present_evidence(self, npc_id: str, evidence_id: str, message: str = "") -> ActionResult:
@@ -376,8 +408,19 @@ class Game:
         s.accusations_made.append({"suspect": suspect_id, "turn": s.turn, "result": result})
         if s.game_over:
             s.active_leads.clear()
+        reply = None
+        if outcome == "not_substantiated":
+            requests = [item["text"] for item in acc.get("feedback_requests", [])
+                        if not s.flag(item["flag"])]
+            reply = "\n\n".join([acc["feedback_intro"], *requests,
+                                    acc["feedback_connection"]])
+            history = s.conversations.setdefault(required_npc, [])
+            history.extend([
+                {"role": "user", "content": "Please assess my case using the findings I have established."},
+                {"role": "assistant", "content": reply},
+            ])
         events = [{"type": "accusation", "suspect": suspect_id, "outcome": outcome}]
-        return ActionResult(True, text.strip(), outcome=outcome, events=events)
+        return ActionResult(True, text.strip(), reply=reply, outcome=outcome, events=events)
 
     # ================================================================== internals
 
@@ -436,23 +479,6 @@ class Game:
             events.append({"type": "interaction_completed", "id": inter.id})
         return True
 
-    def _statement_asked(self, npc_id: str, groups: list[str]) -> Interaction | None:
-        """The statement topic for ``npc_id`` that the player's chat message asks for, if any.
-
-        Only topics the player could choose right now qualify: offered, not yet answered, their
-        requirements met, and a fixed (non-TBD) statement. ``groups`` come from the player's own
-        words (``mentioned_groups``), never from an NPC reply.
-        """
-        s = self.state
-        for inter in self.content.interactions.values():
-            claim = inter.effects.get("record_claim") or {}
-            if (inter.trigger == "topic" and inter.npc == npc_id and inter.ask_in_chat in groups
-                    and inter.id in s.offered_topics and inter.id not in s.completed_interactions
-                    and not s.has_claim(npc_id, claim.get("topic", "")) and not claim.get("tbd")
-                    and claim.get("text") and evaluate(inter.requires, s)):
-                return inter
-        return None
-
     def _say_statement(self, inter: Interaction, statement: str, asked: str = "") -> str | None:
         """The NPC gives a just-recorded statement: word for word with ``statement_delivery:
         verbatim`` (it has a pre-recorded voice line), otherwise voiced by the LLM.
@@ -472,7 +498,8 @@ class Game:
         history.append({"role": "assistant", "content": statement})
         return statement
 
-    def _voice_statement(self, inter: Interaction, statement: str, asked: str = "") -> str | None:
+    def _voice_statement(self, inter: Interaction, statement: str, asked: str = "",
+                         presented: Iterable[str] = ()) -> str | None:
         """Let the LLM say a statement the engine has just recorded, in the NPC's own voice.
         With an empty ``statement`` the NPC simply answers the topic's question from its prompt.
 
@@ -486,7 +513,7 @@ class Game:
         c, s = self.content, self.state
         history = s.conversations.setdefault(inter.npc, [])
         history.append({"role": "user", "content": asked or inter.question or inter.label})
-        system_prompt = build_npc_prompt(c, s, inter.npc, statement=statement)
+        system_prompt = build_npc_prompt(c, s, inter.npc, presented_ids=presented, statement=statement)
         window = int(c.rules.get("prompts", {}).get("history_turns", 12))
         try:
             reply = (self.llm.chat(system_prompt, history[-window:]) or "").strip()
