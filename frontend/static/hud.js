@@ -63,9 +63,9 @@ document.addEventListener("keydown", event => {
   event.stopPropagation();
   if (event.key.toLowerCase() !== "f" || event.repeat || event.isComposing ||
       event.ctrlKey || event.metaKey || event.altKey || editing(event.target) ||
-      titleScreen.classList.contains("leaving") || !document.fullscreenEnabled || document.fullscreenElement) return;
+      titleScreen.classList.contains("leaving") || !document.fullscreenEnabled) return;
   event.preventDefault();
-  root.requestFullscreen().catch(() => {});
+  toggleFullscreen();
 }, {capture: true});
 
 // ---- segmented preferences: hotspot markers and text size -----------------
@@ -96,10 +96,11 @@ soundSwitch.addEventListener("click", () => { el("sound-toggle")?.click(); syncS
 const fullscreenSwitch = el("opt-fullscreen");
 fullscreenSwitch.disabled = !document.fullscreenEnabled;
 function syncFullscreen() { fullscreenSwitch.setAttribute("aria-checked", String(Boolean(document.fullscreenElement))); }
-fullscreenSwitch.addEventListener("click", () => {
+function toggleFullscreen() {
   const request = document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen();
   request?.catch(() => {}).finally(syncFullscreen);
-});
+}
+fullscreenSwitch.addEventListener("click", toggleFullscreen);
 document.addEventListener("fullscreenchange", syncFullscreen);
 
 // ---- turn readout in the Journal header (#turn itself lives in the menu) --

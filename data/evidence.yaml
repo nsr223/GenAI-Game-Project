@@ -388,8 +388,7 @@ evidence:
     prerequisites: {}
     player_visible_summary: >
       Elena's notes show she knew about Maya's negotiations and intended to stop the planned transfer and
-      report them. She had not seen any draft agreement. The notes also point back to the M-17
-      discrepancy. [TBD: medium and exact text.]
+      report them. The notes also point back to the M-17 discrepancy. [TBD: medium and exact text.]
     questions:
       - Did Maya know that Elena intended to report her?
     verified_facts: [elena_knew_of_maya_negotiations]

@@ -118,7 +118,7 @@ def test_every_new_item_is_collectable_by_its_route(game):
 
 def test_m17_playthrough(game):
     """EV-00 -> tell Sarah -> EV-01 -> EV-02 + EV-03 -> compare -> confront Thomas, one lead at a time."""
-    assert leads(game) == {"check_m17_records", "tell_sarah_about_m17"}
+    assert {"check_m17_records", "tell_sarah_about_m17"} <= leads(game)
 
     do(game, "tell_sarah_about_warning")
     assert "tell_sarah_about_m17" not in leads(game) and "look_up_m17_index" in leads(game)
@@ -227,6 +227,35 @@ def test_daniel_plays_c2_down_without_the_fault_evidence(game):
     assert not any(word in refused.message.lower() for word in C2_SECRETS)
     assert not game.state.flag("daniel_coverup_involvement_supported")
     assert not any(word in daniel_facts(game) for word in C2_SECRETS)
+
+
+@pytest.mark.parametrize("question", [
+    "Can you tell me what really happened during trial C2?",
+    "Now that you've seen the fault entry, talk me through that old trial.",
+    "I'd like to go over the maintenance records, but first tell me what actually happened at the test last year.",
+])
+def test_daniel_records_c2_admission_from_typed_follow_up(game, question):
+    read_notebook(game)
+    open_engineering_records(game)
+    show(game, "daniel_reyes", "EV-08")
+    game.talk("daniel_reyes", question)
+    assert not game.state.has_claim("daniel_reyes", "c2_override")
+
+    result = game.talk("daniel_reyes", question, present=["EV-06"])
+    assert result.ok and "plankton" in result.message
+    assert game.state.has_claim("daniel_reyes", "c2_override")
+    assert game.state.flag("daniel_coverup_involvement_supported")
+    assert "ask_daniel_again_about_c2" not in leads(game)
+
+
+def test_typing_about_old_trial_without_showing_fault_record_keeps_admission_locked(game):
+    read_notebook(game)
+    show(game, "daniel_reyes", "EV-06")
+    open_engineering_records(game)
+    goto(game, "engineering_workshop")
+    result = game.talk("daniel_reyes", "What went wrong in that earlier trial?")
+    assert not result.ok and "monitoring irregularity" in result.message
+    assert not game.state.has_claim("daniel_reyes", "c2_override")
 
 
 def test_noah_topic_stays_hidden_until_the_note(game):

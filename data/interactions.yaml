@@ -57,19 +57,22 @@ keyword_groups:
   medical: [injury, injuries, wound, wounds, medical, examination, cause of death, autopsy, post mortem, body]
   wet_lab: [wet lab, wet laboratory, crime scene, the scene, where she died, where elena died]
   engineering_records: [record, records, log, logs, maintenance, terminal, apparatus, machine, machinery, fault, faults, service]
-  footage: [footage, film, filming, filmed, camera, cameras, video, videos, recording, recordings, recorded, clip, clips]
+  footage: [footage, film, filming, filmed, camera, cameras, video, videos, recording, recordings,
+            recorded, clip, clips, did lucas record]
   # Whereabouts uses a combined activity and time matcher in game/chat_matching.py.
   whereabouts: [whereabouts, alibi]
-  initial_observations: [initial observations, preliminary observations, preliminary findings, initial examination,
-                         first examination, what did you find, what did you notice about, what injuries, cause of death,
-                         examine elena, examined elena, examine the body, autopsy, what happened to elena s head,
-                         how did elena die, what did elena die of, what killed elena]
-  apparatus_comparison: [compare the injury with the apparatus, compare the injuries with, compare the injury to the log,
+  # Direct cues complement the request + medical subject matcher in game/chat_matching.py.
+  initial_observations: [initial observations, preliminary observations, preliminary findings,
+                         initial findings, first findings, initial examination, first examination,
+                         cause of death, autopsy, post mortem, how did elena die, how did she die,
+                         how elena died, how she died,
+                         what did elena die of, what did she die of, what killed elena, what killed her]
+  apparatus_comparison: [compare the injury with the apparatus, compare the injury to the log,
                          compare the apparatus, compare the log, compare the machine, medical reconstruction,
-                         reconstruct the accident, rule out the apparatus, could the apparatus have, could the cover have,
-                         could the machine have, compare your findings with the cycle log]
-  object_comparison: [calibration station, calibration object, reference mass, compare the object, compare the weight,
-                      compare the injury with what i saw, match the injuries to the object]
+                         medical technical reconstruction, reconstruct the accident, rule out the apparatus,
+                         compare your findings with the cycle log]
+  object_comparison: [compare the object, compare the weight, compare the injury with what i saw,
+                      match the injuries to the object]
   wet_lab_request: [inspect the wet lab, examine the wet lab, enter the wet lab, go into the wet lab,
                     access to the wet lab, wet lab access, inspect the scene, examine the scene, inspect the crime scene,
                     olivia needs scene details, olivia needs apparatus details, see the scene, look at the scene,
@@ -81,9 +84,8 @@ keyword_groups:
                     share his recordings, footage from last night, recordings from last night,
                     film anything last night, review your recordings, may i see the recording, watch your footage,
                     see last night s footage, see what you recorded, show me your recordings]
-  footage_preservation: [preserve lucas s footage, preserving lucas s footage, preserve the footage,
-                         authorize review of the footage, authorize preserving, secure the footage,
-                         lucas may have footage from last night, lucas s footage, access to the footage]
+  # Requests must include both footage and an access or preservation action (game/chat_matching.py).
+  footage_preservation: [preserve the footage, review the footage, access to the footage]
   m17_comparison: [m-17 discrepancy, m-17 measurements don t match, original measurements don t match,
                    measurements do not match, discrepancies in the m-17, investor summary leaves out,
                    difference between the original measurements and the investor summary,
@@ -322,6 +324,9 @@ interactions:
     effects:
       set_flags: [engineering_record_review_authorized]
     result_text: Sarah authorizes review of the relevant maintenance and cycle records.
+    reply_text: >
+      Olivia needs to know what the apparatus did before she can compare it with Elena's injury.
+      You may review the maintenance and cycle records at the engineering workshop terminal.
     blocked_text: >
       Sarah needs a basis for the request: Olivia's preliminary observations or a relevant witness account
       from the discovery.
@@ -377,6 +382,9 @@ interactions:
     effects:
       set_flags: [selected_media_access_granted]
     result_text: Sarah authorizes preservation and review of the relevant footage.
+    reply_text: >
+      I'll have Lucas preserve last night's recordings. You may review the relevant footage on the
+      workstation in the editing room.
     blocked_text: Sarah refuses for now.
     tbd: [requires, offered_when]
     tbd_note: Sharing flow TBD (Evidence §4.4 EV-18).
