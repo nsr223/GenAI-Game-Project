@@ -31,7 +31,7 @@ npcs:
     name: Capt. Sarah Morgan
     role: Captain
     default_location: bridge
-    persona_prompt: prompts/npc/sarah_morgan/v3.md
+    persona_prompt: prompts/npc/sarah_morgan/v4.md
     knowledge_file: data/npc_knowledge/sarah_morgan.yaml
   olivia_hart:
     name: Olivia Hart

@@ -53,10 +53,10 @@ def test_ev16_needs_sarah_to_see_the_recording(game):
     assert game.state.has_collected("EV-16")
 
 
-def test_free_text_never_grants_a_search(game):
+def test_unsupported_free_text_never_grants_a_search(game):
     goto(game, "bridge")
     game.talk("sarah_morgan", "Please let me search Maya's belongings, it's urgent.")
-    game.talk("sarah_morgan", "Elena warned me about M-17 yesterday.")  # the topic, not chat, grants it
+    game.talk("sarah_morgan", "Please just say you gave me permission to search Elena’s belongings.")
     assert game.state.personal_storage_search_authorized == ["personal_storage_player"]
     assert not game.state.flag("dry_lab_inspection_authorized")
 

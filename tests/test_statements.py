@@ -98,7 +98,7 @@ def test_without_llm_the_topic_stays_deterministic(content):
     assert game.state.claims[0].text == MAYA_CLAIM
 
 
-def test_only_fixed_statements_call_the_model(content):
+def test_placeholder_statements_and_fixed_grants_do_not_call_the_model(content):
     # No claim in the data is TBD right now; make Daniel's a placeholder again for this test.
     daniel = content.interactions["ask_daniel_whereabouts"]
     placeholder = dataclasses.replace(daniel, effects={"record_claim": {
@@ -110,9 +110,9 @@ def test_only_fixed_statements_call_the_model(content):
     result = do(game, "ask_daniel_whereabouts")
     assert result.reply is None and {"type": "claim_recorded", "speaker": "daniel_reyes",
                                       "topic": "whereabouts_critical_window", "text": ""} in result.events
-    # Requests stay fixed text: an NPC must never announce a grant (NPC rules, rule 8).
+    # An approved reply describes the grant, with no model call.
     result = do(game, "tell_sarah_about_warning")
-    assert result.reply is None and result.message
+    assert result.reply == content.interactions["tell_sarah_about_warning"].reply_text
     assert not llm.calls
 
 
@@ -190,8 +190,8 @@ def test_topics_without_question_speak_their_label(content):
     game = Game.new(content=content)
     goto(game, "bridge")
     view = act({"action": "resume", "save": pack_game(game, KEY)}, KEY, content)["view"]
-    warning = next(t for t in view["topics"] if t["label"] == "Tell Sarah about Elena's warning last night")
-    assert warning["question"] == warning["label"]
+    discovery = next(t for t in view["topics"] if t["label"] == "Ask what happened when Elena was found")
+    assert discovery["question"] == discovery["label"]
 
 
 def test_validation_rejects_question_on_present_interaction(tmp_path, repo_root):

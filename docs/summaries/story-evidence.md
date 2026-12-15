@@ -74,4 +74,6 @@ Incoming Baran evidence cards, Daniel/Thomas/Sarah knowledge files, presentation
 
 Other earlier dialogue, ending and access decisions remain documentation handoffs where not separately implemented. Main-bible proof wording, door-log TBDs and other runtime migrations are outside this change.
 
+The five recorded discovery accounts also accept explicit typed requests. The same attributed testimony can support the EV-09 records request. Ordinary NPC replies do not count as recorded testimony.
+
 **2026-12-13 accusation feedback:** Unsupported accusations keep the investigation open, play the skippable no-solution cutscene, and return to Sarah’s conversation. Engine-selected requests cover missing motive, opportunity/alibi, accident exclusion and object/injury support without exposing undiscovered clues. Feedback is identical across suspects at the same evidence state, persists in dialogue, and asks for a connection to the accused person. Closed outcomes retain their ending cutscenes.

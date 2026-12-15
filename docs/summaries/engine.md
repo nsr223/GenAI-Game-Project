@@ -106,7 +106,7 @@ When the player presents evidence, send the **evidence ID plus its verified cont
 Ending/accusation flow · exact media/containers for Elena’s notes and EV-16 · Maya's post-contradiction response (EV-19 claim is fixed) · what authorizes the wet-lab and personal-storage searches. **Stub these as config, don't invent canon.**
 
 **Runtime status (`feature/engine-room-migration`):** The data now uses the two shared rooms (`sleeping_room_a`, `sleeping_room_b`) with a `berth_<name>` and a private `personal_storage_<name>` per occupant. The player starts in Room B and may search only their own storage. The condition `search_authorized` and the effect `authorize_search` replace the old cabin gate; state uses `personal_storage_search_authorized`. Room entry never grants access to a roommate’s belongings.
-- **Fixed grants (implemented):** telling Sarah about Elena’s warning sets `dry_lab_inspection_authorized` and authorizes Elena’s storage (EV-17). Showing Sarah EV-18 authorizes Maya’s storage (EV-16).
+- **Fixed grants (implemented):** Selecting the topic, recounting Elena’s warning in chat, or presenting EV-00 to Sarah sets `dry_lab_inspection_authorized` and authorizes Elena’s storage (EV-17). Showing Sarah EV-18 authorizes Maya’s storage (EV-16).
 - **Implemented as written in the bibles:** Maya’s fixed claim and the EV-18/EV-19 texts.
 - **PROPOSED:** Room A entry once either Room A storage is authorized.
 - **Not modelled:** Maya’s consent route.
@@ -118,5 +118,7 @@ Ending/accusation flow · exact media/containers for Elena’s notes and EV-16 �
 **2026-12-02 decision handoff:** See `story-evidence.md` → “Approved dialogue and permissions update” and Sarah §8 for accepted access/ending rules, innocent truthful movement accounts, Lucas’s optional notebook lead and Maya’s revised claim. The A/A inspection/comparison and engineering-record gates are now implemented (see the integration comparison in `story-evidence.md`); other main-bible/content/prompt migrations remain pending.
 
 **EV-12 implemented:** authorized inspection of `wet_lab_sampling_apparatus` collects scene observations. Reviewing EV-09, EV-10 and EV-12 plus comparison permission enables the explicit Olivia discussion. No automatic scene-detail placeholder remains. Dry-lab goggles are not revealed by wet-lab inspection.
+
+All current NPC topics have a free-text route. Typed requests and designated evidence use the topic’s existing requirements and effects. The whereabouts trigger matches combinations of activity and time, while generated fixed-statement matches are diagnostic only.
 
 **2026-12-13 accusation feedback:** Unsupported accusations keep the investigation open, play the skippable no-solution cutscene, and return to Sarah’s conversation. Engine-selected requests cover missing motive, opportunity/alibi, accident exclusion and object/injury support without exposing undiscovered clues. Feedback is identical across suspects at the same evidence state, persists in dialogue, and asks for a connection to the accused person. Closed outcomes retain their ending cutscenes.

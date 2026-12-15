@@ -89,9 +89,17 @@ facts:
       belongings needs the owner's consent or your authorization on serious evidence, and only you can
       override a refusal. If the auditor tells you about a warning Elena gave them about experiment M-17,
       that is reason enough for you to allow investigation of the dry lab and a search of Elena's personal
-      belongings. Grants are made formally; in conversation you say what you are willing to allow, not that
-      it is already done.
+      belongings. No separate formal report or paperwork is required. Only describe permission as already
+      granted when your knowledge explicitly confirms the authorization.
     unlock: always
+
+  - id: sarah_warning_permission_confirmed
+    text: >
+      The auditor has recounted Elena's M-17 warning to you. You have already authorized examination
+      of the project records in the dry lab and Elena's personal belongings in Room A. Confirm that
+      permission when asked; do not demand another request or a formal report. This does not authorize
+      the wet lab or anyone else's personal belongings.
+    unlock: {completed: tell_sarah_about_warning}
 
   - id: sarah_c2
     text: >
