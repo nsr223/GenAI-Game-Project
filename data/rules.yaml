@@ -189,13 +189,30 @@ leads:
             evidence_collected: EV-24
     text: Elena wanted to follow up on an incident involving Noah Bennett. Ask Olivia about it.
   # --- Wet lab and medical comparison
+  - id: consult_olivia
+    when:
+      not: {evidence_collected: EV-10}
+    text: Ask Olivia in the medical bay what she learned from her first examination of Elena.
+  - id: request_apparatus_log
+    when:
+      all_of:
+        - engineering_records_basis
+        - not: {evidence_collected: EV-09}
+        - not: {any_of: [engineering_record_review_authorized, daniel_shares_record]}
+    text: Ask Daniel or Sarah for access to the apparatus records. Explain what you learned about the injury or the scene.
+  - id: inspect_apparatus_log
+    when:
+      all_of:
+        - any_of: [engineering_record_review_authorized, daniel_shares_record]
+        - not: {evidence_collected: EV-09}
+    text: Review the apparatus cycle log at the terminal in the engineering workshop.
   - id: ask_for_wet_lab_access
-    # Playtest 2026-12-12: the locked door only offered a Sarah topic and left no journal trace.
     when:
       all_of:
         - any_of:
             - noticed: wet_lab
             - noticed: lab_internal_door
+            - evidence_collected: EV-10
         - not: wet_lab_inspection_authorized
     text: The captain has secured the wet lab. Ask Sarah for access; she will want a reason, such as what Olivia needs to compare.
   - id: inspect_wet_lab_scene
@@ -212,6 +229,16 @@ leads:
         - not:
             evidence_reviewed: EV-12
     text: Review your wet-lab scene observations before discussing the comparison with Olivia.
+  - id: review_medical_and_cycle_records
+    when:
+      any_of:
+        - all_of:
+            - evidence_collected: EV-09
+            - not: {evidence_reviewed: EV-09}
+        - all_of:
+            - evidence_collected: EV-10
+            - not: {evidence_reviewed: EV-10}
+    text: Open any unread apparatus log or initial medical findings in your journal before returning to Olivia.
   - id: return_to_olivia
     # Evidence §6.5: explicit lead once the reconstruction gate opens.
     when:
@@ -219,15 +246,91 @@ leads:
         - medical_reconstruction_available
         - not: medical_reconstruction_completed
     text: Return to Olivia to compare medical observations with the confirmed apparatus log.
+  - id: inspect_calibration_station
+    when:
+      all_of:
+        - evidence_collected: EV-11
+        - not: {evidence_collected: EV-13}
+    text: Olivia's comparison rules out the cover. Take a closer look at the calibration station near the drops you found.
+  - id: compare_calibration_findings
+    when:
+      all_of:
+        - evidence_collected: EV-11
+        - evidence_collected: EV-13
+        - not: {evidence_collected: EV-14}
+    text: Ask Olivia to compare the injury with what you found at the calibration station.
+
+  # --- Footage and follow-up. Name Maya only after the player has the clip.
+  - id: request_evening_footage
+    when:
+      all_of:
+        - any_of:
+            - evidence_collected: EV-11
+            - noticed: editing_workstation
+            - mentioned: {npc: lucas_weber, about: footage}
+            - mentioned: {npc: sarah_morgan, about: footage}
+        - not: {evidence_collected: EV-18}
+        - not: {any_of: [lucas_shares_footage, selected_media_access_granted]}
+    text: Ask Lucas what he recorded last night and whether you can review it. Sarah can also authorize a review.
+  - id: inspect_evening_footage
+    when:
+      all_of:
+        - any_of: [lucas_shares_footage, selected_media_access_granted]
+        - not: {evidence_collected: EV-18}
+    text: Review last night's footage on the workstation in the editing room.
+  - id: ask_maya_whereabouts_after_footage
+    when:
+      all_of:
+        - evidence_collected: EV-18
+        - not: {claim_recorded: {speaker: maya_chen, topic: whereabouts_critical_window}}
+    text: Ask Maya where she was last night so you can compare her account with the clip.
+  - id: show_maya_evening_footage
+    when:
+      all_of:
+        - evidence_collected: EV-18
+        - claim_recorded: {speaker: maya_chen, topic: whereabouts_critical_window}
+        - not: {evidence_collected: EV-19}
+    text: Show Maya the clip and ask her to explain how it fits with her account.
+  - id: show_sarah_evening_footage
+    when:
+      all_of:
+        - evidence_collected: EV-18
+        - not: {search_authorized: personal_storage_maya}
+    text: Show Sarah the wet-lab clip and ask whether it justifies a search of Maya's belongings.
+  - id: search_maya_belongings
+    when:
+      all_of:
+        - search_authorized: personal_storage_maya
+        - not: {evidence_collected: EV-16}
+    text: You have permission to search Maya's belongings in Room A.
+
+  # --- Prepare the case using the same proof checks as the accusation.
+  - id: review_case_findings
+    when:
+      all_of:
+        - any_of:
+            - evidence_collected: EV-14
+            - evidence_collected: EV-16
+            - evidence_collected: EV-19
+        - any_of:
+            - all_of: [{evidence_collected: EV-14}, {not: {evidence_reviewed: EV-14}}]
+            - all_of: [{evidence_collected: EV-16}, {not: {evidence_reviewed: EV-16}}]
+            - all_of: [{evidence_collected: EV-17}, {not: {evidence_reviewed: EV-17}}]
+            - all_of: [{evidence_collected: EV-19}, {not: {evidence_reviewed: EV-19}}]
+    text: Open your unread case findings in the journal before presenting your reconstruction to Sarah.
+  - id: present_case_to_sarah
+    when:
+      all_of: &accusation_required_flags
+        - maya_motive_established
+        - maya_alibi_contradicted
+        - machinery_cause_excluded
+        - blunt_force_method_supported
+    text: Present your reconstruction to Sarah on the bridge. Explain how your evidence fits together.
 
 # Evidence §9.1. Ending flow is TBD (Evidence §9.2, §12).
 accusation:
   culprit: maya_chen
-  required_flags:
-    - maya_motive_established
-    - maya_alibi_contradicted
-    - machinery_cause_excluded
-    - blunt_force_method_supported
+  required_flags: *accusation_required_flags
   requires_npc_present: sarah_morgan
   allow_continue_after_failure: true   # TBD: can the player keep investigating after a failed accusation?
   substantiated_text: >

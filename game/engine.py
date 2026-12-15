@@ -374,6 +374,8 @@ class Game:
                 outcome, text = "inconclusive", acc["inconclusive_text"]
                 s.game_over, s.ending = True, "inconclusive"
         s.accusations_made.append({"suspect": suspect_id, "turn": s.turn, "result": result})
+        if s.game_over:
+            s.active_leads.clear()
         events = [{"type": "accusation", "suspect": suspect_id, "outcome": outcome}]
         return ActionResult(True, text.strip(), outcome=outcome, events=events)
 
@@ -510,7 +512,7 @@ class Game:
                     changed = True
         active = [
             lead["id"] for lead in self.content.rules.get("leads") or []
-            if evaluate(lead.get("when"), s)
+            if not s.game_over and evaluate(lead.get("when"), s)
         ]
         for lid in active:
             if lid not in s.active_leads:

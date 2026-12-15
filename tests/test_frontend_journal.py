@@ -19,8 +19,8 @@ def send(content, action, token=None, target=None):
 
 def test_review_is_idempotent_and_preserves_later_actions(content):
     fresh = send(content, "new")
-    # Two opening leads (EV-00 card): what Elena asked for, and who can open the research records.
-    assert [text.split(" ")[0] for text in fresh["journal"]["leads"]] == ["Elena", "Tell"]
+    # The opening leads point to Elena's audit request, Sarah's permission, and Olivia's examination.
+    assert [text.split(" ")[0] for text in fresh["journal"]["leads"]] == ["Elena", "Tell", "Ask"]
     assert fresh["journal"]["evidence"][0]["questions"] == ["What do the original M-17 readings show?"]
     with patch.object(Game, "review", autospec=True, side_effect=Game.review) as review:
         first = send(content, "review", fresh["save"], "EV-00")
