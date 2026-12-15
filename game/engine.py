@@ -14,7 +14,11 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Iterable
 
-from .chat_matching import asks_whereabouts, includes_statement_markers, requests_access
+from .chat_matching import (
+    asks_about_c2, asks_for_object_comparison, asks_for_reconstruction, asks_initial_observations, asks_whereabouts,
+    includes_statement_markers, requests_access, requests_footage_access,
+    requests_engineering_records,
+)
 from .conditions import evaluate
 from .content import Content, Evidence, Interaction, load_content, mentioned_groups
 from .llm import LLMClient
@@ -317,11 +321,39 @@ class Game:
         narration: list[str] = []
         # Log player mentions for discovery and resolve topics from player input only.
         groups = mentioned_groups(c, message)
-        chat_groups = set(groups) - {"whereabouts"}
+        chat_groups = set(groups) - {"whereabouts", "records_request", "footage_preservation"}
         if asks_whereabouts(message):
             chat_groups.add("whereabouts")
+        if npc_id == "olivia_hart":
+            compares_apparatus = "apparatus_comparison" in chat_groups or asks_for_reconstruction(message)
+            if asks_for_object_comparison(message, attached_object="EV-13" in present and not compares_apparatus):
+                chat_groups.add("object_comparison")
+            if "object_comparison" in chat_groups:
+                chat_groups.discard("apparatus_comparison")
+            elif compares_apparatus or asks_for_reconstruction(
+                    message, attached_scene_evidence=bool({"EV-09", "EV-12"}.intersection(present))):
+                chat_groups.add("apparatus_comparison")
+            if chat_groups & {"apparatus_comparison", "object_comparison", "discovery_account", "dinner_account", "noah_question"}:
+                chat_groups.discard("initial_observations")
+            elif asks_initial_observations(message):
+                chat_groups.add("initial_observations")
+        if npc_id in {"sarah_morgan", "daniel_reyes"} and requests_engineering_records(
+                message, named_records="records_request" in groups):
+            chat_groups.add("records_request")
+            if "engineering_records" not in groups:
+                groups.append("engineering_records")
+        if npc_id == "daniel_reyes":
+            shown_note = s.flag("daniel_shown_c2_note") or "EV-06" in present
+            if asks_about_c2(message, shown_note=shown_note):
+                chat_groups.add("c2_question")
+            if shown_note and "c2_question" in chat_groups:
+                chat_groups.discard("records_request")
+        if npc_id == "sarah_morgan" and requests_footage_access(message):
+            chat_groups.add("footage_preservation")
+            if "footage" not in groups:
+                groups.append("footage")
         if not requests_access(message):
-            chat_groups.difference_update({"records_request", "wet_lab_request", "footage_preservation"})
+            chat_groups.discard("wet_lab_request")
         for group in groups:
             if not s.has_mentioned(npc_id, group):
                 s.mentions.setdefault(npc_id, []).append(group)

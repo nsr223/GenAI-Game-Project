@@ -85,7 +85,14 @@ def test_casual_talk_does_not_unlock_ev11(content):
     assert not game.state.flag("daniel_motive_investigated")
 
 
-def test_free_text_reconstruction_request_does_not_bypass_the_gate(content):
+@pytest.mark.parametrize("question,present", [
+    ("Let’s compare the injury with the apparatus log.", []),
+    ("Do Elena's injuries fit what the machine did?", []),
+    ("Could the lid have hit her?", []),
+    ("Does the log rule out an accident?", []),
+    ("Can you compare this with what you found?", ["EV-09"]),
+])
+def test_free_text_reconstruction_request_does_not_bypass_the_gate(content, question, present):
     """The same typed request fails before review and succeeds afterwards."""
     llm = FakeLLM(default="Yes, I've compared everything: the cover can't have done it.")
     game = Game.new(content=content, llm=llm)
@@ -98,12 +105,23 @@ def test_free_text_reconstruction_request_does_not_bypass_the_gate(content):
     game.review("EV-09")
     game.review("EV-10")
     goto(game, "medical_bay")
-    question = "Let’s compare the injury with the apparatus log."
-    assert not game.talk("olivia_hart", question).ok
+    assert not game.talk("olivia_hart", question, present=present).ok
     assert not game.state.has_collected("EV-11")
     assert game.review("EV-12").ok
-    assert game.talk("olivia_hart", question).ok
+    assert game.talk("olivia_hart", question, present=present).ok
     assert game.state.has_collected("EV-11")
+    assert game.state.flag("machinery_cause_excluded")
+
+
+def test_questions_about_a_repair_or_initial_exam_stay_on_their_own_routes(content):
+    game = Game.new(content=content, llm=FakeLLM(default="I don't know when it was serviced."))
+    goto(game, "medical_bay")
+    repair = game.talk("olivia_hart", "Could the cover have been repaired before the storm?")
+    assert repair.reply == "I don't know when it was serviced."
+    assert not game.state.has_collected("EV-10")
+    assert game.talk("olivia_hart", "Did you notice any wounds during your examination?").ok
+    assert game.state.has_collected("EV-10")
+    assert not game.state.has_collected("EV-11")
 
 
 class Boom:

@@ -242,6 +242,39 @@ def test_ev14_needs_ev11_and_ev13(game):
     assert not game.interact("compare_injury_with_calibration_object").ok
 
 
+@pytest.mark.parametrize("question,present", [
+    ("Does the round edge line up with the wound?", []),
+    ("Could that steel weight have caused the head injury?", []),
+    ("Can you compare this with the injury you examined?", ["EV-13"]),
+    ("Could this be what injured her?", ["EV-13"]),
+])
+def test_typed_object_comparison_requires_both_findings(game, question, present):
+    _get_ev09_and_ev10(game)
+    do(game, "request_wet_lab_inspection")
+    inspect_at(game, "wet_lab", "wet_lab_sampling_apparatus")
+    assert game.review("EV-12").ok
+    goto(game, "medical_bay")
+    game.talk("olivia_hart", question, present=present)
+    assert not game.state.has_collected("EV-14")
+
+    inspect_at(game, "wet_lab", "wet_lab_calibration_station")
+    goto(game, "medical_bay")
+    game.talk("olivia_hart", question, present=present)
+    assert not game.state.has_collected("EV-11")
+    assert not game.state.has_collected("EV-14")
+
+    # Attaching EV-13 doesn't replace an explicit question about the apparatus.
+    assert game.talk("olivia_hart", "Does the apparatus fit the injury?", present=["EV-13"]).ok
+    assert game.state.has_collected("EV-11")
+    game.talk("olivia_hart", "", present=["EV-13"])
+    assert not game.state.has_collected("EV-14")
+    assert game.talk("olivia_hart", question, present=present).ok
+    assert game.state.has_collected("EV-14")
+    assert not game.state.flag("blunt_force_method_supported")
+    assert game.review("EV-14").ok
+    assert game.state.flag("blunt_force_method_supported")
+
+
 def test_topic_requires_npc_present(game):
     result = game.interact("ask_olivia_initial_observations")  # player is in their sleeping room
     assert not result.ok
@@ -291,6 +324,23 @@ def test_no_lucas_cover_exchange_or_preloaded_testimony(game):
     assert not any(i.npc == "lucas_weber" and
                    i.effects.get("record_claim", {}).get("topic") == "discovery_cover_exchange"
                    for i in game.content.interactions.values())
+
+
+def test_typed_records_requests_keep_existing_gates(game):
+    goto(game, "bridge")
+    question = "Olivia needs to know what the apparatus did to compare it to Elena's head injury."
+    result = game.talk("sarah_morgan", question)
+    assert not result.ok and "needs a basis" in result.message
+    do(game, "ask_sarah_discovery_exchange")
+    assert not game.state.has_collected("EV-10")
+    for casual in ("I heard about the maintenance records.", "Can I see the medical records?"):
+        assert game.talk("sarah_morgan", casual).ok
+        assert not game.state.flag("engineering_record_review_authorized")
+    goto(game, "engineering_workshop")
+    assert game.talk("daniel_reyes", "Could you go over the service history with me?").ok
+    assert game.state.flag("daniel_shares_record")
+    inspect_at(game, "engineering_workshop", "engineering_maintenance_terminal")
+    assert game.state.has_collected("EV-09")
 
 
 def test_free_chat_does_not_record_cover_testimony_or_unlock_records(game):

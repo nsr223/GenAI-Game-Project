@@ -39,7 +39,12 @@ def at(content, npc, llm=None):
 
 @pytest.mark.parametrize("message", ["So where were you last night?", "What did you do after dinner?",
                                      "Where were you when everyone went to bed?", "Do you have an alibi?",
-                                     "Where exactly were you around 22:45?", "Talk me through your movements after dinner."])
+                                     "Where exactly were you around 22:45?", "Talk me through your movements after dinner.",
+                                     "Can you tell me where you were last night?",
+                                     "Maya, what were you doing yesterday night?",
+                                     "How did you spend the evening?",
+                                     "Tell me where you went after supper.",
+                                     "Were you already in your room when Elena died?"])
 def test_asking_in_chat_records_the_statement_verbatim(content, message):
     game = at(content, "maya_chen")
     result = game.talk("maya_chen", message)
@@ -79,7 +84,9 @@ def test_missing_voice_keeps_the_question_and_the_record(llm_content):
 
 @pytest.mark.parametrize("message", ["Tell me about the apparatus.",
                                      "Where is the wet lab?", "Were you close to Elena?",
-                                     "Where was Elena after dinner?", "Where are you going tonight?"])
+                                     "Where was Elena after dinner?", "Where are you going tonight?",
+                                     "Can you tell me where Elena went last night?",
+                                     "Did you hear anything after supper?"])
 def test_other_questions_stay_free_chat(content, message):
     game = at(content, "maya_chen")
     result = game.talk("maya_chen", message)
@@ -140,11 +147,11 @@ def test_expected_reply_markers_log_a_missed_trigger_without_recording_a_claim(c
 
 def test_chat_shows_the_reply_and_the_recorded_statement(content):
     game = at(content, "maya_chen")
-    result = act({"target": "maya_chen", "message": "So where were you last night?", "save": pack_game(game, KEY)},
+    result = act({"target": "maya_chen", "message": "Where were you last night?", "save": pack_game(game, KEY)},
                  KEY, content, endpoint="talk")
     assert result["reply"] == MAYA_CLAIM and not result["message"]
     assert [(line["role"], line["content"]) for line in result["history"]["maya_chen"]] == [
-        ("user", "So where were you last night?"),
+        ("user", "Where were you last night?"),
         ("assistant", MAYA_CLAIM),
         ("notice", "Statement recorded · “" + MAYA_CLAIM + "”"),
     ]

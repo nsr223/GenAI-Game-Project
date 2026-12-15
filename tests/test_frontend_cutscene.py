@@ -64,13 +64,16 @@ def _autoplay(page):
     page.add_init_script("localStorage.setItem('cutscene.autoplay', 'on')")
 
 
-def test_f_enters_fullscreen_from_the_title_without_starting_the_game(browser, local_game):
+def test_f_toggles_fullscreen_from_the_title_without_starting_the_game(browser, local_game):
     with browser.new_page(viewport={"width": 1280, "height": 760}) as page:
         page.goto(local_game)
         title = page.locator("#title-screen")
         title.wait_for(state="visible")
         page.keyboard.press("f")
         page.wait_for_function("document.fullscreenElement === document.documentElement")
+        assert title.is_visible()
+        page.keyboard.press("f")
+        page.wait_for_function("document.fullscreenElement === null")
         assert title.is_visible()
         assert page.locator("#cutscene").is_hidden()
 

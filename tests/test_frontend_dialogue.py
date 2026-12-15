@@ -84,6 +84,89 @@ def test_topic_refusal_and_evidence_are_engine_results(session):
     assert len(model.calls) == 1  # the plain question is voiced; the refused topic is not
 
 
+@pytest.mark.parametrize("question", [
+    "Olivia, what can you tell me about Elena?",
+    "Could you give me a rundown of the injuries?",
+    "Did you find anything unusual when you examined her?",
+    "What do you make of the wound?",
+    "Have you had a look at the body yet? What have you learned so far?",
+    "How did she die?",
+    "Can you tell me anything about how she died?",
+])
+def test_initial_observations_can_be_requested_in_chat(session, question):
+    start, model = session
+    result = talk(start("medical_bay"), question, npc="olivia_hart")
+    assert {entry["id"] for entry in result["journal"]["evidence"]} == {"EV-00", "EV-10"}
+    assert any("New evidence" in line["content"] for line in result["history"]["olivia_hart"])
+    assert len(model.calls) == 1
+
+
+@pytest.mark.parametrize("question, expected", [
+    ("What did you find out about Elena's work?", {"EV-00"}),
+    ("What did you notice at dinner?", {"EV-00", "EV-20"}),
+    ("What did you see when Elena was found?", {"EV-00"}),
+    ("Can you compare the injury with the apparatus log?", {"EV-00"}),
+])
+def test_other_olivia_questions_do_not_record_initial_observations(session, question, expected):
+    start, _ = session
+    result = talk(start("medical_bay"), question, npc="olivia_hart")
+    assert {entry["id"] for entry in result["journal"]["evidence"]} == expected
+
+
+@pytest.mark.parametrize("question", [
+    "Olivia needs to know what the apparatus did to compare it to Elena's head injury.",
+    "I'd like to go through the service history.",
+    "Can I have a look at the maintenance logs?",
+    "Could you pull up the data for the machine's cycle? Olivia needs to compare it with the injury.",
+])
+def test_sarah_acknowledges_typed_records_request_after_medical_observations(session, question):
+    start, model = session
+    state = talk(start("medical_bay"), "What did you find in your examination?", npc="olivia_hart")
+    for room in ("main_corridor", "upper_stairs", "bridge"):
+        state = server.act({"action": "move", "target": room, "save": state["save"]},
+                           server.app.state.key, server.app.state.content)
+    result = talk(state, question, npc="sarah_morgan")
+    saved = unpack(result["save"], server.app.state.key)["state"]
+    assert saved["flags"]["engineering_record_review_authorized"]
+    assert not saved["flags"].get("medical_comparison_authorized")
+    assert "Olivia needs to know what the apparatus did" in result["reply"]
+    assert "You may review" in result["reply"]
+    assert len(model.calls) == 1  # only Olivia's answer calls the model
+
+
+@pytest.mark.parametrize("question", [
+    "Can I watch what Lucas filmed last night?",
+    "Would it be possible to go through the recordings from last night?",
+    "Could you make sure Lucas doesn't delete his videos from last night?",
+    "Please let me use the editing workstation to check what he recorded.",
+    "Ask Lucas to save the recordings from yesterday evening.",
+])
+def test_sarah_confirms_authorized_footage_review_in_chat(session, question):
+    start, model = session
+    state = start("upper_stairs")
+    state = server.act({"action": "move", "target": "bridge", "save": state["save"]},
+                       server.app.state.key, server.app.state.content)
+    result = talk(state, question, npc="sarah_morgan")
+    saved = unpack(result["save"], server.app.state.key)["state"]
+    assert saved["flags"]["selected_media_access_granted"]
+    assert not saved["flags"].get("lucas_shares_footage")
+    assert "You may review" in result["reply"]
+    assert {item["id"] for item in result["journal"]["evidence"]} == {"EV-00"}
+    assert not model.calls
+
+
+def test_mentioning_footage_offers_topic_without_granting_review(session):
+    start, model = session
+    state = start("upper_stairs")
+    state = server.act({"action": "move", "target": "bridge", "save": state["save"]},
+                       server.app.state.key, server.app.state.content)
+    result = talk(state, "Did Lucas record anything last night?", npc="sarah_morgan")
+    saved = unpack(result["save"], server.app.state.key)["state"]
+    assert "request_media_preservation" in saved["offered_topics"]
+    assert not saved["flags"]["selected_media_access_granted"]
+    assert len(model.calls) == 1
+
+
 @pytest.mark.parametrize("message", ["", "  \t", "x" * 501, "🐟" * 501])
 def test_invalid_message(session, message):
     start, model = session
