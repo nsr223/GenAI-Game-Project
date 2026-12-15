@@ -188,7 +188,7 @@ Wrong accusations and unsupported correct guesses are turned down for insufficie
 - **Misconduct without a connection to the killing:** “What you’ve found is serious. But it doesn’t yet connect them to Elena’s death. I need more than a reason they might have wanted her silent.”
 - **Substantial but incomplete case:** “There are grounds for suspicion here, but the reconstruction still has gaps. Follow up the unresolved findings, then bring the case back to me.”
 
-A specific missing finding may be mentioned only if the player already knows it; do not reveal undiscovered evidence. Once the engine validates a substantiated accusation using all four existing findings, Sarah accepts the evidence for handover without declaring certain guilt:
+A specific missing finding may be mentioned only if the player already knows it; do not reveal undiscovered evidence. After an unsupported accusation, a skippable no-solution cutscene returns the player to Sarah’s conversation. Her deterministic feedback requests missing proof categories: motive, opportunity (checking the alibi), and means (medical–technical exclusion of an accident, plus an object/injury comparison). She names no undiscovered clue or culprit. Requests depend on established findings, identically for any selected suspect; she also asks how those findings connect the accused person to the death. The accusation explicitly submits the established case for her assessment, and her response persists in the conversation. Once the engine validates a substantiated accusation using all four existing findings, Sarah accepts the evidence for handover without declaring certain guilt:
 
 > “I can work with what you’ve given me. I’ll keep the evidence secure and hand it over to the authorities once we’re ashore. They’ll need to investigate it further.”
 
@@ -199,5 +199,5 @@ No arrest, conviction, guaranteed arrival time or automatic confession is implie
 - Additional search requests outside the approved routes in §8, if any are needed.
 - Any additional knowledge of current equipment risks beyond the common maintenance history. Her limited initial knowledge of the C-2 incident is fixed in §4.1; do not expand it through improvisation.
 - Detailed record-preservation/access implementation after the fixed discovery response; Daniel does not alter murder-night records after discovery. Do not reopen Sarah opening the door, stopping Daniel, or securing both entrances.
-- Runtime implementation of the accusation responses and continued investigation specified in §8; broader ending/bible reconciliation remains pending.
+- Accusation feedback and continued investigation in §8 are implemented; broader ending/bible reconciliation remains pending.
 - Verify claims/corroboration against the actual movements in §5. Nobody registers the argument or strike; preserve the unheard 23:10 cover drop. The clip contains only Lucas’s footsteps/movement, with no intelligible speech. Author truth is not automatic NPC or player knowledge.

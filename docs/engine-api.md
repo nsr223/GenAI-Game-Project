@@ -283,3 +283,7 @@ The second form A/B-tests a prompt version on the same model. Free-tier quotas a
 
 - Live leak probes with **real personas**: the runs so far (rules v1 → v3) used stub personas and one sample per probe.
 - `data/timeline.yaml` and its fixed-time checks, Thomas's confrontation (EV-02/03), optional evidence, player notes in the journal, time-based NPC movement.
+
+### Unsupported-case feedback
+
+`accuse` now returns deterministic `reply` text for an unsupported case that remains open and records the exchange in Sarah’s conversation. The explicit case submission is the channel for assessing established findings. Configurable `accusation.feedback_requests` pair existing proof flags with spoiler-safe requests; no flags are changed by feedback. The frontend accusation response includes `case_feedback` (null for closed cases) and refreshed conversation `history`. This transient feedback triggers the no-solution cutscene once per attempt; resume does not replay it. Wrong and unsupported correct accusations have identical feedback at the same findings state. Shared engine/frontend response changes need review by their affected owners.
