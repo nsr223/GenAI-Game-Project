@@ -3,6 +3,7 @@
 // notes, new-entry toasts, and Space-to-reveal nameplates.
 // UI only: it never talks to the engine and never changes game state.
 import {refreshLabels, setReveal, setStagePaused} from "./scene.js";
+import {startPendingIntro} from "./cutscene.js";
 
 const el = id => document.getElementById(id);
 const root = document.documentElement;
@@ -27,7 +28,7 @@ function editing(target) {
 }
 
 // ---- opening screen ----------------------------------------------------------
-function showTitle() {
+export function showTitle() {
   titleScreen.hidden = false;
   for (const layer of titleBackground) layer.inert = true;
   syncPause();
@@ -42,21 +43,29 @@ export function showFreshTitle() {
 titleBegin.addEventListener("click", async () => {
   if (titleScreen.classList.contains("leaving")) return;
   titleScreen.classList.add("leaving");
-  if (!reducedMotion.matches) {
-    await titleScreen.animate({opacity: [1, 0]}, {duration: 280, easing: "ease", fill: "forwards"}).finished;
-  }
+  // Fade the artwork and copy while the title's solid background still covers the room.
+  const fades = reducedMotion.matches ? [] : [...titleScreen.querySelectorAll(".title-art, .title-copy")]
+    .map(layer => layer.animate({opacity: [1, 0]}, {duration: 280, easing: "ease", fill: "forwards"}));
+  await Promise.allSettled(fades.map(fade => fade.finished));
+  const introOpened = await startPendingIntro();
   titleScreen.hidden = true;
-  for (const animation of titleScreen.getAnimations()) animation.cancel();
+  for (const fade of fades) fade.cancel();
   titleScreen.classList.remove("leaving");
   try { sessionStorage.setItem(titleSeenKey, "1"); } catch { /* storage unavailable */ }
   for (const layer of titleBackground) layer.inert = false;
   syncPause();
-  el(el("ending").hidden ? "room" : "ending-title").focus({preventScroll: true});
+  if (!introOpened) el(el("ending").hidden ? "room" : "ending-title").focus({preventScroll: true});
 });
 
 // Keep in-game shortcuts from opening a dialog above the title. Native buttons still activate.
 document.addEventListener("keydown", event => {
-  if (!titleScreen.hidden) event.stopPropagation();
+  if (titleScreen.hidden) return;
+  event.stopPropagation();
+  if (event.key.toLowerCase() !== "f" || event.repeat || event.isComposing ||
+      event.ctrlKey || event.metaKey || event.altKey || editing(event.target) ||
+      titleScreen.classList.contains("leaving") || !document.fullscreenEnabled || document.fullscreenElement) return;
+  event.preventDefault();
+  root.requestFullscreen().catch(() => {});
 }, {capture: true});
 
 // ---- segmented preferences: hotspot markers and text size -----------------

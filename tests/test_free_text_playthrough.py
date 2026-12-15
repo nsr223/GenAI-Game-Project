@@ -22,7 +22,8 @@ def test_all_evidence_statements_and_leads_can_be_reached_without_topics(content
         check(inspect_at(game, room, item))
 
     for npc in content.npcs:
-        talk(npc, "Talk me through your movements after dinner.")
+        if npc != "maya_chen":
+            talk(npc, "Talk me through your movements after dinner.")
         talk(npc, "What was said at dinner last night?")
         if npc != "lucas_weber":
             talk(npc, "What did you see when Elena was found?")
@@ -66,6 +67,7 @@ def test_all_evidence_statements_and_leads_can_be_reached_without_topics(content
     talk("lucas_weber", "Can I see what you recorded?")
     talk("sarah_morgan", "Could you preserve Lucas's footage?")
     inspect("editing_room", "editing_workstation")
+    talk("maya_chen", "Talk me through your movements after dinner.")
     talk("maya_chen", evidence="EV-18")
     talk("sarah_morgan", evidence="EV-18")
     inspect("sleeping_room_a", "personal_storage_maya")

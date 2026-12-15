@@ -84,6 +84,10 @@ function showLine(line) {
 
 export async function play(name) {
   await loaded;
+  return playLoaded(name);
+}
+
+async function playLoaded(name) {
   const scene = script?.cutscenes?.[name];
   if (!scene || playing) return false;
   let stopped = false;
@@ -108,13 +112,15 @@ export async function play(name) {
 
 function titleShown() { return !el("title-screen").hidden; }
 
-async function playIntro() {
+export async function startPendingIntro() {
   const caseId = pendingIntro;
-  if (!caseId || preview || titleShown() || playing) return;
+  if (!caseId || preview || playing) return false;
   pendingIntro = null;
+  await loaded;
+  if (!script?.cutscenes?.intro || playing) return false;
   markSeen(caseId, "intro");
-  await play("intro");
-  el("room")?.focus({preventScroll: true});
+  playLoaded("intro").then(() => el("room")?.focus({preventScroll: true}));
+  return true;
 }
 
 // ---- controls ----------------------------------------------------------------
@@ -133,7 +139,7 @@ document.addEventListener("game:result", ({detail: result}) => {
   if (!autoplay || preview || !result) return;
   if (result.view?.turn === 0 && !result.ending && !wasSeen(result.case, "intro")) {
     pendingIntro = result.case;
-    playIntro();
+    if (!titleShown()) startPendingIntro();
   }
   if (result.case_feedback && !result.ending) {
     const attempt = `case_feedback_${result.view.turn}`;
@@ -150,9 +156,6 @@ document.addEventListener("game:result", ({detail: result}) => {
     play(ending).then(played => { if (played) el("ending-title")?.focus({preventScroll: true}); });
   }
 });
-// A fresh investigation opens behind the title screen; the intro follows "Begin investigation".
-new MutationObserver(playIntro).observe(el("title-screen"), {attributes: true, attributeFilter: ["hidden"]});
-
 el("replay-intro")?.addEventListener("click", () => {
   el("resume")?.click();
   play("intro");

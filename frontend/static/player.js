@@ -3,7 +3,7 @@ import {setupJournal} from "./journal.js";
 import {setupDialogue} from "./dialogue.js";
 import {createShipMapDialog} from "./map.js";
 import {clearRoom, hotspotName, loadLayout, showRoom, trackInspection} from "./scene.js";
-import {caption, showFreshTitle} from "./hud.js";
+import {caption, showFreshTitle, showTitle} from "./hud.js";
 import {isSlotChange, openFallback, readSave, slot, StorageUnavailable, writeSave} from "./save-slot.js";
 import {setupSaveTransfer} from "./save-transfer.js";
 
@@ -170,7 +170,8 @@ function afterArrival(text) {
 }
 
 function render(result, save, writable, ownDialogue = false, keepObservation = false, reaction = false, acted = {}) {
-  if (!latest && acted.fresh && result.view.turn === 0 && !result.ending) showFreshTitle();
+  if (acted.newInvestigation) showTitle();
+  else if (!latest && acted.fresh && result.view.turn === 0 && !result.ending) showFreshTitle();
   latest = result;
   closed = Boolean(result.ending);
   if (result.case !== currentCase) caption.reset();
@@ -247,7 +248,7 @@ async function perform(intent = "sync", target, expected = displayed, button) {
   actionDone = new Promise(resolve => { done = resolve; });
   const expectedCase = currentCase;
   const previousMode = mode;
-  let pending, pendingReaction = false;
+  let pending, pendingAction, pendingReaction = false;
   status("busy", intent === "sync" ? "Updating the scene…" : "Action in progress…");
   startTimer(button);
   retry = () => perform(intent, target, expected, button?.isConnected ? button : undefined);
@@ -319,8 +320,11 @@ async function perform(intent = "sync", target, expected = displayed, button) {
         return;
       }
 
+      const acted = {action, target: action === "import" ? undefined : target,
+        fresh: intent === "sync" && action === "new", newInvestigation: intent === "new" && action === "new"};
       if (action !== "resume" && !sessionOnly) {
         pending = result;
+        pendingAction = acted;
         pendingReaction = action === "accuse";
         if (fallback) {
           if (!await fallback.commit(stored, result.save)) {
@@ -334,7 +338,7 @@ async function perform(intent = "sync", target, expected = displayed, button) {
       }
       if (action === "import") importOutcome = null;
       render(result, action === "resume" ? stored : result.save, writable, false, intent === "review",
-        action === "accuse", {action, target: action === "import" ? undefined : target, fresh: intent === "sync" && action === "new"});
+        action === "accuse", acted);
       return;
     }
   };
@@ -358,7 +362,7 @@ async function perform(intent = "sync", target, expected = displayed, button) {
         note.hidden = false;
         sessionNoteFresh = true;
         fallback?.release().catch(() => {});
-        if (pending) render(pending, pending.save, true, false, false, pendingReaction);
+        if (pending) render(pending, pending.save, true, false, false, pendingReaction, pendingAction);
         else if (previousMode === "invalid") await perform("new");
         else {
           if (displayed === undefined) {

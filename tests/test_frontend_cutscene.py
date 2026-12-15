@@ -64,6 +64,55 @@ def _autoplay(page):
     page.add_init_script("localStorage.setItem('cutscene.autoplay', 'on')")
 
 
+def test_f_enters_fullscreen_from_the_title_without_starting_the_game(browser, local_game):
+    with browser.new_page(viewport={"width": 1280, "height": 760}) as page:
+        page.goto(local_game)
+        title = page.locator("#title-screen")
+        title.wait_for(state="visible")
+        page.keyboard.press("f")
+        page.wait_for_function("document.fullscreenElement === document.documentElement")
+        assert title.is_visible()
+        assert page.locator("#cutscene").is_hidden()
+
+
+def test_new_investigation_waits_on_the_title_before_replaying_intro(browser, local_game):
+    with browser.new_page(viewport={"width": 1280, "height": 760}) as page:
+        _autoplay(page)
+        enter_investigation(page, local_game)
+        cutscene = page.locator("#cutscene")
+        cutscene.wait_for(state="visible")
+        page.keyboard.press("Escape")
+        cutscene.wait_for(state="hidden")
+
+        page.locator("#menu-open").click()
+        page.locator("#new-game").click()
+        page.locator("#decision-confirm").click()
+        page.locator("#title-screen").wait_for(state="visible")
+        assert cutscene.is_hidden()
+
+        page.locator("#title-begin").click()
+        cutscene.wait_for(state="visible")
+        assert cutscene.get_attribute("data-scene") == "intro"
+
+
+def test_title_covers_room_b_until_delayed_intro_opens(browser, local_game, playwright):
+    with browser.new_page(viewport={"width": 1280, "height": 760}) as page:
+        _autoplay(page)
+        script_request = []
+        page.route("**/static/cutscenes.json", script_request.append)
+        page.goto(local_game)
+        title = page.locator("#title-screen")
+        page.locator("#title-begin").click()
+        playwright.expect(title.locator(".title-copy")).to_have_css("opacity", "0")
+        playwright.expect(title).to_have_css("opacity", "1")
+        assert title.is_visible()
+        assert page.locator("#cutscene").is_hidden()
+
+        script_request[0].fulfill(json=SCRIPT)
+        page.locator("#cutscene").wait_for(state="visible")
+        assert title.is_hidden()
+
+
 def test_intro_follows_the_title_once_and_can_be_skipped(browser, local_game):
     with browser.new_page(viewport={"width": 1280, "height": 760}) as page:
         _autoplay(page)

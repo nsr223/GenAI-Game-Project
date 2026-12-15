@@ -119,6 +119,8 @@ Ending/accusation flow · exact media/containers for Elena’s notes and EV-16 �
 
 **EV-12 implemented:** authorized inspection of `wet_lab_sampling_apparatus` collects scene observations. Reviewing EV-09, EV-10 and EV-12 plus comparison permission enables the explicit Olivia discussion. No automatic scene-detail placeholder remains. Dry-lab goggles are not revealed by wet-lab inspection.
 
+**Main investigation leads:** The journal now points from Olivia’s first examination to records access and the engineering terminal, then from reconstruction to the calibration station and Olivia’s object comparison. Footage leads cover permission, reviewing the workstation, checking the recorded alibi, showing the clip to Sarah, and using her search grant. Review reminders refer to evidence already collected. The final prompt to present the case uses the same four requirements as the accusation rule and clears when the case closes.
+
 All current NPC topics have a free-text route. Typed requests and designated evidence use the topic’s existing requirements and effects. The whereabouts trigger matches combinations of activity and time, while generated fixed-statement matches are diagnostic only.
 
 **2026-12-13 accusation feedback:** Unsupported accusations keep the investigation open, play the skippable no-solution cutscene, and return to Sarah’s conversation. Engine-selected requests cover missing motive, opportunity/alibi, accident exclusion and object/injury support without exposing undiscovered clues. Feedback is identical across suspects at the same evidence state, persists in dialogue, and asks for a connection to the accused person. Closed outcomes retain their ending cutscenes.
