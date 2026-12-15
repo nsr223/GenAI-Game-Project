@@ -406,8 +406,19 @@ class Game:
                 outcome, text = "inconclusive", acc["inconclusive_text"]
                 s.game_over, s.ending = True, "inconclusive"
         s.accusations_made.append({"suspect": suspect_id, "turn": s.turn, "result": result})
+        reply = None
+        if outcome == "not_substantiated":
+            requests = [item["text"] for item in acc.get("feedback_requests", [])
+                        if not s.flag(item["flag"])]
+            reply = "\n\n".join([acc["feedback_intro"], *requests,
+                                    acc["feedback_connection"]])
+            history = s.conversations.setdefault(required_npc, [])
+            history.extend([
+                {"role": "user", "content": "Please assess my case using the findings I have established."},
+                {"role": "assistant", "content": reply},
+            ])
         events = [{"type": "accusation", "suspect": suspect_id, "outcome": outcome}]
-        return ActionResult(True, text.strip(), outcome=outcome, events=events)
+        return ActionResult(True, text.strip(), reply=reply, outcome=outcome, events=events)
 
     # ================================================================== internals
 
