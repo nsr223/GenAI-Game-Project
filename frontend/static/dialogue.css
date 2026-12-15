@@ -163,6 +163,11 @@ body:is([data-room="medical_bay"], [data-room="wet_lab"]) {
   transition: background-color .15s, border-color .15s, transform .15s var(--ease);
 }
 #dialogue #choices .chip:hover:not([aria-disabled=true]), #dialogue #choices .chip:focus-visible { transform: translateX(2px); }
+#dialogue #choices .chip[aria-pressed=true] {
+  background: rgb(244 210 132 / .14);
+  color: var(--brass-hi);
+  border-color: rgb(244 210 132 / .6);
+}
 .chip-n {
   display: grid; place-items: center; height: 22px; border: 1px solid rgb(244 210 132 / .45); border-radius: 5px;
   color: var(--brass-hi); font: 700 11px/1 var(--mono);
