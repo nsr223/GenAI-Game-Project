@@ -1,0 +1,737 @@
+# Deterministic interactions: conversation topics and evidence presentations.
+# Topic buttons, recognized player requests and designated evidence can invoke these rules.
+# The engine checks all conditions before applying effects (Evidence §6.2, §7.1, §7.4).
+#
+# Fields
+#   id          stable snake_case ID
+#   trigger     topic   -> offered as an "ask/request" action while `npc` is present
+#               present -> fires when the player presents `evidence` to `npc`
+#   label       player-facing text for topic buttons (topic only)
+#   question    optional, topic only: what the player says in the conversation (default: label)
+#   npc         NPC who must be in the player's current location
+#   evidence    evidence ID that must be presented (present only)
+#   requires    condition; if false the interaction is blocked and `blocked_text` is shown
+#   effects     collect_evidence: [ids]   (each item's own access + prerequisites are also checked)
+#               set_flags: [flags]
+#               authorize_search: private object id (adds to personal_storage_search_authorized;
+#                                 lets the player search that personal storage, World §3.6 / §5.1)
+#               record_claim: {topic, text, tbd}   (claim is stored with speaker = npc and the turn.
+#                                 A fixed (non-TBD) text is also the NPC's answer in the chat, word
+#                                 for word with a recorded voice (rules.yaml prompts.statement_delivery);
+#                                 the record keeps this wording. Rewording it needs a new voice line in
+#                                 frontend/static/audio/statements.json, or that line stays silent)
+#   result_text player-facing outcome text (for a statement: shown only if it isn't said in the chat)
+#   blocked_text player-facing text when `requires` (or an evidence gate) fails
+#   once        default true: effects apply only the first time; afterwards result_text is repeated
+#               (and a successful `once` topic leaves the topic menu)
+#   offered_when  topic only, default always: condition for the topic to appear in the menu. Once
+#               it has appeared it stays. Use it so the player needs a reason before a request
+#               shows up, e.g. {noticed: <object or location id>} (inspected it / tried to enter),
+#               {mentioned: {npc, about: <keyword group>}} (the player's OWN words to that NPC;
+#               NPC replies are never scanned) or {completed: <interaction id>}.
+#   tbd, tbd_note  provisional fields
+#
+# DISCOVERY (PROPOSED): every `offered_when` below is a game-design proposal, not canon. Basic
+# questions are offered from the start; requests and follow-ups appear once the player has found
+# a reason. Marked `tbd: [offered_when]` so the story/evidence owners can review them.
+#
+# FIXED GRANTS (Story §7.3, World §5.1): telling Sarah about Elena's warning authorizes the dry-lab
+# investigation and a search of Elena's belongings; showing Sarah EV-18 authorizes a search of Maya's
+# belongings. These are canon and not marked tbd.
+#
+# STUB REQUESTS: what makes Sarah (or Daniel/Lucas) grant the remaining authorizations is still an open
+# story decision (World §11 "What authorizes wet-lab ... searches", Evidence §12). Until it is decided
+# these requests always succeed. They are marked `tbd: [requires]`.
+
+# Words or phrases the player may use; matched case-insensitively as whole words ("M-17" -> "m 17").
+keyword_groups:
+  # Explicit accounts of EV-00; generic access requests or mere mentions of Elena/M-17 do not qualify.
+  elena_warning: ["Elena's warning", "Elena warned me", "Elena warned us", "Elena raised concerns",
+                 "Elena had concerns", "Elena was concerned about M-17", "Elena was worried about M-17",
+                 "Elena told me something didn't add up", "Elena said something didn't add up",
+                 "Elena told me something doesn't add up", "Elena said something doesn't add up",
+                 "Elena said M-17 didn't add up", "Elena said M-17 doesn't add up",
+                 "Elena told me M-17 didn't add up", "Elena told me M-17 doesn't add up",
+                 "Elena said the M-17 results didn't add up", "Elena said the M-17 results don't add up",
+                 "Elena told me the M-17 results didn't add up", "Elena told me the M-17 results don't add up"]
+  medical: [injury, injuries, wound, wounds, medical, examination, cause of death, autopsy, post mortem, body]
+  wet_lab: [wet lab, wet laboratory, crime scene, the scene, where she died, where elena died]
+  engineering_records: [record, records, log, logs, maintenance, terminal, apparatus, machine, machinery, fault, faults, service]
+  footage: [footage, film, filming, filmed, camera, cameras, video, videos, recording, recordings,
+            recorded, clip, clips, did lucas record]
+  # Whereabouts uses a combined activity and time matcher in game/chat_matching.py.
+  whereabouts: [whereabouts, alibi]
+  # Direct cues complement the request + medical subject matcher in game/chat_matching.py.
+  initial_observations: [initial observations, preliminary observations, preliminary findings,
+                         initial findings, first findings, initial examination, first examination,
+                         cause of death, autopsy, post mortem, how did elena die, how did she die,
+                         how elena died, how she died,
+                         what did elena die of, what did she die of, what killed elena, what killed her]
+  apparatus_comparison: [compare the injury with the apparatus, compare the injury to the log,
+                         compare the apparatus, compare the log, compare the machine, medical reconstruction,
+                         medical technical reconstruction, reconstruct the accident, rule out the apparatus,
+                         compare your findings with the cycle log]
+  object_comparison: [compare the object, compare the weight, compare the injury with what i saw,
+                      match the injuries to the object]
+  wet_lab_request: [inspect the wet lab, examine the wet lab, enter the wet lab, go into the wet lab,
+                    access to the wet lab, wet lab access, inspect the scene, examine the scene, inspect the crime scene,
+                    olivia needs scene details, olivia needs apparatus details, see the scene, look at the scene,
+                    look around the wet lab, look in the wet lab]
+  records_request: [maintenance records, engineering records, apparatus records, apparatus log, maintenance log,
+                    cycle log, cycle records, share the records, review the records, see the records,
+                    check the logs, look at the records, see the logs, review the logs, show me the logs]
+  footage_request: [see your footage, look at your footage, share your footage, show me the footage,
+                    share his recordings, footage from last night, recordings from last night,
+                    film anything last night, review your recordings, may i see the recording, watch your footage,
+                    see last night s footage, see what you recorded, show me your recordings]
+  # Requests must include both footage and an access or preservation action (game/chat_matching.py).
+  footage_preservation: [preserve the footage, review the footage, access to the footage]
+  m17_comparison: [m-17 discrepancy, m-17 measurements don t match, original measurements don t match,
+                   measurements do not match, discrepancies in the m-17, investor summary leaves out,
+                   difference between the original measurements and the investor summary,
+                   explain the difference between the raw data and the summary]
+  c2_question: [c-2 trial, what happened at c-2, tell me about c-2, explain c-2, c-2 incident]
+  noah_question: [noah, noah bennett, what happened to noah, injury report on noah]
+  discovery_account: [what happened when elena was found, what did you see when elena was found,
+                      what did you see when you arrived, what did you witness when elena was found,
+                      tell me what happened at the discovery, when elena was discovered,
+                      what did daniel say about the cover, what was said about the cover,
+                      what happened when you found elena, describe what happened when you got to the wet lab,
+                      what did you notice when elena was found]
+  dinner_account: [what happened at dinner, what was discussed at dinner, what did you notice at dinner,
+                   what do you remember about dinner, what do you remember from dinner, tell me about dinner,
+                   what did elena say at dinner, what did thomas say at dinner, what was said at dinner,
+                   what did you talk about over dinner]
+
+interactions:
+  # ----------------------------------------------------------- Whereabouts (one per suspect)
+  # Everyone gets the same basic question, so asking Maya is not singled out.
+  - id: ask_maya_whereabouts
+    trigger: topic
+    statement_markers: ["already in bed when Olivia came in", "did not leave the room again"]
+    label: Ask Maya where she was last night
+    question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
+    npc: maya_chen
+    requires: {}
+    effects:
+      # Fixed false claim (Story §7.1, Evidence §4.4 EV-19). Persisted before any contradiction check.
+      record_claim:
+        topic: whereabouts_critical_window
+        text: "I was already in bed when Olivia came in. I did not leave the room again that night."
+    result_text: Maya tells you where she says she was last night. You make a note of it.
+    blocked_text: Maya doesn't answer.
+
+  - id: ask_daniel_whereabouts
+    trigger: topic
+    statement_markers: ["routine check in the wet lab", "Thomas was already snoring"]
+    label: Ask Daniel where he was last night
+    question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
+    npc: daniel_reyes
+    requires: {}
+    effects:
+      # PROPOSED wording (see tbd_note); said and recorded as written.
+      record_claim:
+        topic: whereabouts_critical_window
+        text: "I was in my workshop most of the evening. A little after ten I did a routine check in the wet lab, and Elena was still working next door in the dry lab. After a glass of water and a few words with Olivia in the mess, I went to Room B. Thomas was already snoring, and I went to bed."
+    result_text: Daniel gives you his account of last night. You make a note of it.
+    blocked_text: Daniel doesn't answer.
+    tbd: [effects]
+    tbd_note: PROPOSED whereabouts statement drafted from docs/characters/daniel_reyes.md §5. He leaves out Elena's visit to his workshop and the fault (§5-§6 let him play these down). Alibi owners (Pair B) to confirm or rewrite.
+
+  - id: ask_thomas_whereabouts
+    trigger: topic
+    statement_markers: ["had a word about the project", "in bed by about a quarter past ten"]
+    label: Ask Thomas where he was last night
+    question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
+    npc: thomas_blake
+    requires: {}
+    effects:
+      # PROPOSED wording (see tbd_note); said and recorded as written.
+      record_claim:
+        topic: whereabouts_critical_window
+        text: "I stayed in the mess hall after dinner. Elena and I had a word about the project, nothing dramatic. Later I had a drink with Olivia, then went back to Room B and was in bed by about a quarter past ten."
+    result_text: Thomas gives you his account of last night. You make a note of it.
+    blocked_text: Thomas doesn't answer.
+    tbd: [effects]
+    tbd_note: PROPOSED whereabouts statement drafted from docs/characters/thomas_blake.md §5. He plays down the argument (§5 design constraint); the laptop work is left out, as in his knowledge file. Alibi owners (Pair B) to confirm or rewrite.
+
+  - id: ask_sarah_whereabouts
+    trigger: topic
+    statement_markers: ["on the bridge for the rest of the night", "filming my preparations"]
+    label: Ask Sarah where she was last night
+    question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
+    npc: sarah_morgan
+    requires: {}
+    effects:
+      # PROPOSED wording (see tbd_note); said and recorded as written.
+      record_claim:
+        topic: whereabouts_critical_window
+        text: "After dinner I checked the bridge and looked into the mess hall once more. From about a quarter past nine I was on the bridge for the rest of the night; I had the watch. Lucas was up there filming my preparations for part of the evening."
+    result_text: Sarah gives you her account of last night. You make a note of it.
+    blocked_text: Sarah doesn't answer.
+    tbd: [effects]
+    tbd_note: PROPOSED whereabouts statement drafted from docs/characters/sarah_morgan.md §5. No bridge log, extra witness or minute-by-minute route. Alibi owners (Pair B) to confirm or rewrite.
+
+  - id: ask_olivia_whereabouts
+    trigger: topic
+    statement_markers: ["Maya was in bed when I came into Room A", "Elena’s bed was empty"]
+    label: Ask Olivia where she was last night
+    question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
+    npc: olivia_hart
+    requires: {}
+    effects:
+      # PROPOSED wording (see tbd_note); said and recorded as written.
+      record_claim:
+        topic: whereabouts_critical_window
+        text: "I finished my routine work in the medical bay, then sat in the mess hall with Thomas and later talked to Daniel for a few minutes. Maya was in bed when I came into Room A, around twenty past ten. Elena's bed was empty. I fell asleep soon afterward."
+    result_text: Olivia gives you her account of last night. You make a note of it.
+    blocked_text: Olivia doesn't answer.
+    tbd: [effects]
+    tbd_note: PROPOSED whereabouts statement drafted from docs/characters/olivia_hart.md §5, using her witness-limits line. Alibi owners (Pair B) to confirm or rewrite.
+
+  - id: ask_lucas_whereabouts
+    trigger: topic
+    statement_markers: ["sorted my gear and the day's files", "Olivia and Maya looked asleep"]
+    label: Ask Lucas where he was last night
+    question: Where were you last night?
+    ask_in_chat: whereabouts   # typing the question in chat records it too
+    npc: lucas_weber
+    requires: {}
+    effects:
+      # PROPOSED wording (see tbd_note); said and recorded as written.
+      record_claim:
+        topic: whereabouts_critical_window
+        text: "Most of the evening I was on the bridge, filming the captain's storm preparations. Afterwards I went back to the editing room and sorted my gear and the day's files, like every night. I got to Room A around eleven. Olivia and Maya looked asleep, and Elena's bunk was empty, so I assumed she was still working."
+    result_text: Lucas gives you his account of last night. You make a note of it.
+    blocked_text: Lucas doesn't answer.
+    tbd: [effects]
+    tbd_note: PROPOSED whereabouts statement drafted from docs/characters/lucas_weber.md §5. He doesn't know what his footage shows. Alibi owners (Pair B) to confirm or rewrite.
+
+  # ----------------------------------------------------------- Olivia / medical chain
+  - id: ask_olivia_initial_observations
+    trigger: topic
+    ask_in_chat: initial_observations
+    label: Ask about her initial observations
+    npc: olivia_hart
+    requires: {}
+    effects:
+      collect_evidence: [EV-10]
+    result_text: Olivia shares what she can from her initial examination.
+    blocked_text: Olivia can't share that right now.
+
+  - id: discuss_reconstruction_with_olivia
+    trigger: topic
+    ask_in_chat: apparatus_comparison
+    label: Compare the injury with the apparatus record
+    npc: olivia_hart
+    offered_when: {completed: ask_olivia_initial_observations}
+    requires:
+      all_of:
+        - medical_reconstruction_available
+        - evidence_reviewed: EV-12
+    effects:
+      collect_evidence: [EV-11]
+      set_flags: [medical_reconstruction_completed, machinery_cause_excluded]
+    result_text: Olivia works through the comparison with you, step by step.
+    # Re-check response, Evidence §6.5.
+    blocked_text: >
+      "I can't give you a reliable cause yet. We need to know exactly what that apparatus did, and compare
+      it with the injuries. The initial scene isn't enough."
+    tbd: [offered_when]
+    tbd_note: Offered after Olivia's initial observations (PROPOSED discovery rule).
+
+  - id: compare_injury_with_calibration_object
+    trigger: topic
+    ask_in_chat: object_comparison
+    label: Compare the injury with what you saw at the calibration station
+    npc: olivia_hart
+    # Hidden until both pieces exist: the label itself would point at the calibration station.
+    offered_when:
+      all_of:
+        - evidence_collected: EV-11
+        - evidence_collected: EV-13
+    requires:
+      all_of:
+        - evidence_collected: EV-11
+        - evidence_collected: EV-13
+    effects:
+      collect_evidence: [EV-14]
+    result_text: Olivia compares the injury description with your notes from the wet lab.
+    blocked_text: Olivia says she has nothing to compare that with yet.
+    tbd: [requires, offered_when]
+    tbd_note: Access protocol for the EV-14 comparison is TBD (Evidence §4.3). offered_when is PROPOSED.
+
+  # ----------------------------------------------------------- Fixed grants (Story §7.3)
+  - id: tell_sarah_about_warning
+    trigger: topic
+    label: Tell Sarah about Elena's warning last night
+    question: Elena warned me that the M-17 results didn't add up. May I follow that up?
+    ask_in_chat: elena_warning
+    present_in_chat: EV-00
+    npc: sarah_morgan
+    requires: {evidence_collected: EV-00}
+    effects:
+      set_flags: [dry_lab_inspection_authorized]
+      authorize_search: personal_storage_elena
+    result_text: >
+      Sarah listens to your account of Elena's warning. She authorizes you to investigate in the dry lab
+      and to search Elena's belongings in Room A.
+    reply_text: >
+      If Elena raised concerns about the M-17 results, follow them up. You may examine the project records
+      in the dry lab and Elena's personal belongings in Room A. Bring me what you find.
+      That permission doesn't extend to anyone else's belongings.
+    blocked_text: Sarah isn't ready to hear that now.
+
+  # ----------------------------------------------------------- Approved investigation access
+  - id: request_wet_lab_inspection
+    trigger: topic
+    ask_in_chat: wet_lab_request
+    label: Explain Olivia's need for scene details and request wet-lab inspection
+    npc: sarah_morgan
+    offered_when:
+      any_of:
+        - noticed: wet_lab             # tried the secured door
+        - noticed: lab_internal_door   # looked at the inner door from the dry lab
+        - mentioned: {npc: sarah_morgan, about: wet_lab}
+        - completed: ask_olivia_initial_observations   # was the comparison topic's trigger
+        - mentioned: {npc: sarah_morgan, about: medical}
+    requires:
+      evidence_collected: EV-10
+    effects:
+      set_flags: [wet_lab_inspection_authorized, medical_comparison_authorized]
+    result_text: >
+      Sarah authorizes close inspection and sharing the scene and equipment findings with Olivia for
+      comparison. Do not move Elena or operate the apparatus.
+    blocked_text: Ask Olivia about her initial observations first, so you can explain what she needs compared.
+    tbd: [offered_when]
+    tbd_note: When this topic first appears is provisional (dev topic discovery); the grant condition is the A/A decision.
+
+  - id: request_engineering_records
+    trigger: topic
+    ask_in_chat: records_request
+    label: Explain the need to review the engineering maintenance records
+    npc: sarah_morgan
+    offered_when:
+      any_of:
+        - noticed: engineering_maintenance_terminal
+        - mentioned: {npc: sarah_morgan, about: engineering_records}
+    requires: engineering_records_basis
+    effects:
+      set_flags: [engineering_record_review_authorized]
+    result_text: Sarah authorizes review of the relevant maintenance and cycle records.
+    reply_text: >
+      Olivia needs to know what the apparatus did before she can compare it with Elena's injury.
+      You may review the maintenance and cycle records at the engineering workshop terminal.
+    blocked_text: >
+      Sarah needs a basis for the request: Olivia's preliminary observations or a relevant witness account
+      from the discovery.
+    tbd: [offered_when]
+    tbd_note: When this topic first appears is provisional (dev topic discovery); the grant condition is the A/A decision.
+
+  - id: ask_daniel_for_records
+    trigger: topic
+    ask_in_chat: records_request
+    label: Explain the need for the apparatus records and ask Daniel to share them
+    npc: daniel_reyes
+    offered_when:
+      any_of:
+        - noticed: engineering_maintenance_terminal
+        - mentioned: {npc: daniel_reyes, about: engineering_records}
+    requires: engineering_records_basis
+    effects:
+      set_flags: [daniel_shares_record]
+    result_text: Daniel hesitates, then agrees to show you the relevant maintenance and cycle records.
+    blocked_text: >
+      Daniel declines without a specific basis. Ask Olivia about her observations or a witness about
+      what happened when Elena was found.
+    tbd: [offered_when]
+    tbd_note: When this topic first appears is provisional (dev topic discovery); the grant condition is the A/A decision.
+
+  - id: ask_lucas_for_footage
+    trigger: topic
+    ask_in_chat: footage_request
+    label: Ask Lucas to share his recordings from last night
+    npc: lucas_weber
+    offered_when:
+      any_of:
+        - noticed: editing_workstation
+        - mentioned: {npc: lucas_weber, about: footage}
+    requires: {}
+    effects:
+      set_flags: [lucas_shares_footage]
+    result_text: Lucas agrees to let you look through his footage on the editing workstation.
+    blocked_text: Lucas won't share his footage.
+    tbd: [requires, offered_when]
+    tbd_note: Sharing flow TBD (Evidence §4.4 EV-18).
+
+  - id: request_media_preservation
+    trigger: topic
+    ask_in_chat: footage_preservation
+    label: Ask Sarah to authorize preserving Lucas's footage
+    npc: sarah_morgan
+    offered_when:
+      any_of:
+        - noticed: editing_workstation
+        - mentioned: {npc: sarah_morgan, about: footage}
+    requires: {}
+    effects:
+      set_flags: [selected_media_access_granted]
+    result_text: Sarah authorizes preservation and review of the relevant footage.
+    reply_text: >
+      I'll have Lucas preserve last night's recordings. You may review the relevant footage on the
+      workstation in the editing room.
+    blocked_text: Sarah refuses for now.
+    tbd: [requires, offered_when]
+    tbd_note: Sharing flow TBD (Evidence §4.4 EV-18).
+
+  # ----------------------------------------------------------- Evidence presentations
+  - id: sarah_shown_recording
+    trigger: present
+    npc: sarah_morgan
+    evidence: EV-18
+    requires: {}
+    effects:
+      set_flags: [sarah_shown_recording]          # unlocks Sarah's knowledge of the clip (npc_knowledge)
+      authorize_search: personal_storage_maya
+    # Story §7.3 / Evidence §4.4 EV-16: the clip is sufficient for Sarah to authorize the search.
+    result_text: Sarah watches the clip and authorizes you to search Maya's belongings in Room A.
+    blocked_text: You show Sarah the recording.
+
+  - id: maya_confronted_with_recording
+    trigger: present
+    npc: maya_chen
+    evidence: EV-18
+    requires:
+      claim_recorded: {speaker: maya_chen, topic: whereabouts_critical_window}
+    effects:
+      collect_evidence: [EV-19]
+    result_text: You compare Maya's account with the recording. They don't match.
+    blocked_text: You show Maya the recording.
+
+  - id: daniel_confronted_with_cycle_log
+    trigger: present
+    npc: daniel_reyes
+    evidence: EV-09
+    requires: {}
+    effects:
+      set_flags: [daniel_motive_investigated, daniel_shown_cycle_log]
+    result_text: You confront Daniel with the 23:10 cycle log.
+    blocked_text: You show Daniel the log.
+
+  - id: daniel_confronted_with_fault_record
+    trigger: present
+    npc: daniel_reyes
+    evidence: EV-08
+    requires: {}
+    effects:
+      # Evidence §6.2: fault evidence plus confrontation counts, like the cycle log.
+      set_flags: [daniel_motive_investigated, daniel_shown_fault_record]
+    result_text: You confront Daniel with the open fault entry.
+    blocked_text: You show Daniel the fault entry.
+
+  # ----------------------------------------------------------- Shown-flags (team decision 2026-12-02)
+  # An NPC learns from a piece of evidence only when the player shows it to them. These presentations
+  # set a shown-flag; the NPC's knowledge file gates the fact on that flag, not on the player owning it.
+  # Evidence that matters by possession alone (gates, derived flags) still uses evidence_collected.
+  - id: daniel_shown_medical_reconstruction
+    trigger: present
+    npc: daniel_reyes
+    evidence: EV-11
+    requires: {}
+    effects:
+      set_flags: [daniel_shown_reconstruction]
+    result_text: You tell Daniel what Olivia's comparison showed.
+    blocked_text: You show Daniel Olivia's findings.
+
+  - id: sarah_shown_weather_note
+    trigger: present
+    npc: sarah_morgan
+    evidence: EV-21
+    requires: {}
+    effects:
+      set_flags: [sarah_shown_weather_note]
+    result_text: You show Sarah what Elena wrote about her.
+    blocked_text: You show Sarah Elena's note.
+
+  - id: daniel_shown_c2_note
+    trigger: present
+    npc: daniel_reyes
+    evidence: EV-06
+    requires: {}
+    effects:
+      set_flags: [daniel_shown_c2_note]
+    result_text: You show Daniel Elena's note on the C-2 trial.
+    blocked_text: You show Daniel Elena's note.
+
+  - id: thomas_shown_approval_record
+    trigger: present
+    npc: thomas_blake
+    evidence: EV-04
+    requires: {}
+    effects:
+      set_flags: [thomas_shown_approval_record]
+    result_text: You show Thomas the revision history with his edits and his approval.
+    blocked_text: You show Thomas the revision history.
+
+  - id: thomas_shown_pressure_message
+    trigger: present
+    npc: thomas_blake
+    evidence: EV-05
+    requires: {}
+    effects:
+      set_flags: [thomas_shown_pressure_message]
+    result_text: You show Thomas his own message to Elena.
+    blocked_text: You show Thomas the message.
+
+  # ----------------------------------------------------------- M-17, C-2 and Noah threads (issue #38)
+  - id: confront_thomas_m17
+    trigger: topic
+    ask_in_chat: m17_comparison
+    label: Ask Thomas about the M-17 discrepancy
+    question: The original M-17 measurements don't match the investor summary. How do you explain that?
+    npc: thomas_blake
+    # Evidence §6.2: greeting Thomas or hearing gossip never counts as investigating his motive.
+    offered_when: m17_discrepancy_identified
+    requires: m17_discrepancy_identified
+    effects:
+      set_flags: [thomas_motive_investigated]
+    result_text: >
+      You lay the original M-17 measurements next to the investor summary. Thomas challenges the comparison,
+      then concedes that the summary leads with the strongest early runs and leaves out the later results.
+      He calls it a question of presentation and insists that a delay would have destroyed the financing.
+    blocked_text: Thomas asks what exactly you are comparing. Review the original measurements and the summary first.
+
+  - id: ask_sarah_about_c2
+    trigger: topic
+    ask_in_chat: c2_question
+    present_in_chat: EV-06
+    label: Ask Sarah about the C-2 trial
+    question: What happened at the C-2 trial?
+    npc: sarah_morgan
+    offered_when: {evidence_collected: EV-06}
+    requires: {evidence_collected: EV-06}
+    effects:
+      collect_evidence: [EV-07]
+      record_claim:
+        topic: c2_trial
+        text: "There was a technical problem at C-2 about a year ago. Daniel told me the release had stopped and the situation was under control. Elena asked me about that old trial. I couldn't tell her much. I thought Daniel had dealt with it at the time."
+        tbd: true
+    result_text: >
+      Sarah remembers a technical problem at C-2 about a year ago. Daniel told her the release had stopped and
+      the situation was under control. When Elena asked her about it later, she couldn't add much: she thought
+      Daniel had dealt with it. You make a note of her account.
+    blocked_text: Sarah isn't sure which trial you mean.
+    tbd: [effects]
+    tbd_note: >
+      The account is canon (Sarah §4.1, §6). The claim is marked tbd only because the game says fixed
+      statements verbatim with a recorded voice and this line has no recording yet. Record it
+      (prompts/assets/voice/statements/), add it to statements.json, then drop the claim's tbd.
+
+  - id: ask_daniel_about_c2
+    trigger: topic
+    ask_in_chat: c2_question
+    label: Ask Daniel about the C-2 trial
+    question: What happened at the C-2 trial?
+    npc: daniel_reyes
+    offered_when: daniel_shown_c2_note
+    # EV-07 card Q1 (team decision 2026-12-02): he admits it only with Elena's note on the table and after
+    # the fault evidence has already shaken him. Until then he plays it down (blocked_text).
+    requires:
+      all_of:
+        - daniel_shown_c2_note
+        - any_of: [daniel_shown_fault_record, daniel_shown_cycle_log]
+    effects:
+      # Only Daniel's own admission may set this (Evidence §4.2 EV-07).
+      set_flags: [daniel_coverup_involvement_supported]
+      # EV-07 §4.2: his admission is kept as his testimony, not as a document finding.
+      record_claim:
+        topic: c2_override
+        text: "During the C-2 trial I overrode the safeguard that stops the dosing at low water flow, sure I could watch it by hand. The flow dropped, the dosing went on, and plankton near the discharge was harmed. I told Sarah it was under control, left the override out of my report and helped keep the damage out of the final summary."
+        tbd: true
+    result_text: >
+      Daniel stops playing it down. During the trial he overrode the safeguard that stops the dosing at low
+      water flow, sure he could watch it by hand. The flow dropped, the dosing went on, and plankton near the
+      discharge was harmed. He told Sarah it was under control, left the override out of his report and helped
+      keep the damage out of the final summary.
+    blocked_text: Daniel calls it an old monitoring irregularity, long dealt with. He won't say more.
+    tbd: [effects]
+    tbd_note: >
+      The claim is marked tbd only because the game says fixed statements verbatim with a recorded voice and
+      this line has no recording yet (same as ask_sarah_about_c2). Record it, add it to statements.json,
+      then drop the claim's tbd.
+
+  - id: ask_olivia_about_noah
+    trigger: topic
+    ask_in_chat: noah_question
+    present_in_chat: EV-23
+    label: Ask Olivia about Noah Bennett
+    question: What happened to Noah Bennett?
+    npc: olivia_hart
+    # Hidden until Elena's note names him, so the button doesn't reveal the name. Free chat always works.
+    offered_when: {evidence_collected: EV-23}
+    requires: {evidence_collected: EV-23}
+    effects:
+      collect_evidence: [EV-24]
+    result_text: Olivia tells you what happened to Noah Bennett, and what she left out of her report.
+    blocked_text: Olivia doesn't want to talk about that right now.
+
+  - id: ask_sarah_discovery_exchange
+    trigger: topic
+    ask_in_chat: discovery_account
+    statement_markers: ["cover was up when I left", "stopped him before he touched the apparatus"]
+    label: Ask what happened when Elena was found
+    npc: sarah_morgan
+    requires: {}
+    effects:
+      record_claim:
+        topic: discovery_cover_exchange
+        text: >
+          Daniel said, "That cover was up when I left." I stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    result_text: >
+      Daniel said, "That cover was up when I left." I stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    blocked_text: The witness is not available here.
+
+  - id: ask_daniel_discovery_exchange
+    trigger: topic
+    ask_in_chat: discovery_account
+    statement_markers: ["cover was up when I left", "Sarah stopped me before I touched it"]
+    label: Ask what happened when Elena was found
+    npc: daniel_reyes
+    requires: {}
+    effects:
+      record_claim:
+        topic: discovery_cover_exchange
+        text: >
+          That cover was up when I left. I started toward the apparatus, but Sarah stopped me before I touched it. I asked Olivia whether the cover could have done that; she said she could not tell yet.
+    result_text: >
+      That cover was up when I left. I started toward the apparatus, but Sarah stopped me before I touched it. I asked Olivia whether the cover could have done that; she said she could not tell yet.
+    blocked_text: The witness is not available here.
+
+  - id: ask_olivia_discovery_exchange
+    trigger: topic
+    ask_in_chat: discovery_account
+    statement_markers: ["cover had been up when he left", "asked me whether the cover could have caused the injury"]
+    label: Ask what happened when Elena was found
+    npc: olivia_hart
+    requires: {}
+    effects:
+      record_claim:
+        topic: discovery_cover_exchange
+        text: >
+          Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked me whether the cover could have caused the injury. I could not tell yet.
+    result_text: >
+      Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked me whether the cover could have caused the injury. I could not tell yet.
+    blocked_text: The witness is not available here.
+
+  - id: ask_maya_discovery_exchange
+    trigger: topic
+    ask_in_chat: discovery_account
+    statement_markers: ["cover had been up when he left", "Sarah stopped him before he touched the apparatus"]
+    label: Ask what happened when Elena was found
+    npc: maya_chen
+    requires: {}
+    effects:
+      record_claim:
+        topic: discovery_cover_exchange
+        text: >
+          Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    result_text: >
+      Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    blocked_text: The witness is not available here.
+
+  - id: ask_thomas_discovery_exchange
+    trigger: topic
+    ask_in_chat: discovery_account
+    statement_markers: ["cover had been up when he left", "Sarah stopped him before he touched the apparatus"]
+    label: Ask what happened when Elena was found
+    npc: thomas_blake
+    requires: {}
+    effects:
+      record_claim:
+        topic: discovery_cover_exchange
+        text: >
+          Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    result_text: >
+      Daniel said the cover had been up when he left. Sarah stopped him before he touched the apparatus. He asked Olivia whether the cover could have caused the injury; she said she could not tell yet.
+    blocked_text: The witness is not available here.
+
+  # ----------------------------------------------------------- Dinner (EV-20, team decision 2026-12-02)
+  # Any of the six can give the dinner testimony; the first one asked puts EV-20 in the journal.
+  # What each person noticed lives in their knowledge file (`*_dinner`, Story §7.1).
+
+  - id: ask_olivia_about_dinner
+    trigger: topic
+    ask_in_chat: dinner_account
+    label: Ask what they noticed at dinner
+    npc: olivia_hart
+    question: What do you remember about dinner last night?
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Olivia tells you how they remember last night's dinner.
+    blocked_text: Olivia doesn't want to talk about dinner right now.
+
+  - id: ask_lucas_about_dinner
+    trigger: topic
+    ask_in_chat: dinner_account
+    label: Ask what they noticed at dinner
+    npc: lucas_weber
+    question: What do you remember about dinner last night?
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Lucas tells you how they remember last night's dinner.
+    blocked_text: Lucas doesn't want to talk about dinner right now.
+
+  - id: ask_maya_about_dinner
+    trigger: topic
+    ask_in_chat: dinner_account
+    label: Ask what they noticed at dinner
+    npc: maya_chen
+    question: What do you remember about dinner last night?
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Maya tells you how they remember last night's dinner.
+    blocked_text: Maya doesn't want to talk about dinner right now.
+
+  - id: ask_daniel_about_dinner
+    trigger: topic
+    ask_in_chat: dinner_account
+    label: Ask what they noticed at dinner
+    npc: daniel_reyes
+    question: What do you remember about dinner last night?
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Daniel tells you how they remember last night's dinner.
+    blocked_text: Daniel doesn't want to talk about dinner right now.
+
+  - id: ask_thomas_about_dinner
+    trigger: topic
+    ask_in_chat: dinner_account
+    label: Ask what they noticed at dinner
+    npc: thomas_blake
+    question: What do you remember about dinner last night?
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Thomas tells you how they remember last night's dinner.
+    blocked_text: Thomas doesn't want to talk about dinner right now.
+
+  - id: ask_sarah_about_dinner
+    trigger: topic
+    ask_in_chat: dinner_account
+    label: Ask what they noticed at dinner
+    npc: sarah_morgan
+    question: What do you remember about dinner last night?
+    requires: {}
+    effects:
+      collect_evidence: [EV-20]
+    result_text: Sarah tells you how they remember last night's dinner.
+    blocked_text: Sarah doesn't want to talk about dinner right now.

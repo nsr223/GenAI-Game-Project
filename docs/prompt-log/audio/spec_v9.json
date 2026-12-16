@@ -1,0 +1,10 @@
+[
+ {"id": "investigation_labs", "version": 1, "seconds": 24, "seed": 1,
+  "prompt": "Exuberant shimmering electronic variation of a mystery theme, sparkling arpeggiated analog synthesizers, glassy bell tones, bubbling sequencer, crisp electronic beat, cold scientific laboratory, bright and lively, 70 bpm."},
+ {"id": "investigation_living", "version": 1, "seconds": 24, "seed": 1,
+  "prompt": "Exuberant warm jazzy variation of a mystery theme, lively upright piano, walking double bass, brushed drums, playful clarinet, cozy ship's mess hall at night, swinging, 70 bpm."},
+ {"id": "investigation_bridge", "version": 1, "seconds": 24, "seed": 1,
+  "prompt": "Exuberant soaring orchestral variation of a mystery theme, sweeping strings, bold brass fanfare, rolling timpani, seafaring adventure on a stormy ocean, heroic and grand, 70 bpm."},
+ {"id": "investigation_engine", "version": 1, "seconds": 24, "seed": 1,
+  "prompt": "Exuberant driving industrial variation of a mystery theme, pounding metallic percussion, anvil hits, chugging low brass and cello, steam machinery rhythm, powerful, 70 bpm."}
+]

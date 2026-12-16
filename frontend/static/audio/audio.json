@@ -1,0 +1,326 @@
+{
+  "_comment": "Audio manifest (PROPOSED). Read by /static/audio.js. Paths are relative to /static/audio/. Every room plays the base layers plus its own layer, all looping. Volumes are starting points in 0-1; files are already level-matched (music -20/-24 dBFS RMS, ambience -26 to -36, one-shots peak -4.5). Prompts and logs: prompts/assets/music, prompts/assets/sfx, prompts/assets/voice, CHANGELOG.md.",
+  "music": {
+    "title": {
+      "file": "music/title_theme.ogg",
+      "loop": false,
+      "volume": 0.7
+    },
+    "investigation": {
+      "file": "music/investigation_loop.ogg",
+      "loop": true,
+      "volume": 0.35,
+      "zones": {
+        "labs": "music/investigation_labs.ogg",
+        "living": "music/investigation_living.ogg",
+        "bridge": "music/investigation_bridge.ogg",
+        "engine": "music/investigation_engine.ogg"
+      },
+      "rooms": {
+        "wet_lab": "labs",
+        "dry_lab": "labs",
+        "medical_bay": "labs",
+        "mess_hall": "living",
+        "crew_quarters": "living",
+        "editing_room": "living",
+        "bridge": "bridge",
+        "aft_work_deck": "bridge",
+        "engineering_workshop": "engine",
+        "engine_room": "engine",
+        "equipment_storage": "engine",
+        "lower_corridor": "engine",
+        "lower_stairs": "engine",
+        "sleeping_room_a": "living",
+        "sleeping_room_b": "living"
+      },
+      "crossfade_s": 3,
+      "_comment": "Area variations of the investigation theme (MusicGen-Melody, melody taken from this loop). All five versions loop in sync and crossfade when the player changes area; rooms not listed (corridors, stairs) play the original."
+    },
+    "accusation": {
+      "file": "music/accusation.ogg",
+      "loop": true,
+      "volume": 0.6
+    },
+    "ending": {
+      "file": "music/ending.ogg",
+      "loop": false,
+      "volume": 0.7,
+      "_comment": "Played when the accusation is substantiated; ending_wrong for an inconclusive ending."
+    },
+    "ending_wrong": {
+      "file": "music/ending_wrong.ogg",
+      "loop": false,
+      "volume": 0.7
+    }
+  },
+  "ambience": {
+    "base": [
+      "ambience/ship_hum.ogg",
+      "ambience/storm_window.ogg"
+    ],
+    "rooms": {
+      "bridge": [
+        "ambience/bridge.ogg",
+        {
+          "file": "ambience/radar_ping.ogg",
+          "volume": 0.3
+        },
+        {
+          "file": "ambience/equipment_beeps.ogg",
+          "volume": 0.2
+        }
+      ],
+      "wet_lab": [
+        "ambience/wet_lab.ogg",
+        {
+          "file": "ambience/fluorescent_buzz.ogg",
+          "volume": 0.35
+        },
+        {
+          "file": "ambience/water_lapping.ogg",
+          "volume": 0.5
+        },
+        {
+          "file": "ambience/equipment_beeps.ogg",
+          "volume": 0.15
+        }
+      ],
+      "dry_lab": "ambience/dry_lab.ogg",
+      "mess_hall": "ambience/mess_hall.ogg",
+      "medical_bay": "ambience/medical_bay.ogg",
+      "editing_room": [
+        "ambience/editing_room.ogg",
+        {
+          "file": "ambience/equipment_beeps.ogg",
+          "volume": 0.15
+        }
+      ],
+      "crew_quarters": "ambience/crew_quarters.ogg",
+      "sleeping_room_a": "ambience/crew_quarters.ogg",
+      "sleeping_room_b": "ambience/crew_quarters.ogg",
+      "engineering_workshop": [
+        "ambience/engineering_workshop.ogg",
+        {
+          "file": "ambience/fluorescent_buzz.ogg",
+          "volume": 0.35
+        }
+      ],
+      "engine_room": "ambience/engineering_workshop.ogg",
+      "aft_work_deck": "ambience/aft_work_deck.ogg"
+    },
+    "_rooms_without_own_layer": "corridors, stairs, equipment storage and the lab door play the base layers only",
+    "volume": 0.6,
+    "_layers": "A room may list several layers. The detail layers match the 3D stage (rooms.json): radar_ping loops once per radar_sweep turn (9.667 s), equipment_beeps once per status_led pulse (3.49 s), fluorescent_buzz where lights flicker as fluorescent_hum, water_lapping under the wet-lab water_ripple."
+  },
+  "sfx": {
+    "move_room": {
+      "file": "sfx/footsteps_metal.ogg",
+      "volume": 0.33
+    },
+    "door": {
+      "file": "sfx/door_steel.ogg",
+      "volume": 0.15
+    },
+    "journal_open": {
+      "file": "sfx/page_turn.ogg",
+      "volume": 0.27
+    },
+    "accusation_open": {
+      "file": "sfx/accusation_open.ogg",
+      "volume": 0.72
+    },
+    "evidence_found": {
+      "file": "sfx/evidence_found.ogg",
+      "volume": 0.49
+    },
+    "locked_hint": {
+      "file": "sfx/locked_hint.ogg",
+      "volume": 0.35
+    },
+    "thunder": {
+      "file": "sfx/thunder.ogg",
+      "volume": 0.54
+    },
+    "radio": {
+      "file": "sfx/radio_crackle.ogg",
+      "volume": 0.29
+    },
+    "hull_groan": {
+      "file": "sfx/hull_groan.ogg",
+      "volume": 0.46
+    },
+    "present_evidence": {
+      "file": "sfx/present_evidence.ogg",
+      "volume": 0.69
+    },
+    "pen_scratch": {
+      "file": "sfx/pen_scratch.ogg",
+      "volume": 0.13
+    },
+    "chair_scrape": {
+      "file": "sfx/chair_scrape.ogg",
+      "volume": 0.11
+    },
+    "inspect_paper": {
+      "file": "sfx/inspect_paper.ogg",
+      "volume": 0.09
+    },
+    "inspect_drawer": {
+      "file": "sfx/inspect_drawer.ogg",
+      "volume": 0.53
+    },
+    "inspect_device": {
+      "file": "sfx/inspect_device.ogg",
+      "volume": 0.41
+    },
+    "ui_click": {
+      "file": "sfx/ui_click.ogg",
+      "volume": 0.54
+    },
+    "opening": {
+      "file": "sfx/opening_swell.ogg",
+      "volume": 0.52
+    }
+  },
+  "thinking": {
+    "_comment": "While '<name> is thinking…' is visible, short hmm/uhh clips of that person's voice play in random order with gaps, so the sound lasts as long as the model takes. Starts only after delay_ms so quick replies stay silent.",
+    "delay_ms": 600,
+    "gap_ms": [
+      350,
+      1100
+    ],
+    "volume": 0.4,
+    "default": "female",
+    "voices": {
+      "female": [
+        "voice/thinking/female_1.ogg",
+        "voice/thinking/female_2.ogg",
+        "voice/thinking/female_3.ogg",
+        "voice/thinking/female_4.ogg",
+        "voice/thinking/female_5.ogg",
+        "voice/thinking/female_6.ogg"
+      ],
+      "daniel": [
+        "voice/thinking/daniel_1.ogg",
+        "voice/thinking/daniel_2.ogg"
+      ],
+      "thomas": [
+        "voice/thinking/thomas_1.ogg",
+        "voice/thinking/thomas_2.ogg"
+      ],
+      "lucas": [
+        "voice/thinking/lucas_1.ogg",
+        "voice/thinking/lucas_2.ogg"
+      ]
+    },
+    "speakers": {
+      "sarah_morgan": "female",
+      "maya_chen": "female",
+      "olivia_hart": "female",
+      "daniel_reyes": "daniel",
+      "thomas_blake": "thomas",
+      "lucas_weber": "lucas"
+    }
+  },
+  "inspect": [
+    {
+      "match": [
+        "door"
+      ],
+      "sfx": "door"
+    },
+    {
+      "match": [
+        "terminal",
+        "console",
+        "workstation",
+        "display",
+        "panel",
+        "unit",
+        "apparatus",
+        "log station",
+        "calibration station",
+        "examination station"
+      ],
+      "sfx": "inspect_device"
+    },
+    {
+      "match": [
+        "cabinet",
+        "case",
+        "storage",
+        "shelf",
+        "drawer"
+      ],
+      "sfx": "inspect_drawer"
+    }
+  ],
+  "inspect_default": "inspect_paper",
+  "random_events": {
+    "_comment": "Every interval_s (random within the range) one event plays, picked by weight; rooms overrides the weight for a room (0 = never there), volume_by_room scales the volume. Silent while someone is thinking and after the ending.",
+    "interval_s": [
+      25,
+      60
+    ],
+    "events": [
+      {
+        "sfx": "thunder",
+        "weight": 3,
+        "rooms": {
+          "engine_room": 1,
+          "engineering_workshop": 1,
+          "equipment_storage": 1,
+          "lower_corridor": 1
+        },
+        "volume_by_room": {
+          "bridge": 1.4,
+          "aft_work_deck": 1.6,
+          "mess_hall": 1.1,
+          "engine_room": 0.5,
+          "engineering_workshop": 0.5,
+          "equipment_storage": 0.5,
+          "lower_corridor": 0.5,
+          "lower_stairs": 0.6
+        }
+      },
+      {
+        "sfx": "hull_groan",
+        "weight": 2,
+        "rooms": {
+          "lower_stairs": 4,
+          "lower_corridor": 4,
+          "engineering_workshop": 4,
+          "engine_room": 4,
+          "equipment_storage": 4,
+          "bridge": 1
+        },
+        "volume_by_room": {
+          "bridge": 0.6
+        }
+      },
+      {
+        "sfx": "radio",
+        "weight": 0,
+        "rooms": {
+          "bridge": 4,
+          "upper_stairs": 1
+        },
+        "volume_by_room": {
+          "upper_stairs": 0.4
+        }
+      }
+    ]
+  },
+  "cutscene": {
+    "voice_volume": 1.0,
+    "music_duck": 0.85,
+    "ambience_duck": 0.25,
+    "_comment": "Voiced cutscenes (cutscene.js, cutscenes.json). Voice lines live in voice/cutscenes/ (-18 LUFS). `music` maps each scene to a track in the music section (the tense accusation loop for the opening, the ending themes for the endings); music and ambience are scaled by the duck factors while a cutscene runs.",
+    "music": {
+      "intro": "accusation",
+      "ending_substantiated": "ending",
+      "ending_inconclusive": "ending_wrong"
+    }
+  },
+  "_levels": "Effect volumes are set from measured loudness (EBU R128, loudest 0.4 s at the in-game volume) so they sit under the NPC voices (about -12.5 LUFS): everyday sounds -26, story stings -21, storm and ship events -24, clicks -30. Re-measure with docs/prompt-log/audio/loudness.py after replacing a file."
+}

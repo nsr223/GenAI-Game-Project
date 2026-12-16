@@ -1,0 +1,368 @@
+# Game rules: initial state, derived flags, leads and the accusation check.
+# Source: World §5.2, Evidence §6, §9, §10.2-10.3. DEVELOPER ONLY: contains solution data.
+
+start:
+  location: sleeping_room_b     # Story §7.3 / World §5.1: control begins in Room B after Sarah's briefing
+  evidence: [EV-00]             # Elena's warning is an initial journal lead (Evidence §4.1)
+  # Sarah's opening briefing and how the warning is recalled are TBD (Story §7.3, §12); not shown yet.
+
+# World §5.2 + Evidence §10.3. Booleans live in `flags`; other world values in `world`.
+initial_state:
+  world:
+    phase: early_investigation  # pre_murder | early_investigation | later_investigation
+    weather: severe             # fair | worsening | severe
+  flags:
+    wet_lab_secured: true
+    wet_lab_inspection_authorized: false
+    dry_lab_inspection_authorized: false   # set when the player tells Sarah about Elena's warning (Story §7.3)
+    bridge_record_review_authorized: false
+    engineering_record_review_authorized: false
+    selected_media_access_granted: false
+    thomas_motive_investigated: false
+    daniel_motive_investigated: false
+    medical_reconstruction_available: false
+    medical_reconstruction_completed: false
+    machinery_cause_excluded: false
+    maya_motive_established: false
+    maya_alibi_contradicted: false
+    blunt_force_method_supported: false
+    # Shown-flags: set when the player presents evidence to an NPC (data/interactions.yaml).
+    daniel_shown_cycle_log: false
+    daniel_shown_reconstruction: false
+    sarah_shown_weather_note: false
+    sarah_shown_recording: false
+    daniel_shown_fault_record: false       # EV-08 shown to Daniel
+    daniel_shown_c2_note: false            # EV-06 shown to Daniel
+    thomas_shown_approval_record: false    # EV-04 shown to Thomas
+    thomas_shown_pressure_message: false   # EV-05 shown to Thomas
+    # Set only by Daniel's own admission (ask_daniel_about_c2), never by the note or Sarah's account (EV-07).
+    daniel_coverup_involvement_supported: false
+    engine_room_escort_granted: false   # no route designed yet (World §4.1); keeps engine_room closed
+    equipment_storage_opened: false     # nothing to find there; keeps equipment_storage (and the aft deck) closed
+  # Personal storage the player may search (World §5.2). Their own belongings from the start (Story §7.3).
+  personal_storage_search_authorized: [personal_storage_player]
+
+# Derived flags are re-evaluated after every action. Once true they stay true.
+derived_flags:
+  # Explicit, attributed testimony or Olivia's observations justify record requests.
+  engineering_records_basis:
+    any_of:
+      - evidence_collected: EV-10
+      - claim_recorded: {speaker: sarah_morgan, topic: discovery_cover_exchange}
+      - claim_recorded: {speaker: daniel_reyes, topic: discovery_cover_exchange}
+      - claim_recorded: {speaker: olivia_hart, topic: discovery_cover_exchange}
+      - claim_recorded: {speaker: maya_chen, topic: discovery_cover_exchange}
+      - claim_recorded: {speaker: thomas_blake, topic: discovery_cover_exchange}
+  # The comparison of the raw M-17 data with the investor summary (EV-03 card); no separate "compare" action.
+  m17_discrepancy_identified:
+    all_of:
+      - evidence_reviewed: EV-02
+      - evidence_reviewed: EV-03
+  medical_reconstruction_available:
+    # Evidence §10.2. The motive flags are deliberately NOT prerequisites (Evidence §6.1).
+    all_of:
+      - evidence_reviewed: EV-09
+      - evidence_reviewed: EV-10
+      - evidence_reviewed: EV-12
+      - medical_comparison_authorized
+  maya_motive_established:
+    all_of:
+      - evidence_reviewed: EV-16
+      - evidence_reviewed: EV-17
+  maya_alibi_contradicted:
+    evidence_reviewed: EV-19
+  blunt_force_method_supported:
+    evidence_reviewed: EV-14
+
+# Player-facing leads shown in the journal while `when` is true.
+leads:
+  # --- M-17 route (issue #38): EV-00 -> tell Sarah -> EV-01 -> EV-02 + EV-03 -> compare -> Thomas
+  - id: check_m17_records
+    when:
+      all_of:
+        - evidence_collected: EV-00
+        - not: m17_discrepancy_identified
+    text: Elena asked you to compare the original M-17 readings with the investor-facing results.
+  - id: tell_sarah_about_m17
+    when:
+      all_of:
+        - evidence_collected: EV-00
+        - not: dry_lab_inspection_authorized
+    text: Tell Sarah what Elena told you about M-17. The captain decides who may go through the research records.
+  - id: look_up_m17_index
+    when:
+      all_of:
+        - dry_lab_inspection_authorized
+        - not:
+            evidence_collected: EV-01
+        - not:
+            all_of:
+              - evidence_collected: EV-02
+              - evidence_collected: EV-03
+    text: Look up M-17 in the experiment index in the dry lab.
+  - id: find_m17_records
+    when:
+      all_of:
+        - evidence_collected: EV-01
+        - not:
+            all_of:
+              - evidence_collected: EV-02
+              - evidence_collected: EV-03
+    text: Find both M-17 records in the dry lab, the original measurements on the analysis terminal and the investor summary on the document shelf.
+  - id: compare_m17_records
+    when:
+      all_of:
+        - evidence_collected: EV-02
+        - evidence_collected: EV-03
+        - not: m17_discrepancy_identified
+    text: Review the original M-17 measurements and the investor summary in your journal and compare them.
+  - id: ask_thomas_about_m17
+    when:
+      all_of:
+        - m17_discrepancy_identified
+        - not: thomas_motive_investigated
+    text: The investor summary leaves out the weaker runs and later losses in the raw M-17 data. Ask Thomas about the difference.
+  - id: check_m17_revisions
+    when:
+      all_of:
+        - m17_discrepancy_identified
+        - not:
+            evidence_collected: EV-04
+    text: Find out who changed the M-17 summary, and why. The shared workstation in the dry lab may hold its revision history.
+  - id: show_thomas_m17_documents
+    when:
+      all_of:
+        - evidence_collected: EV-04
+        - not:
+            all_of: [thomas_shown_approval_record, thomas_shown_pressure_message]
+    text: Show Thomas the revision history of the M-17 summary and his message to Elena.
+  - id: search_elena_belongings
+    # Story §7.3: Sarah's grant after hearing Elena's warning; playtest showed it left no journal trace.
+    when:
+      all_of:
+        - dry_lab_inspection_authorized
+        - not:
+            evidence_collected: EV-17
+    text: Sarah authorized you to investigate in the dry lab and to search Elena's belongings in Room A.
+  # --- Threads from Elena's notes (EV-06, EV-21, EV-23)
+  - id: ask_about_c2_trial
+    when:
+      all_of:
+        - evidence_collected: EV-06
+        - not:
+            all_of:
+              - evidence_collected: EV-07
+              - daniel_shown_c2_note
+    text: Ask Sarah and Daniel about the C-2 trial. Show Daniel what Elena wrote about it.
+  - id: check_apparatus_records
+    # EV-07 -> EV-08/EV-09 (card, lead out).
+    when:
+      all_of:
+        - daniel_shown_c2_note
+        - not:
+            evidence_collected: EV-08
+    text: Daniel plays the C-2 trial down. Look into the sampling apparatus he maintains; its records are on the terminal in the engineering workshop.
+  - id: confront_daniel_with_fault
+    when:
+      all_of:
+        - evidence_collected: EV-08
+        - not: daniel_shown_fault_record
+    text: Show Daniel the open fault entry for the apparatus cover and ask why the repair was put off.
+  - id: ask_daniel_again_about_c2
+    when:
+      all_of:
+        - daniel_shown_c2_note
+        - any_of: [daniel_shown_fault_record, daniel_shown_cycle_log]
+        - not: daniel_coverup_involvement_supported
+    text: Daniel is shaken by the apparatus records. Ask him about the C-2 trial again.
+  - id: ask_sarah_about_weather_note
+    when:
+      all_of:
+        - evidence_collected: EV-21
+        - not: sarah_shown_weather_note
+    text: Show Sarah what Elena wrote about her weather decision.
+  - id: ask_about_noah
+    when:
+      all_of:
+        - evidence_collected: EV-23
+        - not:
+            evidence_collected: EV-24
+    text: Elena wanted to follow up on an incident involving Noah Bennett. Ask Olivia about it.
+  # --- Wet lab and medical comparison
+  - id: consult_olivia
+    when:
+      not: {evidence_collected: EV-10}
+    text: Ask Olivia in the medical bay what she learned from her first examination of Elena.
+  - id: request_apparatus_log
+    when:
+      all_of:
+        - engineering_records_basis
+        - not: {evidence_collected: EV-09}
+        - not: {any_of: [engineering_record_review_authorized, daniel_shares_record]}
+    text: Ask Daniel or Sarah for access to the apparatus records. Explain what you learned about the injury or the scene.
+  - id: inspect_apparatus_log
+    when:
+      all_of:
+        - any_of: [engineering_record_review_authorized, daniel_shares_record]
+        - not: {evidence_collected: EV-09}
+    text: Review the apparatus cycle log at the terminal in the engineering workshop.
+  - id: ask_for_wet_lab_access
+    when:
+      all_of:
+        - any_of:
+            - noticed: wet_lab
+            - noticed: lab_internal_door
+            - evidence_collected: EV-10
+        - not: wet_lab_inspection_authorized
+    text: The captain has secured the wet lab. Ask Sarah for access; she will want a reason, such as what Olivia needs to compare.
+  - id: inspect_wet_lab_scene
+    when:
+      all_of:
+        - wet_lab_inspection_authorized
+        - not:
+            evidence_collected: EV-12
+    text: Inspect the sampling apparatus and the surrounding scene in the wet lab for Olivia's comparison.
+  - id: review_wet_lab_scene
+    when:
+      all_of:
+        - evidence_collected: EV-12
+        - not:
+            evidence_reviewed: EV-12
+    text: Review your wet-lab scene observations before discussing the comparison with Olivia.
+  - id: review_medical_and_cycle_records
+    when:
+      any_of:
+        - all_of:
+            - evidence_collected: EV-09
+            - not: {evidence_reviewed: EV-09}
+        - all_of:
+            - evidence_collected: EV-10
+            - not: {evidence_reviewed: EV-10}
+    text: Open any unread apparatus log or initial medical findings in your journal before returning to Olivia.
+  - id: return_to_olivia
+    # Evidence §6.5: explicit lead once the reconstruction gate opens.
+    when:
+      all_of:
+        - medical_reconstruction_available
+        - not: medical_reconstruction_completed
+    text: Return to Olivia to compare medical observations with the confirmed apparatus log.
+  - id: inspect_calibration_station
+    when:
+      all_of:
+        - evidence_collected: EV-11
+        - not: {evidence_collected: EV-13}
+    text: Olivia's comparison rules out the cover. Take a closer look at the calibration station near the drops you found.
+  - id: compare_calibration_findings
+    when:
+      all_of:
+        - evidence_collected: EV-11
+        - evidence_collected: EV-13
+        - not: {evidence_collected: EV-14}
+    text: Ask Olivia to compare the injury with what you found at the calibration station.
+
+  # --- Footage and follow-up. Name Maya only after the player has the clip.
+  - id: request_evening_footage
+    when:
+      all_of:
+        - any_of:
+            - evidence_collected: EV-11
+            - noticed: editing_workstation
+            - mentioned: {npc: lucas_weber, about: footage}
+            - mentioned: {npc: sarah_morgan, about: footage}
+        - not: {evidence_collected: EV-18}
+        - not: {any_of: [lucas_shares_footage, selected_media_access_granted]}
+    text: Ask Lucas what he recorded last night and whether you can review it. Sarah can also authorize a review.
+  - id: inspect_evening_footage
+    when:
+      all_of:
+        - any_of: [lucas_shares_footage, selected_media_access_granted]
+        - not: {evidence_collected: EV-18}
+    text: Review last night's footage on the workstation in the editing room.
+  - id: ask_maya_whereabouts_after_footage
+    when:
+      all_of:
+        - evidence_collected: EV-18
+        - not: {claim_recorded: {speaker: maya_chen, topic: whereabouts_critical_window}}
+    text: Ask Maya where she was last night so you can compare her account with the clip.
+  - id: show_maya_evening_footage
+    when:
+      all_of:
+        - evidence_collected: EV-18
+        - claim_recorded: {speaker: maya_chen, topic: whereabouts_critical_window}
+        - not: {evidence_collected: EV-19}
+    text: Show Maya the clip and ask her to explain how it fits with her account.
+  - id: show_sarah_evening_footage
+    when:
+      all_of:
+        - evidence_collected: EV-18
+        - not: {search_authorized: personal_storage_maya}
+    text: Show Sarah the wet-lab clip and ask whether it justifies a search of Maya's belongings.
+  - id: search_maya_belongings
+    when:
+      all_of:
+        - search_authorized: personal_storage_maya
+        - not: {evidence_collected: EV-16}
+    text: You have permission to search Maya's belongings in Room A.
+
+  # --- Prepare the case using the same proof checks as the accusation.
+  - id: review_case_findings
+    when:
+      all_of:
+        - any_of:
+            - evidence_collected: EV-14
+            - evidence_collected: EV-16
+            - evidence_collected: EV-19
+        - any_of:
+            - all_of: [{evidence_collected: EV-14}, {not: {evidence_reviewed: EV-14}}]
+            - all_of: [{evidence_collected: EV-16}, {not: {evidence_reviewed: EV-16}}]
+            - all_of: [{evidence_collected: EV-17}, {not: {evidence_reviewed: EV-17}}]
+            - all_of: [{evidence_collected: EV-19}, {not: {evidence_reviewed: EV-19}}]
+    text: Open your unread case findings in the journal before presenting your reconstruction to Sarah.
+  - id: present_case_to_sarah
+    when:
+      all_of: &accusation_required_flags
+        - maya_motive_established
+        - maya_alibi_contradicted
+        - machinery_cause_excluded
+        - blunt_force_method_supported
+    text: Present your reconstruction to Sarah on the bridge. Explain how your evidence fits together.
+
+# Evidence §9.1. Ending flow is TBD (Evidence §9.2, §12).
+accusation:
+  culprit: maya_chen
+  required_flags: *accusation_required_flags
+  requires_npc_present: sarah_morgan
+  allow_continue_after_failure: true   # TBD: can the player keep investigating after a failed accusation?
+  substantiated_text: >
+    You lay out your reconstruction and the evidence behind it. Sarah records everything and secures it for
+    the investigators who will come aboard once the storm allows.
+  # Wrong and unsupported accusations deliberately get the same player-facing text, so guessing
+  # cannot reveal the culprit.
+  not_substantiated_text: >
+    Sarah hears you out, then asks for corroboration. She won't record an accusation she can't support.
+  feedback_intro: "I can't support this accusation yet. Keep investigating. We need a supported reconstruction, not just a name."
+  feedback_requests:
+    - flag: maya_motive_established
+      text: "Motive: bring me evidence of a reason for the killing, not just unrelated misconduct."
+    - flag: maya_alibi_contradicted
+      text: "Opportunity: check the account of their whereabouts against independent evidence. Suspicion alone doesn't disprove an alibi."
+    - flag: machinery_cause_excluded
+      text: "Means — accident: establish whether the apparatus could account for Elena's injuries. We need a medical and technical comparison."
+    - flag: blunt_force_method_supported
+      text: "Means — object: establish what could have caused the injuries and support it with a physical comparison."
+  feedback_connection: "Then explain how the evidence connects the person you accuse to Elena's death. Findings about someone else aren't enough. Bring the case back when you can support that connection."
+  inconclusive_text: >
+    Sarah records your account, but without corroboration it remains inconclusive.
+  requires_npc_text: You need to present your case to the captain.
+  tbd: [allow_continue_after_failure, not_substantiated_text, inconclusive_text]
+
+# Prompt assembly (game/prompts.py). Paths are relative to the repo root.
+prompts:
+  npc_rules: prompts/system/npc_rules/v6.md
+  npc_template: prompts/system/npc_template/v2.md
+  npc_statement: prompts/system/npc_statement/v2.md   # added on the turn a topic records a fixed statement
+  history_turns: 12             # last N messages of a conversation sent to the LLM
+  # verbatim: a topic that records a fixed statement is answered with exactly that wording (it has a
+  # pre-recorded voice line, frontend/static/audio/statements.json), without an LLM call.
+  # llm: the LLM voices the statement in its own words (npc_statement prompt); the record keeps the wording.
+  statement_delivery: verbatim

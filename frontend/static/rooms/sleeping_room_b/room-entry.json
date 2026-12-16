@@ -1,0 +1,154 @@
+{
+  "sleeping_room_b": {
+    "objects": {
+      "berth_sarah": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.0,
+          0.41458,
+          0.28955,
+          0.57083
+        ]
+      },
+      "berth_thomas": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.0,
+          0.72917,
+          0.28955,
+          0.96354
+        ]
+      },
+      "berth_daniel": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.77734,
+          0.43854,
+          1.0,
+          0.57292
+        ]
+      },
+      "berth_player": {
+        "phrases": [
+          "bunk bed mattress with pillow and blanket"
+        ],
+        "hint_box": [
+          0.77783,
+          0.73021,
+          1.0,
+          0.96354
+        ]
+      },
+      "personal_storage_sarah": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.46582,
+          0.60208,
+          0.53027,
+          0.75833
+        ]
+      },
+      "personal_storage_thomas": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.46582,
+          0.7625,
+          0.53027,
+          0.92083
+        ]
+      },
+      "personal_storage_daniel": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.53223,
+          0.60208,
+          0.59277,
+          0.75833
+        ]
+      },
+      "personal_storage_player": {
+        "phrases": [
+          "individual metal locker door with flush pull"
+        ],
+        "hint_box": [
+          0.53223,
+          0.7625,
+          0.59277,
+          0.92083
+        ]
+      },
+      "player_desk": {
+        "phrases": [
+          "cabinet with wooden top"
+        ],
+        "hint_box": [
+          0.28955,
+          0.69792,
+          0.4502,
+          0.94375
+        ]
+      },
+      "crew_quarters": {
+        "phrases": [
+          "closed steel cabin door"
+        ],
+        "hint_box": [
+          0.6377,
+          0.30208,
+          0.76807,
+          0.92604
+        ]
+      }
+    },
+    "lights": [
+      {
+        "px": [
+          755,
+          559
+        ],
+        "z_offset": 0.12,
+        "radius": 2.6,
+        "intensity": 0.88,
+        "color": [
+          1,
+          0.77,
+          0.48
+        ],
+        "flicker": "warm_sconce"
+      }
+    ],
+    "portholes": [
+      {
+        "px": [
+          1052,
+          379
+        ],
+        "radius_px": 81,
+        "beam_dir": [
+          -0.1,
+          -0.4,
+          0.91
+        ],
+        "range": 4.4
+      }
+    ],
+    "windows": [],
+    "people": {},
+    "window_mask": {
+      "src": "window_mask.png",
+      "channel": 0
+    }
+  }
+}

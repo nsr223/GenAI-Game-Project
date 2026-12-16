@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#111c21">
+  <title>Beneath the Surface · RV Meridian</title>
+  <link rel="icon" href="/static/art/brand/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/art/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/static/art/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/scene.css">
+  <link rel="stylesheet" href="/static/dialogue.css">
+  <link rel="stylesheet" href="/static/journal.css">
+  <link rel="stylesheet" href="/static/case.css">
+  <link rel="stylesheet" href="/static/map.css">
+  <link rel="stylesheet" href="/static/save-transfer.css">
+  <link rel="stylesheet" href="/static/cutscene.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/static/vendor/spark/three.module.js"
+    }
+  }
+  </script>
+  <script type="module" src="/static/player.js"></script>
+  <script type="module" src="/static/audio.js"></script>
+  <script type="module" src="/static/hud.js"></script>
+  <script type="module" src="/static/viewport.js"></script>
+  <script type="module" src="/static/cutscene.js"></script>
+</head>
+<body>
+  <section id="title-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading" aria-describedby="title-premise" hidden>
+    <img class="title-art" src="/static/art/scenes/title_storm.webp" alt="" loading="lazy">
+    <div class="title-copy">
+      <img class="title-logo" src="/static/art/brand/logo.svg" alt="" width="72" height="72">
+      <p class="eyebrow">RV Meridian · 53°N, 16°W · Mid-December</p>
+      <h1 id="title-heading">Beneath the Surface</h1>
+      <p id="title-premise"><span>Dr. Elena Fischer was found dead in the wet laboratory before dawn.</span> <span>Seven others are aboard, and the North Atlantic gale will not break for hours.</span></p>
+      <div class="title-actions">
+        <button id="title-begin" type="button">Begin investigation</button>
+        <button id="title-sound" type="button" aria-pressed="true">Sound</button>
+      </div>
+    </div>
+  </section>
+  <header class="hud hud-top">
+    <div class="hud-left">
+      <div class="room-pill glass">
+        <button type="button" class="pill-map" aria-haspopup="dialog" aria-controls="ship-map-dialog" title="Ship map (M)">
+          <span id="deck" class="eyebrow">Location</span><span id="deck-ticks" class="deck-ticks" aria-hidden="true"></span><span class="sr-only"> · Ship map</span>
+        </button>
+        <span class="pill-sep" aria-hidden="true"></span>
+        <h1 id="room" tabindex="-1">Opening scene…</h1>
+      </div>
+      <div id="present" class="roster glass" hidden><h3 class="sr-only">In this room</h3><div id="people"></div></div>
+    </div>
+    <nav class="hud-dock glass" aria-label="Game controls">
+      <!-- audio.js mounts #sound-toggle here -->
+      <button id="ship-map-open" type="button" aria-haspopup="dialog" aria-controls="ship-map-dialog" aria-keyshortcuts="M" aria-label="Ship map">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z"/><path class="fill" d="M12 7.5l4.5 4.5-4.5 4.5L7.5 12z"/></svg>
+        <span class="tip" aria-hidden="true">Ship map <kbd>M</kbd></span>
+      </button>
+      <button class="journal-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="J" aria-label="Journal" disabled>
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h7a2 2 0 0 1 1 .3 2 2 0 0 1 1-.3h7v14h-7a2 2 0 0 0-1 .4 2 2 0 0 0-1-.4H4z"/><path d="M12 4.8v14.1"/></svg>
+        <span class="tip" aria-hidden="true"><span class="opener-label">Journal</span> <kbd>J</kbd></span>
+      </button>
+      <button id="menu-open" type="button" aria-haspopup="dialog" aria-controls="options" aria-keyshortcuts="Escape" aria-label="Menu">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg>
+        <span class="tip" aria-hidden="true">Menu <kbd>Esc</kbd></span>
+      </button>
+    </nav>
+  </header>
+  <main id="investigation" class="game">
+    <section class="drawing" aria-label="Interactive room scene">
+      <div class="scene" aria-busy="true">
+        <img id="room-image" alt="" hidden>
+        <div class="bulkhead" aria-hidden="true"></div>
+        <div id="hotspots"></div>
+        <div class="scene-veil" aria-hidden="true"></div>
+        <span id="elapsed" aria-hidden="true" hidden></span>
+      </div>
+    </section>
+    <div class="title-card" aria-hidden="true"><p class="eyebrow"></p><p class="title-card-name"></p><span class="title-card-rule"></span></div>
+    <section id="observation" class="caption glass" hidden aria-labelledby="caption-subject">
+      <div class="caption-head">
+        <p id="caption-subject" class="eyebrow"></p>
+        <span class="caption-rule" aria-hidden="true"></span>
+        <button type="button" class="icon-button caption-close" aria-label="Dismiss note" title="Dismiss (Esc)">✕</button>
+      </div>
+      <p id="session-note" role="status" hidden>Saving is off. Progress is lost when you close or reload this tab.</p>
+      <p id="message" role="status" aria-live="polite" aria-atomic="true">Opening scene…</p>
+      <div class="caption-actions"><button type="button" id="recovery" hidden></button><button type="button" id="without-saving" hidden>Play this session without saving</button></div>
+      <div class="caption-foot">
+        <button type="button" class="notes-toggle" id="notes-toggle" aria-expanded="false" aria-controls="notes">Notes <span class="chev" aria-hidden="true">▾</span><span id="notes-count"></span></button>
+        <span class="caption-hint" aria-hidden="true"><kbd>Esc</kbd> or click the room to dismiss</span>
+      </div>
+      <ol id="notes" class="notes" aria-label="Earlier notes from this session" hidden></ol>
+    </section>
+    <div id="temporary-notice" class="notice glass" role="status" hidden>
+      <span>Saved progress lasts only until this server stops.</span>
+      <button type="button" id="dismiss-temporary" aria-label="Dismiss temporary save notice">Dismiss</button>
+    </div>
+    <div id="toasts" class="toast-stack" role="status" aria-live="polite" popover="manual"></div>
+    <p id="arrival" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+  </main>
+  <main id="ending" hidden aria-labelledby="ending-title">
+    <img id="ending-art" class="ending-art" alt="">
+    <article id="ending-body" class="ending-card">
+      <p class="eyebrow">RV Meridian · Captain’s record</p>
+      <h1 id="ending-title" tabindex="-1">Investigation closed</h1>
+      <p id="ending-verdict"></p>
+      <p id="ending-text"></p>
+      <p id="ending-counts"></p>
+      <div class="case-actions"><button id="ending-journal">Read the journal</button><button id="ending-new">New investigation</button></div>
+      <p id="ending-note" role="status"></p>
+      <div id="ending-recovery"></div>
+    </article>
+  </main>
+  <dialog id="dialogue" class="rail-dialog" aria-labelledby="speaker-name" aria-describedby="speaker-role">
+    <div class="talk-stage" aria-hidden="true">
+      <div id="portrait"><div class="portrait-glow"></div><div class="silhouette"></div><div class="portrait-figure"><img alt="" hidden></div></div>
+    </div>
+    <section class="exchange rail glass">
+      <header class="dialogue-head">
+        <p id="speaker-role" class="eyebrow"></p>
+        <h2 id="speaker-name"></h2>
+        <div class="encounter-tools"><button type="button" class="journal-open" aria-haspopup="dialog" aria-keyshortcuts="J" disabled>Journal</button>
+          <button type="button" id="leave" class="icon-button" aria-label="Leave conversation" aria-keyshortcuts="Escape" title="Leave (Esc)">✕</button></div>
+        <button type="button" id="present-case" aria-haspopup="dialog" hidden>Present your case</button>
+      </header>
+      <div class="transcript" tabindex="0" aria-label="Conversation history">
+        <p id="reaction" role="status" tabindex="-1" hidden></p>
+        <p id="empty">Ask your first question.</p>
+        <ol id="lines"></ol>
+        <p id="thinking" hidden></p>
+      </div>
+      <footer class="rail-foot">
+        <div class="dialogue-tools">
+          <button type="button" id="topics-toggle" aria-expanded="false" aria-controls="choices">Topics</button>
+          <button type="button" id="evidence-toggle" aria-expanded="false" aria-controls="choices">Evidence</button>
+        </div>
+        <div id="choices" hidden></div>
+        <form id="composer">
+          <label class="sr-only" for="question">Your question</label>
+          <input id="question" type="text" placeholder="Ask a question…" autocomplete="off" dir="auto" aria-describedby="counter">
+          <span id="counter">0 / 500</span><button id="send" type="submit">Send</button>
+        </form>
+        <p id="dialogue-note" hidden></p>
+        <p class="rail-hint" aria-hidden="true"><span><kbd>1</kbd>–<kbd>9</kbd> choose</span><span><kbd>J</kbd> journal</span><span><kbd>Esc</kbd> leave</span></p>
+      </footer>
+      <div id="spoken" class="sr-only" role="log" aria-label="New dialogue" aria-live="polite" aria-relevant="additions"></div>
+    </section>
+  </dialog>
+  <dialog id="case-file" class="case-dialog record" aria-labelledby="case-title">
+    <div class="record-spread paper">
+      <section class="page page-left">
+        <header class="page-head"><div><p class="eyebrow">Captain’s record · RV Meridian</p><h2 id="case-title" tabindex="-1">Present your case</h2></div>
+          <span class="turn-mirror record-turn">Turn —</span></header>
+        <p class="record-lede">Everything you have collected will be presented to Captain Morgan.</p>
+        <div id="case-records"></div>
+        <p class="page-foot">Each heading opens that part of your journal.</p>
+      </section>
+      <section class="page page-right">
+        <fieldset><legend><span class="eyebrow">Who is responsible?</span>Who are you accusing?</legend><div id="suspects"></div></fieldset>
+        <div class="case-actions"><button id="case-back">← Back to conversation</button><button id="case-next" disabled>Continue</button></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="decision" class="case-dialog" aria-labelledby="decision-title" aria-describedby="decision-text">
+    <h2 id="decision-title"></h2><p id="decision-text"></p>
+    <div class="case-actions"><button id="decision-cancel" autofocus>Cancel</button><button id="decision-confirm">Confirm</button></div>
+  </dialog>
+  <dialog id="journal" class="book" aria-labelledby="journal-title">
+    <div class="book-wrap">
+      <div class="book-spread paper" data-view="evidence">
+        <section class="page page-left" aria-label="Journal index">
+          <header class="book-head">
+            <div class="book-heading"><p class="eyebrow">RV Meridian · <span class="turn-mirror">Turn —</span></p><h2 id="journal-title">Investigation journal</h2></div>
+            <button type="button" id="close-journal" class="book-close" aria-label="Close journal" aria-keyshortcuts="J Escape" title="Close (J or Esc)" autofocus><span aria-hidden="true">✕</span><kbd aria-hidden="true">J</kbd></button>
+          </header>
+          <p id="book-status" role="status" hidden></p>
+          <div id="book-index" class="page-scroll"></div>
+        </section>
+        <section class="page page-right" aria-label="Journal entry">
+          <div id="book-scroll" class="page-scroll"><div id="book-page"></div></div>
+        </section>
+      </div>
+      <nav class="book-nav ribbons" aria-label="Journal sections">
+        <button type="button" class="ribbon" data-section="evidence" aria-keyshortcuts="1"><span class="ribbon-n" aria-hidden="true">1</span>Evidence</button>
+        <button type="button" class="ribbon" data-section="statements" aria-keyshortcuts="2"><span class="ribbon-n" aria-hidden="true">2</span>Statements</button>
+        <button type="button" class="ribbon" data-section="leads" aria-keyshortcuts="3"><span class="ribbon-n" aria-hidden="true">3</span>Leads</button>
+        <button type="button" class="ribbon" id="compare-open" aria-keyshortcuts="4">Compare (0/2)</button>
+      </nav>
+    </div>
+  </dialog>
+  <dialog id="options" class="drawer" aria-labelledby="options-title">
+    <div class="drawer-body">
+      <header class="drawer-head">
+        <div><p class="eyebrow">Paused · <span class="turn">Turn <b id="turn">—</b></span></p><h2 id="options-title">Menu</h2></div>
+        <button type="button" class="icon-button" id="close-options" aria-label="Close menu">✕</button>
+      </header>
+      <button type="button" class="menu-button" id="resume">Resume <kbd>Esc</kbd></button>
+      <div class="option-group">
+        <div class="option-row"><span id="opt-sound-label">Sound<small>Music, ship ambience and effects</small></span>
+          <button type="button" class="switch" role="switch" id="opt-sound" aria-checked="false" aria-labelledby="opt-sound-label"></button></div>
+        <div class="option-row stacked"><span>Hotspot markers<small>Hold <kbd>Space</kbd> to show every marker and name</small></span>
+          <div class="segmented" id="opt-markers" role="group" aria-label="Hotspot markers">
+            <button type="button" data-value="subtle" aria-pressed="true">Subtle</button><button type="button" data-value="always" aria-pressed="false">Always</button><button type="button" data-value="hover" aria-pressed="false">Hover-only</button>
+          </div></div>
+        <div class="option-row"><span>Text size</span>
+          <div class="segmented" id="opt-text" role="group" aria-label="Text size">
+            <button type="button" data-value="M" aria-pressed="true">M</button><button type="button" data-value="L" aria-pressed="false">L</button>
+          </div></div>
+        <div class="option-row"><span id="opt-fullscreen-label">Fullscreen</span>
+          <button type="button" class="switch" role="switch" id="opt-fullscreen" aria-keyshortcuts="F" aria-checked="false" aria-labelledby="opt-fullscreen-label"></button></div>
+      </div>
+      <hr>
+      <section class="option-group" id="help" aria-labelledby="help-title">
+        <p class="eyebrow" id="help-title" tabindex="-1">Controls &amp; help</p>
+        <div class="legend" aria-label="Scene symbols">
+          <span><i class="symbol inspect"></i>Inspect</span>
+          <span><i class="symbol move"></i>Exit</span>
+          <span><i class="symbol locked"></i>Locked</span>
+        </div>
+        <dl class="keys">
+          <dt><kbd>Click</kbd></dt><dd>Inspect an object, talk to someone, or go through a door</dd>
+          <dt><kbd>Space</kbd></dt><dd>Hold to show every marker and name in the room</dd>
+          <dt><kbd>J</kbd></dt><dd>Journal: evidence, statements, leads, compare</dd>
+          <dt><kbd>M</kbd></dt><dd>Ship map</dd>
+          <dt><kbd>F</kbd></dt><dd>Toggle fullscreen when not typing</dd>
+          <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>In a conversation: choose a numbered topic or piece of evidence</dd>
+          <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>In the journal: Evidence, Statements, Leads, Compare</dd>
+          <dt><kbd>Esc</kbd></dt><dd>Close the open window or note, or open this menu</dd>
+          <dt><kbd>?</kbd></dt><dd>Open this help</dd>
+        </dl>
+      </section>
+      <hr>
+      <section class="option-group" id="save-transfer" aria-labelledby="save-transfer-title">
+        <p class="eyebrow" id="save-transfer-title">Save file</p>
+        <p class="fine">Export this investigation to continue it in another browser or on another device.</p>
+        <div class="save-buttons">
+          <button type="button" class="menu-button" id="save-export" disabled>Download save</button>
+          <button type="button" class="menu-button" id="save-copy" disabled>Copy save code</button>
+        </div>
+        <label class="save-code-label" for="save-code">Import a save code</label>
+        <textarea id="save-code" rows="3" spellcheck="false" autocomplete="off" placeholder="Paste a save code here"></textarea>
+        <div class="save-buttons">
+          <button type="button" class="menu-button" id="save-import" disabled>Import code</button>
+          <button type="button" class="menu-button" id="save-import-file" disabled>Import file…</button>
+        </div>
+        <input type="file" id="save-file" accept=".txt,text/plain" hidden>
+        <p class="fine" id="save-transfer-status" role="status" aria-live="polite"></p>
+      </section>
+      <hr>
+      <button type="button" class="menu-button" id="replay-intro">Replay opening</button>
+      <button type="button" class="menu-button" id="title-open">Title screen</button>
+      <button type="button" class="menu-button" id="new-game" disabled>New investigation</button>
+      <p class="fine" id="session-info"></p>
+    </div>
+  </dialog>
+  <dialog id="cutscene" aria-labelledby="cutscene-label" aria-describedby="cutscene-text">
+    <img id="cutscene-art" class="cutscene-art" alt="">
+    <p class="eyebrow cutscene-label" id="cutscene-label"></p>
+    <button type="button" id="cutscene-skip" class="cutscene-skip" aria-keyshortcuts="Escape">Skip <kbd>Esc</kbd></button>
+    <div class="cutscene-subtitle" aria-live="polite">
+      <p id="cutscene-speaker" class="cutscene-speaker" hidden></p>
+      <p id="cutscene-text"></p>
+      <p class="cutscene-hint" aria-hidden="true">Click or <kbd>Enter</kbd> to continue</p>
+    </div>
+  </dialog>
+  <audio id="ambience" loop preload="none"></audio>
+</body>
+</html>
