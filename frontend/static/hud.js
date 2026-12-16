@@ -59,9 +59,8 @@ titleBegin.addEventListener("click", async () => {
 
 // Keep in-game shortcuts from opening a dialog above the title. Native buttons still activate.
 document.addEventListener("keydown", event => {
-  if (titleScreen.hidden) return;
-  event.stopPropagation();
-  if (event.key.toLowerCase() !== "f" || event.repeat || event.isComposing ||
+  if (!titleScreen.hidden) event.stopPropagation();
+  if (event.key.toLowerCase() !== "f" || event.defaultPrevented || event.repeat || event.isComposing ||
       event.ctrlKey || event.metaKey || event.altKey || editing(event.target) ||
       titleScreen.classList.contains("leaving") || !document.fullscreenEnabled) return;
   event.preventDefault();

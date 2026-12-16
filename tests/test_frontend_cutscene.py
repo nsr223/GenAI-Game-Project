@@ -78,6 +78,33 @@ def test_f_toggles_fullscreen_from_the_title_without_starting_the_game(browser, 
         assert page.locator("#cutscene").is_hidden()
 
 
+def test_f_toggles_fullscreen_during_play_when_not_typing(browser, local_game, content):
+    with browser.new_page(viewport={"width": 1280, "height": 760}) as page:
+        token = pack_game(bridge(content), KEY)
+        page.add_init_script(f"if (!localStorage.getItem({SLOT!r})) localStorage.setItem({SLOT!r}, {token!r})")
+        enter_investigation(page, local_game)
+
+        page.keyboard.press("f")
+        page.wait_for_function("document.fullscreenElement === document.documentElement")
+        page.keyboard.press("f")
+        page.wait_for_function("document.fullscreenElement === null")
+
+        page.locator("#people [data-npc=sarah_morgan]").click()
+        page.locator("#dialogue[open]").wait_for()
+        question = page.locator("#question")
+        question.press("f")
+        assert question.input_value() == "f"
+        assert page.evaluate("document.fullscreenElement === null")
+
+        page.locator("#leave").focus()
+        page.keyboard.press("f")
+        page.wait_for_function("document.fullscreenElement === document.documentElement")
+        assert page.locator("#dialogue[open]").is_visible()
+        page.keyboard.press("f")
+        page.wait_for_function("document.fullscreenElement === null")
+        assert page.locator("#dialogue[open]").is_visible()
+
+
 def test_new_investigation_waits_on_the_title_before_replaying_intro(browser, local_game):
     with browser.new_page(viewport={"width": 1280, "height": 760}) as page:
         _autoplay(page)
